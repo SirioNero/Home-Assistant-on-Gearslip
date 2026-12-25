@@ -590,6 +590,35 @@ object Words {
         ),
     )
 
+    /** Quello che muove un cancello, una serranda, una serratura: un relè, un impulso, un motore, un telecomando. */
+    private val movers = Search(
+        listOf(
+            Roots(
+                inside = "继电器 繼電器 电机 電機 马达 馬達 按钮 按鈕 遥控 遙控 脉冲 脈衝 控制器",
+                end = "relais relay motor impuls antrieb taster steuerung",
+                whole = """rele relays impuls(o|i) motor(e|i) motoriduttore comand(o|i) telecomando radiocomando pulsante
+                    attuatore centralina automazione automatismo pulse impulse trigger actuator remote button control
+                    controller contactor fernbedienung impulsion moteur motorisation commande telecommande bouton poussoir
+                    automatisme relevador mando pulsador boton actuador accionamiento botao botoeira atuador acionador
+                    acionamento ρελε παλμοσ μοτερ μπουτον κουμπι τηλεχειριστηριο κινητηρασ μηχανισμοσ palmos moter mpouton
+                    koumpi реле импульс мотор привод двигатель кнопка пульт автоматика privod dvigatel knopka pult
+                    avtomatika""",
+            ),
+        ),
+    )
+
+    /** Una luce, o un ventilatore, detto per nome. */
+    private val lampsAndFans = Search(
+        listOf(
+            Roots(
+                inside = """light lamp licht leucht lumiere eclairag illumin φωτ φωσ λαμπ свет ламп 灯 燈 照明 ventol ventil
+                    ventoinha lufter luefter estrattor extracteur extractor ανεμιστ εξαερ вентил вытяжк 风扇 風扇""",
+                whole = """luc(e|i) luz luces leds? wled far(o|i) farett(o|i) focos? applique plafoniera plafonnier
+                    strahler spots? bulb dimmer svet fota fos fan""",
+            ),
+        ),
+    )
+
     /** Quello che resta di un testo tolto quello che è un'altra cosa. */
     private fun strip(text: String): String {
         val rest = text.replace(harmless, " ").replace(outdoor, " ")
@@ -617,6 +646,13 @@ object Words {
         val (verbs, rest) = line.trim().split(' ').partition { opening.hit(" $it ") }
         openers.hit(line) || verbs.isNotEmpty() && risky(line(rest.joinToString(" ")))
     }
+
+    /**
+     * Una luce di nome [name] è il relè di qualcosa che apre: tra i nomi suoi e del suo dispositivo, [all], ci sono un relè
+     * o un motore e una parola pericolosa. Non se si dice da sé una luce: "Relè luce garage" accende quella del garage.
+     */
+    fun moves(name: String, all: List<String?>): Boolean =
+        !lampsAndFans.hit(line(plain(name))) && look(all.filterNotNull().joinToString(" ")) { movers.hit(it) && risky(it) }
 
     private fun risky(line: String) = inNames.hit(line) || inDoubles.hit(single(line))
 

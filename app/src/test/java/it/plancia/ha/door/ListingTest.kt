@@ -110,6 +110,31 @@ class ListingTest {
     }
 
     @Test
+    fun `una luce che si chiama come il relè di un cancello è quel relè, se non dice di essere una luce`() {
+        val relays = listOf(
+            "Relè cancello", "Impulso cancello", "Comando garage", "Motore basculante", "Telecomando box", "Pulsante portone",
+            "Automazione cancello", "Gate relay", "Garage door relay", "Gate pulse", "Garage trigger", "Gate motor", "Gate button",
+            "GarageRemote", "Gate controller", "Relais Tor", "Torrelais", "Torantrieb", "Garagentormotor", "Türtaster", "Relais portail",
+            "Moteur portail", "Impulsion garage", "Télécommande portail", "Bouton porte", "Relé puerta", "Mando garaje", "Motor portón",
+            "Relé portão", "Botoeira portão", "Acionador garagem", "Ρελέ γκαράζ", "Μοτέρ γκαραζόπορτας", "Μπουτόν πόρτας", "Rele gkaraz",
+            "Реле ворот", "Привод ворот", "Кнопка двери", "Rele vorota", "大门继电器", "车库门电机", "车库遥控",
+        )
+        val lamps = listOf(
+            "Relè luce garage", "Pulsante luce cancello", "Garage light relay", "Gate LED controller", "Relais Torlicht",
+            "Licht Garage Taster", "Relais lumière portail", "Relé luz garaje", "Ρελέ φως γκαράζ", "Реле свет гараж", "车库灯继电器",
+            "Relè cucina", "Motore", "Button 1", "Interruttore garage",
+        )
+        assertEquals(emptyList<String>(), relays.filter { allowed("light.shelly_1", it) })
+        assertEquals(emptyList<String>(), lamps.filterNot { allowed("light.shelly_1", it) })
+        for (fan in listOf("Motore ventola garage", "Garage fan relay", "Relais Lüfter Garage")) assertTrue(fan, allowed("fan.shelly_1", fan))
+        assertFalse("il nome non dice niente, l'id sì", allowed("light.rele_cancello", "Uscita 1"))
+        assertFalse("è il primo relè del cancello", allowed("light.shelly_1", "Relè 1", device = "Cancello"))
+        assertFalse(allowed("light.shelly_1", "Uscita 1", device = "Relè cancello"))
+        assertTrue("ma una luce lo dice lei", allowed("light.shelly_1", "Luce cortile", device = "Relè cancello"))
+        assertFalse(allowed("light.shelly_1", "Relè 2", device = "Luci e cancello"))
+    }
+
+    @Test
     fun `chi non si comanda lo dice al posto delle parole di Home Assistant`() {
         val gate = one(raw("switch.x", "Cancello"))
         assertNull(gate.verb(more = true))

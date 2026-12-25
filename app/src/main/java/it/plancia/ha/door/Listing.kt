@@ -142,8 +142,8 @@ private fun dangerous(raw: Raw, facts: Facts): Boolean {
     val kind = kindOf(raw.domain, raw.deviceClass)
     val id = raw.id.substringAfter('.').replace('_', ' ')
     val names = listOf(raw.name) + facts.line(raw.id).flatMap { it.names }
-    // La luce del garage è una luce. Una che dice di aprirlo è un relè che Home Assistant mostra come una luce.
-    if (kind?.anyName == true) return (names + id).any(Words::opens)
+    // La luce del garage è una luce. Una che dice di aprirlo, o di essere il suo relè, è un relè mostrato come una luce.
+    if (kind?.anyName == true) return (names + id).any(Words::opens) || Words.moves(raw.name ?: id, names + id)
     val all = names + facts.rooms(raw.id)
     return Words.dangerousId(raw.id) || all.any(Words::dangerous) || kind == Kind.BLIND && (all + id).any(Words::shop)
 }
