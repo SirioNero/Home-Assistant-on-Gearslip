@@ -284,6 +284,20 @@ class HouseTest {
     }
 
     @Test
+    fun `spenta un istante prima di leggere, la copia non resta`() {
+        light()
+        house.setOn(true)
+        house.refresh()
+        phone.ahead += 21_000
+        // Gli interruttori sono già stati guardati, la connessione non c'è ancora.
+        phone.onTime = { house.setOn(false) }
+        assertEquals(Outcome.OFF, house.refresh())
+        assertFalse(copyFile.exists())
+        house.setOn(true)
+        assertTrue(house.rows().isEmpty())
+    }
+
+    @Test
     fun `quello che un comando ha visto mentre si leggeva vale di più`() {
         light()
         house.setOn(true)
@@ -714,6 +728,36 @@ class HouseTest {
         phone.token = FakeHome.TOKEN
         house.forget()
         assertEquals(Outcome.OK, house.refresh())
+    }
+
+    @Test
+    fun `un rifiuto che arriva dopo un Salva non è del token nuovo`() {
+        light()
+        house.setOn(true)
+        house.refresh()
+        // In Home Assistant il token è stato tolto, e ce n'è uno nuovo.
+        val after = FakeHome("chiave-nuova").apply { add("light.cucina", "Luce cucina") }
+        phone.homes[FakePhone.HOME] = after
+        for (late in listOf({ house.refresh(now = true) }, { house.act("light.cucina", "on") })) {
+            phone.token = FakeHome.TOKEN
+            house.forget()
+            phone.homes[FakePhone.HOME] = home
+            house.refresh(now = true)
+            phone.homes[FakePhone.HOME] = after
+            after.heard.clear()
+            after.deaf += "auth"
+            val old = thread { late() }
+            waitFor { after.heard("auth").isNotEmpty() }
+            // Una mano incolla quello nuovo e preme Salva, e solo adesso arriva il no a quello di prima.
+            phone.token = "chiave-nuova"
+            house.forget()
+            after.deaf.clear()
+            phone.lines.last().push(after.answer(after.heard("auth").first()))
+            old.join()
+            assertTrue("non se ne parla nemmeno sulla schermata", house.report().run { read == null && act == null })
+            assertEquals(Outcome.OK, house.refresh(now = true))
+            assertEquals(1, house.rows().size)
+        }
     }
 
     @Test

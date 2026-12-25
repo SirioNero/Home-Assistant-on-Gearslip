@@ -13,7 +13,7 @@ class Account(val addresses: List<String>, val token: String)
 /** Una rete del telefono. [id] cambia quando cambia la rete; [near]: è Wi-Fi, cavo o VPN, non la rete cellulare. */
 open class Net(val id: Long, val near: Boolean)
 
-/** Il token è stato rifiutato a un indirizzo (la sua impronta), da questa rete, a quest'ora. */
+/** Un token è stato rifiutato a un indirizzo (l'impronta di tutti e due), da questa rete, a quest'ora. */
 data class Refusal(val address: String, val net: Long, val at: Long)
 
 /** Dove provare, in ordine, o perché non si prova. */
@@ -36,7 +36,7 @@ fun roads(account: Account, plain: Boolean, net: Net?, refusals: List<Refusal>, 
     val https = account.addresses.filter(::secure)
     if (https.isEmpty() && !net.near) return Roads(emptyList(), Outcome.NO_NETWORK)
     val open = https.ifEmpty { account.addresses }
-        .filterNot { address -> refusals.any { it.address == mark(address) && it.net == net.id && it.fresh(now) } }
+        .filterNot { address -> refusals.any { it.address == mark(address, account.token) && it.net == net.id && it.fresh(now) } }
     if (open.isEmpty()) return Roads(emptyList(), Outcome.REFUSED)
     return Roads(open.sortedByDescending { mark(it) == good })
 }

@@ -17,13 +17,20 @@ class FakePhone(var addresses: List<String> = listOf(HOME), var token: String = 
     /** Ogni connessione fa cadere chi la usa, con questo messaggio. */
     var broken: String? = null
 
+    /** Succede una volta sola, appena la porta guarda l'ora: per infilare qualcosa tra due sue righe. */
+    @Volatile
+    var onTime: (() -> Unit)? = null
+
     /** Quanto è avanti l'orologio, in millisecondi. */
     @Volatile
     var ahead = 0L
 
     override fun account() = Account(addresses, token)
     override fun net(): Net? = net
-    override fun time(): Long = START + uptime()
+    override fun time(): Long {
+        onTime?.also { onTime = null }?.invoke()
+        return START + uptime()
+    }
     override fun uptime(): Long = System.nanoTime() / 1_000_000 + ahead
     override fun notFromHere() = "non si comanda da qui"
     override fun log(line: String) {

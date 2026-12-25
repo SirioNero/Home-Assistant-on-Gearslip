@@ -175,20 +175,21 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
      * esito, e così chi chiede troppo presto; [now]: subito lo stesso, perché l'ha chiesto una mano sulla schermata.
      */
     fun refresh(now: Boolean = false): Outcome = synchronized(oneReading) {
+        // Si guarda per primo: se da qui in poi la porta si spegne, o si preme Salva, quello che si legge non vale più.
+        val turn = shelf.turn
         val account = phone.account()
         shut(account)?.let { return it }
         val last = shelf.notes.read
         if (!now && last != null && phone.time() - last.at in 0 until times.apart) return last.outcome
         reading = true
         try {
-            runBlocking { read(account) }
+            runBlocking { read(account, turn) }
         } finally {
             reading = false
         }
     }
 
-    private suspend fun read(account: Account): Outcome {
-        val turn = shelf.turn
+    private suspend fun read(account: Account, turn: Int): Outcome {
         val owner = owner(account)
         val until = phone.uptime() + if (silent()) times.short else times.read
         val known = shelf.copy(owner)?.facts
@@ -226,19 +227,19 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
 
     /** Fa il comando [code] sulla cosa [id]: l'esito, e com'è la cosa dopo. */
     fun act(id: String?, code: String?): Map<String, Any?> {
+        val turn = shelf.turn
         val account = phone.account()
         val shut = shut(account)
-        val reply = if (shut != null) Reply(shut) else act(account, id, Verb.of(code))
-        // Chi trova occupato non copre l'esito di chi sta lavorando.
-        if (shut == null && reply.outcome != Outcome.BUSY) {
+        val reply = if (shut != null) Reply(shut) else act(account, turn, id, Verb.of(code))
+        // Chi trova occupato non copre l'esito di chi sta lavorando, e dopo un Salva quello di prima non dice più niente.
+        if (shut == null && reply.outcome != Outcome.BUSY && turn == shelf.turn) {
             shelf.note { it.copy(act = Mark(phone.time(), reply.outcome)) }
             phone.log("myGlass, comando: ${reply.outcome.code}")
         }
         return mapOf("result" to reply.outcome.code) + reply.thing?.now(more, phone.notFromHere()).orEmpty()
     }
 
-    private fun act(account: Account, id: String?, verb: Verb?): Reply {
-        val turn = shelf.turn
+    private fun act(account: Account, turn: Int, id: String?, verb: Verb?): Reply {
         val copy = shelf.copy(owner(account))
         val thing = copy?.things?.find { it.id == id }
         if (thing == null || verb == null) return Reply(Outcome.NOT_ALLOWED, thing)
@@ -334,7 +335,7 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
                         }
                         // Un rifiuto si crede solo a un https: a un indirizzo http, su un'altra rete, può rispondere un altro.
                         talk.refused && secure(address) && net != null -> {
-                            val refusal = Refusal(mark(address), net.id, phone.time())
+                            val refusal = Refusal(mark(address, account.token), net.id, phone.time())
                             shelf.note { it.copy(refusals = it.refusals.filter { old -> old.fresh(refusal.at) } + refusal) }
                             return Outcome.REFUSED
                         }

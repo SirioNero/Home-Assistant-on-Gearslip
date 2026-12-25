@@ -99,7 +99,7 @@ class RulesTest {
 
     @Test
     fun `un rifiuto si ricorda per quell'indirizzo, quella rete e un'ora`() {
-        val no = listOf(Refusal(mark(away), wifi.id, now))
+        val no = listOf(Refusal(mark(away, "token"), wifi.id, now))
         assertEquals("refused", roads(listOf(away), refusals = no))
         assertEquals("refused", roads(listOf(home, away), plain = true, refusals = no))
         assertEquals("un altro indirizzo si prova", also, roads(listOf(away, also), refusals = no))
@@ -107,7 +107,8 @@ class RulesTest {
         assertEquals("refused", roads(listOf(away), refusals = no, at = now + 59 * 60_000))
         assertEquals("un'ora dopo", away, roads(listOf(away), refusals = no, at = now + 60 * 60_000))
         assertEquals("l'orologio è tornato indietro", away, roads(listOf(away), refusals = no, at = now - 1))
-        assertEquals("refused", roads(listOf(away, also), refusals = no + Refusal(mark(also), wifi.id, now)))
+        assertEquals("refused", roads(listOf(away, also), refusals = no + Refusal(mark(also, "token"), wifi.id, now)))
+        assertEquals("un altro token si prova", away, roads(listOf(away), refusals = listOf(Refusal(mark(away, "quello di prima"), wifi.id, now))))
     }
 
     // Quanti comandi.
