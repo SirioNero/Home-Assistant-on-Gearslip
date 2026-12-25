@@ -31,25 +31,16 @@ object Words {
         phrases: String = "",
         unless: String? = null,
     ) {
-        private val inside = list(inside)
-        private val start = list(start)
-        private val end = list(end)
-        private val whole = list(whole).toSet()
-        private val phrases = phrases.split(',').filter { it.isNotBlank() }.map { " ${plain(it).trim()} " }
+        // Si cercano in una riga " parola parola ": lo spazio dice dove una parola comincia e dove finisce.
+        private val pieces = list(inside) + list(start).map { " $it" } + list(end).map { "$it " } +
+            list(whole).map { " $it " } + list(phrases, ',').map { " $it " }
         private val unless = unless?.let(::Regex)
 
-        private fun list(text: String) = text.split(' ', '\n').filter { it.isNotBlank() }.map(::plain)
+        private fun list(text: String, vararg by: Char = charArrayOf(' ', '\n')) =
+            text.split(*by).map { plain(it).trim() }.filter { it.isNotEmpty() }
 
-        fun hit(words: List<String>): Boolean = words.any(::hit) || phrases.isNotEmpty() && hitPhrase(words)
-
-        private fun hit(word: String): Boolean =
-            (word in whole || inside.any(word::contains) || start.any(word::startsWith) || end.any(word::endsWith)) &&
-                unless?.containsMatchIn(word) != true
-
-        private fun hitPhrase(words: List<String>): Boolean {
-            val line = words.joinToString(" ", " ", " ")
-            return phrases.any(line::contains)
-        }
+        fun hit(line: String): Boolean = pieces.any(line::contains) &&
+            (unless == null || line.split(' ').any { word -> pieces.any(" $word "::contains) && !unless.containsMatchIn(word) })
     }
 
     /** Il minimo, scritto nel compito: da qui non si toglie niente, e non ci sono eccezioni. */
@@ -185,8 +176,8 @@ object Words {
         if (umlaut(text)) return true
         // Anche come le scrive chi attacca le parole: "BoxAuto", "TorLinks".
         return setOf(text, text.replace(hump, " ")).any { form ->
-            val words = plain(form).replace(harmless, " ").split(notLetters).filter { it.isNotEmpty() }
-            roots.any { it.hit(words) }
+            val line = " ${plain(form).replace(harmless, " ").replace(notLetters, " ").trim()} "
+            roots.any { it.hit(line) }
         }
     }
 
