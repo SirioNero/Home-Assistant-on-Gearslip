@@ -1,0 +1,185 @@
+package it.plancia.ha.door
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Quali cose vanno nell'elenco, con che nome, in che ordine, e quali non si comandano. */
+class ListingTest {
+
+    private val at = 1_700_000_000_000
+
+    private fun raw(id: String, name: String?, state: String = "off", deviceClass: String? = null) =
+        Raw(id, state, mapOf("friendly_name" to name, "device_class" to deviceClass, "supported_features" to Int.MAX_VALUE))
+
+    private fun facts(
+        entries: Map<String, Entry> = emptyMap(),
+        devices: Map<String, Device> = emptyMap(),
+        areas: Map<String, String> = emptyMap(),
+    ) = Facts(entries, devices, areas, emptySet(), at)
+
+    private fun one(raw: Raw, facts: Facts = facts()): Thing = listing(listOf(raw), facts, at).single()
+
+    /** Una cosa con questo nome, di questo dispositivo e in questa stanza: si comanda? */
+    private fun allowed(id: String, name: String, device: String? = null, room: String? = null, deviceClass: String? = null): Boolean {
+        val facts = facts(
+            entries = mapOf(id to Entry(area = null, device = "d", aside = false)),
+            devices = mapOf("d" to Device(listOfNotNull(device), "a", null)),
+            areas = if (room == null) emptyMap() else mapOf("a" to room),
+        )
+        return one(raw(id, name, deviceClass = deviceClass), facts).allowed(more = true)
+    }
+
+    @Test
+    fun `una parola pericolosa toglie il verbo, dovunque sia`() {
+        for (name in listOf("Apricancello", "Cancelletto", "Apriporta", "Elettroserratura", "Portoncino", "Basculante", "Antifurto", "Garagentor")) {
+            for (id in listOf("switch.x", "input_boolean.x", "button.x", "input_button.x", "script.x", "scene.x", "climate.x")) {
+                assertFalse("$id $name", allowed(id, name))
+            }
+            assertFalse(name, allowed("cover.x", name, deviceClass = "shutter"))
+        }
+        assertTrue(allowed("switch.rele_2", "Relè 2"))
+        assertFalse(allowed("switch.rele_2", "Relè 2", room = "Cancello"))
+        assertFalse(allowed("switch.rele_2", "Relè 2", device = "Centralina cancello"))
+        assertFalse(allowed("switch.rele_cancello", "Relè 2"))
+        assertFalse(allowed("switch.vorota", "Relè 2"))
+    }
+
+    @Test
+    fun `una luce, un ventilatore, un lettore e un aspirapolvere lo tengono`() {
+        for (id in listOf("light.x", "fan.x", "media_player.x", "vacuum.x")) {
+            assertTrue(id, allowed(id, "Luce garage"))
+            assertTrue(id, allowed(id, "Cancello", device = "Porta", room = "Garage"))
+        }
+        assertTrue(allowed("cover.x", "Tapparella portafinestra", deviceClass = "shutter"))
+        assertTrue(allowed("cover.tapparella_porta_finestra", "Tapparella porta finestra", room = "Cucina", deviceClass = "shutter"))
+    }
+
+    @Test
+    fun `chi non si comanda lo dice al posto delle parole di Home Assistant`() {
+        val gate = one(raw("switch.x", "Cancello"))
+        assertNull(gate.verb(more = true))
+        assertEquals("non si comanda da qui", gate.value("non si comanda da qui"))
+        assertEquals("off", gate.now.state)
+        assertNull(one(raw("switch.x", "Presa")).value("non si comanda da qui"))
+        // Una serratura e un sensore non hanno mai un tasto: non c'è niente da spiegare.
+        assertEquals("jammed", one(raw("lock.x", "Porta", "jammed")).value("non si comanda da qui"))
+        assertNull(one(raw("binary_sensor.x", "Porta", "on", "door")).value("non si comanda da qui"))
+    }
+
+    @Test
+    fun `sul dispositivo che apre non si comanda niente, nemmeno la luce`() {
+        fun light(other: Raw, entry: Entry = Entry(null, "d", false), parent: String? = null): Thing {
+            val facts = facts(
+                entries = mapOf("light.x" to Entry(null, "d", false), other.id to entry),
+                devices = mapOf("d" to Device(listOf("Shelly"), null, parent), "e" to Device(listOf("Shelly"), null, parent), "p" to Device(listOf("Shelly"), null, null)),
+            )
+            return listing(listOf(raw("light.x", "Luce"), other), facts, at).first { it.id == "light.x" }
+        }
+        assertFalse(light(raw("lock.x", "L")).allowed(true))
+        assertFalse(light(raw("alarm_control_panel.x", "L")).allowed(true))
+        for (it in listOf("garage", "gate", "door", "window", null)) assertFalse(it, light(raw("cover.x", "L", "open", it)).allowed(true))
+        for (it in listOf("shutter", "curtain")) assertTrue(it, light(raw("cover.x", "L", "open", it)).allowed(true))
+        assertTrue(light(raw("switch.x", "L")).allowed(true))
+        // Anche se la serratura è nascosta, o è un'impostazione: apre lo stesso.
+        assertFalse(light(raw("lock.x", "L"), Entry(null, "d", aside = true)).allowed(true))
+        // Un altro dispositivo non c'entra, a meno che siano parti dello stesso.
+        assertTrue(light(raw("lock.x", "L"), Entry(null, "e", false)).allowed(true))
+        assertFalse(light(raw("lock.x", "L"), Entry(null, "e", false), parent = "p").allowed(true))
+        assertFalse(light(raw("lock.x", "L"), Entry(null, "p", false), parent = "p").allowed(true))
+        assertTrue(light(raw("lock.x", "L"), Entry(null, null, false)).allowed(true))
+    }
+
+    @Test
+    fun `una cover del dispositivo senza stato potrebbe essere un cancello`() {
+        val facts = facts(
+            entries = mapOf("switch.x" to Entry(null, "d", false), "cover.y" to Entry(null, "d", false)),
+            devices = mapOf("d" to Device(listOf("Shelly"), null, null)),
+        )
+        assertEquals(listOf("cover.y"), facts.coversBeside("switch.x"))
+        assertFalse(one(raw("switch.x", "Presa"), facts).allowed(true))
+    }
+
+    @Test
+    fun `quello che contiene la cosa conta anche col suo nome di prima`() {
+        val facts = facts(
+            entries = mapOf("switch.x" to Entry("stanza", "parte", false)),
+            devices = mapOf("parte" to Device(listOf("Uscita 1"), null, "tutto"), "tutto" to Device(listOf("Centralina", "Garage opener"), "fuori", null)),
+            areas = mapOf("stanza" to "Studio", "fuori" to "Giardino"),
+        )
+        assertFalse(one(raw("switch.x", "Relè"), facts).allowed(true))
+        assertEquals("Studio", one(raw("switch.x", "Relè"), facts).place)
+        val gate = facts(facts.entries, mapOf("parte" to Device(listOf("Uscita 1"), null, "tutto"), "tutto" to Device(listOf("Centralina"), "fuori", null)), mapOf("stanza" to "Studio", "fuori" to "Cancello"))
+        assertFalse(one(raw("switch.x", "Relè"), gate).allowed(true))
+    }
+
+    @Test
+    fun `un dispositivo che dice di stare dentro se stesso non blocca niente`() {
+        val facts = facts(mapOf("light.x" to Entry(null, "d", false)), mapOf("d" to Device(listOf("Luce"), null, "e"), "e" to Device(listOf("Luce"), null, "d")))
+        assertTrue(one(raw("light.x", "Luce"), facts).allowed(true))
+    }
+
+    @Test
+    fun `resta fuori quello che è nascosto, le impostazioni e quello che non è nella tabella`() {
+        val facts = facts(mapOf("switch.nascosta" to Entry(null, null, aside = true), "switch.x" to Entry(null, null, false)))
+        val states = listOf(raw("switch.nascosta", "A"), raw("switch.x", "B"), raw("switch.fuori_registro", "C"), raw("person.x", "D"), raw("siren.x", "E"))
+        assertEquals(listOf("switch.x", "switch.fuori_registro"), listing(states, facts, at).map { it.id })
+    }
+
+    @Test
+    fun `nome, stanza e parole in più`() {
+        val facts = facts(
+            entries = mapOf("light.a" to Entry("cucina", "d", false), "light.b" to Entry(null, "d", false), "light.c" to Entry(null, null, false)),
+            devices = mapOf("d" to Device(listOf("Lampada Hue", "LCT007"), "sala", null)),
+            areas = mapOf("cucina" to "Cucina", "sala" to "Sala"),
+        )
+        fun thing(id: String, name: String?) = one(raw(id, name), facts)
+        assertEquals(listOf("Luce", "Cucina", "Lampada Hue"), thing("light.a", " Luce ").run { listOf(title, place, words) })
+        assertEquals("Sala", thing("light.b", "Luce").place)
+        assertNull(thing("light.c", "Luce").place)
+        assertNull(thing("light.c", "Luce").words)
+        assertNull("è già nel nome", thing("light.a", "La lampada hue piccola").words)
+        assertEquals("luce del bagno", thing("light.luce_del_bagno", null).title)
+        assertEquals("luce del bagno", thing("light.luce_del_bagno", "  ").title)
+        assertEquals(TITLE, thing("light.x", "x".repeat(300)).title.length)
+    }
+
+    @Test
+    fun `una parola pericolosa conta anche dove il nome si taglia`() {
+        val long = one(raw("switch.x", "Presa ".repeat(40) + "cancello"))
+        assertFalse(long.title.contains("cancello"))
+        assertFalse(long.allowed(true))
+    }
+
+    @Test
+    fun `un id troppo lungo resta fuori, non si taglia`() {
+        assertEquals(1, listing(listOf(raw("light." + "x".repeat(ID - 6), "A")), facts(), at).size)
+        assertEquals(0, listing(listOf(raw("light." + "x".repeat(ID - 5), "A")), facts(), at).size)
+    }
+
+    @Test
+    fun `tremila cose, prima quelle che si comandano`() {
+        val states = (1..1000).flatMap {
+            listOf(raw("sensor.s$it", "A sensore $it", "21.5"), raw("switch.p$it", "B presa $it"), raw("light.l$it", "C luce $it"))
+        } + raw("switch.cancello", "A cancello") + raw("lock.x", "A porta")
+        val list = listing(states.shuffled(java.util.Random(1)), facts(), at)
+        assertEquals(3002, list.size)
+        assertTrue(list.take(1000).all { it.kind == Kind.LIGHT })
+        assertTrue(list.drop(1000).take(1000).all { it.kind == Kind.SWITCH })
+        assertEquals("A cancello", list[2000].title)
+        assertEquals(listOf("C luce 1", "C luce 10", "C luce 100"), list.take(3).map { it.title })
+        assertEquals("lo stesso ordine a ogni lettura", list, listing(states.shuffled(java.util.Random(2)), facts(), at))
+    }
+
+    @Test
+    fun `i registri valgono un'ora, e finché non arriva una cosa nuova`() {
+        val facts = Facts(mapOf("light.a" to Entry(null, null, false)), emptyMap(), emptyMap(), setOf("light.b"), at)
+        assertTrue(facts.cover(listOf("light.a", "light.b"), at))
+        assertFalse(facts.cover(listOf("light.a", "light.c"), at))
+        assertTrue(facts.cover(listOf("light.a"), at + 59 * 60_000))
+        assertFalse(facts.cover(listOf("light.a"), at + 60 * 60_000))
+        assertFalse("l'orologio è tornato indietro", facts.cover(listOf("light.a"), at - 1))
+    }
+}
