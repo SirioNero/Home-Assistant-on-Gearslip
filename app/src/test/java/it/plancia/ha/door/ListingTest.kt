@@ -55,6 +55,28 @@ class ListingTest {
     }
 
     @Test
+    fun `la tapparella di un negozio è una saracinesca`() {
+        fun blind(name: String, room: String? = null, device: String? = null, id: String = "cover.shelly_3") =
+            allowed(id, name, device = device, room = room, deviceClass = "shutter")
+        val shops = listOf(
+            "Avvolgibile negozio", "Tapparella negozio", "Tapparella magazzino", "Volet boutique", "Volet magasin", "Cierre tienda",
+            "Persiana local", "Shop shutter", "Shutter shopfront", "Rollladen Laden", "Laden Rollladen", "Rollo Geschäft",
+            "Persiana loja", "Estores da loja", "Ρολό καταστήματος", "Жалюзи магазин", "Zhalyuzi magazin", "店铺卷帘",
+        )
+        assertEquals(emptyList<String>(), shops.filter { blind(it) })
+        for (room in listOf("Negozio", "Shop", "Laden", "Tienda", "Magasin", "Loja", "Κατάστημα", "Магазин", "商店")) {
+            assertFalse(room, blind("Uscita 3", room = room))
+            assertFalse(room, blind("Uscita 3", device = room))
+        }
+        assertFalse(blind("Uscita 3", id = "cover.tapparella_negozio"))
+        assertFalse(blind("Uscita 3", id = "cover.rollladen_laden"))
+        // "Laden" è anche l'anta di una finestra, e un'officina di casa non è un negozio.
+        for (name in listOf("Laden links", "Fensterladen", "Workshop blind", "Tapparella studio", "Rollladen Büro")) assertTrue(name, blind(name))
+        // Le altre cose di un negozio restano quello che sono.
+        for (id in listOf("switch.x", "climate.x", "scene.x")) assertTrue(id, allowed(id, "Insegna negozio", room = "Negozio"))
+    }
+
+    @Test
     fun `una luce, un ventilatore, un lettore e un aspirapolvere lo tengono`() {
         for (id in listOf("light.x", "fan.x", "media_player.x", "vacuum.x")) {
             assertTrue(id, allowed(id, "Luce garage"))

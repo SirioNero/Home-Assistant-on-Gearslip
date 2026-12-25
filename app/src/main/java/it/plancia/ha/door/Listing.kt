@@ -106,14 +106,16 @@ fun thingOf(raw: Raw, facts: Facts, openers: Set<String>, at: Long): Thing? {
         now = nowOf(kind, raw),
         offer = offered(kind, raw),
         guarded = facts.whole(raw.id)?.let(openers::contains) == true ||
-            !kind.anyName && kind.verbs.isNotEmpty() && dangerous(raw, facts),
+            !kind.anyName && kind.verbs.isNotEmpty() && dangerous(kind, raw, facts),
         at = at,
     )
 }
 
-private fun dangerous(raw: Raw, facts: Facts): Boolean =
-    Words.dangerousId(raw.id) ||
-        (listOf(raw.name) + facts.line(raw.id).flatMap { it.names } + facts.rooms(raw.id)).any(Words::dangerous)
+private fun dangerous(kind: Kind, raw: Raw, facts: Facts): Boolean {
+    val names = listOf(raw.name) + facts.line(raw.id).flatMap { it.names } + facts.rooms(raw.id)
+    return Words.dangerousId(raw.id) || names.any(Words::dangerous) ||
+        kind == Kind.BLIND && (names + raw.id.substringAfter('.').replace('_', ' ')).any(Words::shop)
+}
 
 /**
  * Le cose da dare a myGlass: prima quelle che si comandano, poi quelle che vogliono il secondo interruttore, poi il resto,

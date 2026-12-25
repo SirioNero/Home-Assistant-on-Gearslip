@@ -78,6 +78,24 @@ class WordsTest {
     }
 
     @Test
+    fun `le doppie sbagliate, le parole attaccate e quelle che ne vogliono un'altra accanto`() {
+        allDangerous("Garrage, Seranda, Seratura, Cittofono, Luchetto, Boxauto, Autobox, Carpark, Rollup, GARRAGE NORD")
+        allHarmless("Xbox, Wallbox, Soundbox, Boxer, Boxen, Lüfter geräuschlos")
+        // L'ingresso è una stanza, l'ingresso principale una porta.
+        allDangerous("Ingresso principale, Main entrance, Haupteingang, Entrée voitures, Entrada coches, Entrada de carros")
+        allHarmless("Ingresso, Entrance, Eingang, Entrée, Entrada, Είσοδος, Вход, Presa ingresso")
+        // Il vado è il passo carrabile, tranne quando uno va da qualche parte.
+        allDangerous("Vado, Vado nord, Vado 2, Vado al garage, Vado al cancello, Vado A")
+        allHarmless("Vado a letto, Vado al lavoro, Vado via, Vado in vacanza")
+        // La centrale da sola è una lampada in mezzo al soffitto, o la caldaia; chi la disattiva toglie l'allarme.
+        allDangerous("Disattiva centrale, Disattiva la centrale, Désactiver la centrale, Desactivar central, Zentrale deaktivieren")
+        allHarmless("Centrale, Luce centrale, Spegni luce centrale, Accendi centrale termica, Centrale vapeur, Luz central")
+        // Una centrale d'allarme in tedesco, e una persona.
+        allDangerous("EMA, EMA Haus, GMA, EMZ, bmz")
+        allHarmless("Ema, Presa Ema, Emma, Schema")
+    }
+
+    @Test
     fun `italiano`() {
         allDangerous(
             """Cancello, Cancellino, Cancello pedonale, Pedonale, Passo carraio, Carrabile, Sbarra, Basculante box, Serranda,
@@ -277,8 +295,9 @@ class WordsTest {
             ),
         )
         val risky = rows("dangerous.txt") + ("el" to lines(greek)) + ("ru" to lines(russian))
-        // "Vor" in tedesco è "davanti", i "bares" in spagnolo sono bar, le "piles" in francese sono batterie.
-        val common = setOf("vor", "bares", "piles")
+        // "Vor" in tedesco è "davanti", i "bares" in spagnolo sono bar, le "piles" in francese sono batterie e il "fil pilote"
+        // è di un termosifone, "central" in quattro lingue è quello che sta in mezzo.
+        val common = setOf("vor", "bares", "piles", "pilote", "central", "central'")
         val missed = risky.flatMap { (language, names) ->
             names.flatMap { name -> ways[language].orEmpty().map { latin(name, it) } }
         }.filterNot { it in common || Words.dangerous(it) }
