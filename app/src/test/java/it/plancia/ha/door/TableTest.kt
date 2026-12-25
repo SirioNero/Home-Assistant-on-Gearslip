@@ -204,7 +204,8 @@ class TableTest {
         check("lock.x", null, "locked" to "locked", "unlocked" to "unlocked", "jammed" to null, "open" to null, "unlocking" to null)
         check("media_player.x", null, "playing" to "playing", "buffering" to "playing", "paused" to "paused", "idle" to "idle",
             "off" to "off", "on" to "on", "standby" to null)
-        check("vacuum.x", null, "cleaning" to "cleaning", "docked" to "docked", "returning" to "returning", "idle" to "idle", "error" to null)
+        check("vacuum.x", null, "cleaning" to "cleaning", "docked" to "docked", "returning" to "returning", "idle" to "idle",
+            "paused" to "paused", "error" to null)
         check("climate.x", null, "off" to "off", "heat" to "on", "cool" to "on", "auto" to "on")
         check("alarm_control_panel.x", null, "disarmed" to null, "armed_away" to null, "triggered" to null)
         for (it in listOf("door", "window", "opening", "garage_door")) check("binary_sensor.x", it, "on" to "open", "off" to "closed")

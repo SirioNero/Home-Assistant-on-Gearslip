@@ -219,7 +219,7 @@ fun nowOf(kind: Kind, raw: Raw): Now {
         Kind.BLIND, Kind.GARAGE, Kind.GATE, Kind.DOOR -> raw.state.takeIf { it in setOf("open", "closed", "opening", "closing") }
         Kind.LOCK -> raw.state.takeIf { it == "locked" || it == "unlocked" }
         Kind.MEDIA -> if (raw.state == "buffering") "playing" else raw.state.takeIf { it in setOf("playing", "paused", "idle", "on", "off") }
-        Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle") }
+        Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused") }
         Kind.SENSOR -> sensorCode(raw)
         Kind.ALARM -> null
         // Lo stato è l'ora dell'ultima volta: non dice com'è la cosa.
