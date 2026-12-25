@@ -98,7 +98,8 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         !report.on -> null
         report.incomplete -> text(R.string.status_incomplete)
         report.onlyHttp && !report.plain -> text(R.string.door_only_http)
-        report.empty -> text(R.string.door_empty)
+        // Dopo un rifiuto non serve rileggere: serve un token nuovo, e lo dice già l'ultima lettura.
+        report.empty && report.read?.outcome != Outcome.REFUSED -> text(R.string.door_empty)
         else -> null
     }
 
