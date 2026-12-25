@@ -10,7 +10,47 @@ permissions:
   contents: write
 
 jobs:
+  # Senza segreti e senza poter scrivere nel repository: se è rosso, "build" non parte e non esce nessuna versione.
+  # Qui va anche il passo dei test, che sono già in app/src/test, quando JUnit sarà approvato: Java e Gradle come in
+  # "build", poi "gradle :app:testDebugUnitTest --no-daemon --stacktrace".
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # Come in "build", o si controllerebbero file diversi da quelli che si compilano.
+      - name: Estrai Plancia.zip, se presente
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -f Plancia.zip ]; then
+            unzip -q -o Plancia.zip -d /tmp/plancia
+            cp -r /tmp/plancia/Plancia/. .
+          fi
+
+      # L'APK che si installa sui telefoni è quello di debug: nella porta che dà le cose di casa a myGlass una
+      # scorciatoia per il debug sarebbe una porta aperta. La porta sta tutta in una cartella, e il manifest usa quella.
+      - name: Controlla la porta per myGlass
+        run: |
+          door=app/src/main/java/it/plancia/ha/door/Door.kt
+          manifest=app/src/main/AndroidManifest.xml
+          if ! grep -q "io.github.sirionero.myglass.SOURCE" "$manifest"; then
+            echo "Il manifest non dichiara la porta per myGlass."
+          elif [ ! -f "$door" ] || ! grep -q 'android:name=".door.Door"' "$manifest"; then
+            echo "::error title=Porta per myGlass::La porta dichiarata nel manifest non è $door: questo controllo non saprebbe dove guardare."
+            exit 1
+          fi
+          if grep -rn "BuildConfig" app/src | grep "/ha/door/"; then
+            echo "::error title=Porta per myGlass::Nei file della porta compare BuildConfig: lì una build di debug non può fare niente di diverso."
+            exit 1
+          fi
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Scarica il repository
