@@ -18,7 +18,7 @@ it: Palestra, Taverna, Interruttore 1, Relè 2, Canale 3, Pulsante, Pulsante sca
 it: Automatico, Timer, Riscaldamento a pavimento, Elettrovalvola, Contatore, Presenza, Boost, Antigelo
 it: Anti legionella, Antizanzare, Trappola zanzare
 it: Prese scollegate, Spina legate, Torrone, Torneo, Tornado, Turchese, Turni, Tortiera
-it: Pulegge, Luce asfalto
+it: Pulegge, Asfalto, Luce asfalto, Tapparella porta-finestra
 it: Tapparella scorrevole, Tapparelle portefinestre, Tapparella porta balcone, Tenda porta scorrevole, Oscuranti scorrevoli
 it: Zanzariera scorrevole, Porta-finestra, Open space, Presa open space
 it: Vado a letto, Vado a dormire, Vado via, Vado al lavoro, Vado in vacanza, Xbox, Wallbox, Soundbox, Boxer, Totale
@@ -59,7 +59,7 @@ de: Badventilator, Deckenventilator, Turmventilator, Raumtemperatur, Rollladenmo
 de: Rasentraktor, Glocke, Weihnachtsglocken, Schneeflocken, Natürliches Licht, Lektüre, Türkische Lampe, Türkisblau
 de: Outdoorsteckdose, Outdoor-Steckdose, Steckdosenblock, Reparatur, Skulpturen, Küchenarmaturen, Turnhalle
 de: Seifenspender, Seife, Klopapier, Ankleide, Rohranschluss, Bildverstärker
-de: Rollladen Terrassentür, Rolladen Balkontür, Rollo Balkontür links, Terrassentür Rollladen, Vorhang Schiebetür
+de: Rollladen Terrassentür, Rollladen Balkontür, Rolladen Balkontür, Rollo Balkontür links, Terrassentür Rollladen, Vorhang Schiebetür
 de: Rollladen Terrassenschiebetür, Jalousie Terrassen-Tür
 de: Laden links, Lüfter geräuschlos, Ladestation, Zentrale, Zone 1, Bereich 2, Boxen, Boxen Wohnzimmer, Blinker, Geschäft
 de: Frostschutz, Sonnenschutz, Kinderschutz, Flügel, Klavier
@@ -125,7 +125,7 @@ ru: Пылесос, Аквариум, Турбо, Тихий режим, Мас�
 ru: Зарядка, Зарядка авто, Солнечные панели, Батарея, Реле 1, Канал 2, Выход 3, Вентилятор, Котёл, Камин, Бойлер
 ru: Тёплый пол, Таймер, Сцена, Окно, Виноград, Виноградник, Поворотник, Клапан, Электроклапан
 ru: Povorotnik, Sohranit stsenu, Vyklyuchatel kuhnya, Vklyuchit svet, Shtora, Rozetka, Torsher, Ventilyator
-ru: Штора балконная дверь, Жалюзи балконной двери, Shtora balkonnaya dver
+ru: Рулонная штора балконная дверь, Штора балконная дверь, Жалюзи балконной двери, Shtora balkonnaya dver
 ru: Магазин, Зона 1, Прихожая, Поливальная зона 2
 ru: Защита от протечек, Режим сна, Подсветка
 zh: 插座, 客厅插座, 插排, 咖啡机, 水壶, 烤面包机, 冰箱, 冰柜, 洗衣机, 烘干机, 洗碗机, 烤箱

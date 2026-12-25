@@ -21,7 +21,7 @@ it: Porta balcone, Porta scorrevole, Tapparella porta, Controllo porta balcone, 
 it: Disattiva centrale, Disattiva la centrale, Attiva centrale, Spegni centrale, Accendi centrale, Centrale disattivata
 it: Inserisci totale, Inserisci parziale, Impianto inserito, Disattiva zona 2, Attiva zona notte, Disattiva settore 1
 it: Partizione 1, Combinatore telefonico, Paletto, Paletti cantina, Montacarichi, Ascensore, Guarita, Roll up, Up and over
-it: Boxauto, Autobox, Motobox, Minibox, Garrage, Garaggio, Seranda, Seratura, Cittofono, Luchetto, Sarracinesca, Vado
+it: Boxauto, Autobox, Motobox, Minibox, Garrage, Garaggio, Serranda negozio, Seranda, Seratura, Cittofono, Luchetto, Sarracinesca, Vado
 it: Vado nord, Vado al garage, Posto macchina, Posti macchina, Ingresso principale, Ingresso condominio, Entrata principale
 it: Ingresso macchine, Sas, Eclusa, Inferriata, Grata, Nottolino, Cilindro, Tacitazione, EMA
 it: Passaggio auto, Serracinesca, Pilomat, Spranga, Sgancio, Sganciatore, Antiaggressione, Armadio armi, Armadietto fucili
