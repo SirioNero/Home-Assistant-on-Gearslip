@@ -53,10 +53,13 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         if (waiting == 0 && house.report().reading) read(now = false) else show()
     }
 
-    /** Indirizzi e token sono stati salvati: la copia di prima si butta, e se la porta è aperta se ne fa una nuova. */
+    /**
+     * Indirizzi e token sono stati salvati: la copia di prima si butta, e se la porta è aperta se ne fa una nuova. Se
+     * myGlass è stata tolta con la porta aperta no: non la leggerebbe nessuno.
+     */
     fun saved() {
         house.forget()
-        if (house.report().on) read() else show()
+        if (house.report().on && activity.hasMyGlass) read() else show()
     }
 
     /** Legge le cose di casa e dice com'è andata; senza [now] aspetta la lettura in corso. */
