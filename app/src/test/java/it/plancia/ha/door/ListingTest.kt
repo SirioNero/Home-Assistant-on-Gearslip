@@ -73,7 +73,13 @@ class ListingTest {
         // "Laden" è anche l'anta di una finestra, e un'officina di casa non è un negozio.
         for (name in listOf("Laden links", "Fensterladen", "Workshop blind", "Tapparella studio", "Rollladen Büro")) assertTrue(name, blind(name))
         // Le altre cose di un negozio restano quello che sono.
-        for (id in listOf("switch.x", "climate.x", "scene.x")) assertTrue(id, allowed(id, "Insegna negozio", room = "Negozio"))
+        for (id in listOf("switch.x", "climate.x", "scene.x")) {
+            assertTrue(id, allowed(id, "Insegna negozio", room = "Negozio"))
+            // Tranne se muovono quella tapparella.
+            assertFalse(id, allowed(id, "Tapparella negozio"))
+            assertFalse(id, allowed(id, "Rollo", room = "Laden"))
+            assertTrue(id, allowed(id, "Tapparella", room = "Studio"))
+        }
     }
 
     @Test

@@ -145,7 +145,9 @@ private fun dangerous(raw: Raw, facts: Facts): Boolean {
     // La luce del garage è una luce. Una che dice di aprirlo, o di essere il suo relè, è un relè mostrato come una luce.
     if (kind?.anyName == true) return (names + id).any(Words::opens) || Words.moves(raw.name ?: id, names + id)
     val all = names + facts.rooms(raw.id)
-    return Words.dangerousId(raw.id) || all.any(Words::dangerous) || kind == Kind.BLIND && (all + id).any(Words::shop)
+    // La tapparella di un negozio è da dove si entra, anche se a muoverla è un relè o una scena.
+    val shutter = kind == Kind.BLIND || (names + id).any(Words::blind)
+    return Words.dangerousId(raw.id) || all.any(Words::dangerous) || shutter && (all + id).any(Words::shop)
 }
 
 /**

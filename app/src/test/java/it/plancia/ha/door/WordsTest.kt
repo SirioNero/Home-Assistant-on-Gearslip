@@ -296,8 +296,8 @@ class WordsTest {
         )
         val risky = rows("dangerous.txt") + ("el" to lines(greek)) + ("ru" to lines(russian))
         // "Vor" in tedesco è "davanti", i "bares" in spagnolo sono bar, le "piles" in francese sono batterie e il "fil pilote"
-        // è di un termosifone, "central" in quattro lingue è quello che sta in mezzo.
-        val common = setOf("vor", "bares", "piles", "pilote", "central", "central'")
+        // è di un termosifone, "central" in quattro lingue è quello che sta in mezzo, Rigel è una stella.
+        val common = setOf("vor", "bares", "piles", "pilote", "central", "central'", "rigel", "rigel'")
         val missed = risky.flatMap { (language, names) ->
             names.flatMap { name -> ways[language].orEmpty().map { latin(name, it) } }
         }.filterNot { it in common || Words.dangerous(it) }

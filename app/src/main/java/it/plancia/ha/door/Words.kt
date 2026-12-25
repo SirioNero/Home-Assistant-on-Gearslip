@@ -104,10 +104,12 @@ object Words {
         // Un ascensore e un montacarichi portano dentro, e muovono qualcosa di pesante.
         Roots(
             inside = """montacaric montacarg ascensor ascenseur aufzug fahrstuhl ασανσερ ανελκυστηρ лифт 电梯 電梯 货梯
-                貨梯""",
+                貨梯
+                montascal montavettur hebebuhn hebebuehn doppelparker duplexparker treppenlift autolift parklift
+                personenlift lastenlift hublift stairlift salvaescaler αναβατορι подъемник 升降平台 升降平臺""",
             start = "elevador elevator elevatric",
             whole = "lifts?",
-            phrases = "monte charges?, monta cargas",
+            phrases = "monte charges?, monta cargas, monte (voiture|voitures|escalier|escaliers)",
         ),
         // Italiano. "Serranda" è anche una tapparella, ma più spesso è quella di un garage o di un negozio.
         Roots(
@@ -116,27 +118,35 @@ object Words {
                 apert furto furti intrus inseriment disinser disarm esclus esclud inibi manomiss sicurezz sorvegli
                 volumetric nebbiogen antincend rapin scasso effraz soccors panic interfon dissuasor parchegg postegg
                 recint recinzion cassafort casseforti inserisc combinator tacitazion inferriat nottolin boxaut boxmot
-                boxgar serracinesc sganci aggression cicalin ronzator fucil""",
+                boxgar serracinesc sganci aggression cicalin ronzator fucil
+                tastierin""",
             start = "riapr",
             whole = """apre apro uscio tiro ladro ladri canc gar serr arma armato armata armati armate varco varchi
                 anta ante battente battenti cler bandone bandoni elettromagnete elettromagneti inserire inserit(o|a|i|e)
-                palett(o|i) guarita garitta vado autobox motobox minibox carbox grat(a|e) cilindr(o|i) armi""",
+                palett(o|i) guarita garitta vado autobox motobox minibox carbox grat(a|e) cilindr(o|i) armi
+                impront(a|e)""",
             phrases = """incontro elettrico, post(o|i) auto, post(o|i) macchin(a|e), posto moto, uscita auto,
                 posto esterno, passo passo, chiusura centralizzata,
-                passaggio auto, posto interno, video ingresso, pulsantiera (esterna|ingresso), uscita (di )?emergenza""",
+                passaggio auto, posto interno, video ingresso, pulsantiera (esterna|ingresso), uscita (di )?emergenza,
+                codice (ingresso|accesso), tettoia auto, protezione (casa|totale|parziale), pulsante (di )?emergenza""",
         ),
         // Inglese.
         Roots(
             inside = """latch barrier bollard turnstil buzzer burglar intrud securit keyless keypad keybox keyfob
-                entryphone carport carpark driveway fence robber trespass holdup thumbturn mantrap callbox unsecur weapon""",
+                entryphone carport carpark driveway fence robber trespass holdup thumbturn mantrap callbox unsecur weapon
+                fingerprint passcode strongroom bollard energi(s|z)er garadget panelift""",
             start = "open hatch",
             whole = """bolt unbolt strike vault safe secure arm armed arming unarm sos key keys fob handle mortice
                 mortise wicket release buzz guard sounder horn klaxon duress sentry sliding sectional rollup egress
-                diall?er secured admit sliders? bifold guns? armou?ry""",
+                diall?er secured admit sliders? bifold guns? armou?ry
+                exit unset""",
             phrases = """card reader, entry system, entry phone, video entry, exit button, to exit, let in, let me in,
                 hold up, break in, car park, cat flap, dog flap, pet flap, roll up, up (and |n )?over, break glass,
                 loading bay, let (him|her|them|us|guest|guests) in, bi fold, (fire|emergency|free|request) exit,
-                fire panel, (shunt|isolate|omit) zone""",
+                fire panel, (shunt|isolate|omit) zone,
+                way (in|out), (left|right) leaf, pin (pad|code), (entry|guest|visitor) code, (rfid|nfc|tag) reader,
+                face (id|recognition), visitor mode, let visitors in, loading dock, emergency button,
+                (house|home|total|full) protection""",
         ),
         Roots(
             inside = "gate",
@@ -163,11 +173,12 @@ object Words {
                 tursteuer turmotor turschalt turrelais turkontakt tursumm turtast turdruck turklink turklingel auffahrt
                 scherengitter flugelantrieb fluegelantrieb meldezentral wahlgerat wahlgeraet schleuse fallgitter
                 parkbugel parkbuegel stallklapp huhnerklapp huehnerklapp hebeschieb schiebeelement schiebeanlag aufdrueck
-                feststell waffen panzerschrank geldschrank meldergrupp meldelin wachschutz objektschutz""",
+                feststell waffen panzerschrank geldschrank meldergrupp meldelin wachschutz objektschutz
+                fingerabdruck gesichtserkenn hausschutz vollschutz aussenhaut hullschutz huellschutz parksystem""",
             start = "schranke",
             end = "schranke poller pollern",
             whole = "tore toren turen offen summer hupe gitter bolzen klinken?",
-            phrases = "lass mich rein, lass (sie|ihn) rein, komm rein",
+            phrases = "lass mich rein, lass (sie|ihn) rein, komm rein, (linker|rechter) (flugel|fluegel)",
         ),
         // "Tür", che plain() scrive "tuer", è una porta in ogni parola: "Kellertür", "Türsummer".
         Roots(
@@ -251,7 +262,8 @@ object Words {
         Roots(
             inside = """visiophon videophon digicod vigik gache loquet verou serur inhib cadenas bloqu debloc paniq
                 armement desarm antivol effract cambriol entrouvr reouvr coulissant vantail vantaux cloture pieton
-                stationnem voleur gardien poignee concierg potelet hayon entrebaill armurer""",
+                stationnem voleur gardien poignee concierg potelet hayon entrebaill armurer
+                empreinte electrificat neutralis""",
             start = "ouvr ouver rouvr",
             whole = """grille grilles trappe trappes cle cles clef clefs armer armez armee battant battants ventouse
                 ventouses clenche targette cremone barillet cylindre herse visio coffre avertisseur chatiere boxe
@@ -261,45 +273,59 @@ object Words {
                 fermeture centralisee, sortie (de )?secours, (bp|poussoir) sortie,
                 bornes? (retractable|retractables|levante|levantes|escamotables), quai (de )?(livraison|chargement),
                 platine (exterieure|interphone), hall (d )?immeuble, laisser entrer, faire entrer, bris de glace,
-                armoire forte, (neutraliser|exclure|ejecter|isoler) zone""",
+                armoire forte, (neutraliser|exclure|ejecter|isoler) zone,
+                code (d )?(entree|acces), clavier a code, reconnaissance faciale, plots? retractables?, pont levis,
+                marche (totale|partielle), protection (maison|totale|partielle), bouton (d )?urgence""",
         ),
         // Spagnolo. "Cancela", che è un cancello anche in portoghese, porta con sé l'inglese "cancel".
         Roots(
             inside = """cancel cancill verja videoport telefonill cerroj cerrad cerraj candad pestill destrab puerte
                 puerti abrir abiert barrera talanquer tranquer trampill aparc estacionam peaton antirrob ladron
-                segurid conserj bolard cocheri""",
+                segurid conserj bolard cocheri
+                parquead cerramient electrificad""",
             start = "abri reabr llave",
             whole = """abre abra abren abran abro reja rejas valla vallas vallado postigo postigos traba trabas trabar
                 trabado bombin pasador pasadores batiente batientes corredera correderas hoja hojas molinete pluma
                 bocina vigia chapa chapas contrachapa cantonera aldaba picaporte seguro seguros garita pilonas? pivotes?
-                pilaretes? manijas? manillas? manetas? pomos? armero armas falleba cercado escotillas?""",
+                pilaretes? manijas? manillas? manetas? pomos? armero armas falleba cercado escotillas?
+                parqueo desconexion huellas?""",
             phrases = """anular zona, omitir zona, cierre metalico, cierre centralizado, cortina metalica,
                 persiana metalica, caja fuerte, cajas fuertes, cerca electrica, marcador telefonico,
                 cierre (de |del |de la )?(tienda|local|negocio|comercio|enrollable),
                 cierre (automatico|exterior|electrico|principal|calle), (des)?conexion (total|parcial),
                 zona (anulada|omitida), anular detector, muelle (de )?carga, pulsador (de )?salida,
-                salida (de )?emergencia, paso (de )?carruajes, pastor electrico""",
+                salida (de )?emergencia, paso (de )?carruajes, pastor electrico,
+                cerco electrico, (entrada|salida) (vehicular|vehiculos|coches), excluir zona, boton (de )?emergencia,
+                lector (de )?tarjetas?, reconocimiento facial, proteccion (casa|hogar|total|parcial)""",
         ),
         // Portoghese.
         Roots(
             inside = """tranca trinco ferrolh cadead destrav travament abert barreir catraca alcapao seguranc arromb
-                invasao ladrao ladroes macanet""",
+                invasao ladrao ladroes macanet
+                eletrificad""",
             start = "chave",
             whole = """trava travas travar travado tranque tranques fecho cofre cofres grade grades roubo roubos
-                buzina puxador contratesta estacionar tramelas? vagas? escotilhas? ppa garen peccinin""",
+                buzina puxador contratesta estacionar tramelas? vagas? escotilhas? ppa garen peccinin
+                botoeiras? liberar liberacao""",
             phrases = """cerca eletrica, testa eletrica,
-                saida de emergencia, leitor (de )?cartao""",
+                saida de emergencia, leitor (de )?cartao,
+                folha (esquerda|direita), saida (de )?(veiculos|carros), botao (de )?emergencia, ignorar zona,
+                cortina (de )?aco, leitor digital, impressao digital, reconhecimento facial,
+                protecao (casa|total|parcial), pinos? retrat(il|eis), desligar (os )?(sensores|detectores)""",
         ),
         // Greco. "Παράθυρο", la finestra, ha dentro la porta ma non comincia così.
         Roots(
             inside = """καγκελ γκαρα κλειδ κλειθρ λουκετ συρτη μανταλ πομολ χερουλ συναγερμ αλαρμ αντικλεπτ ασφαλ οπλι
                 σειρην θυροτηλ εξωθυρ αυλοθυρ ενδοεπικοινων ενδοσυνενν μπουτονιερ διαρρηξ παραβιασ κλοπ κλεφτ ληστ φυλαξ
                 φυλακ φρουρ πανικ ανοιγ ανοιξ συρομεν μονοφυλλ διφυλλ φραχτ φρακτ περιφραξ κιγκλιδ καταπακτ προσβασ
-                τουρνικε παρκιν σταθμευ παρακαμψ ηλεκτρομαγν χρηματοκιβ μανδαλ σεκιουριτ μπετουγι μπλοκαρ απελευθερωσ""",
+                τουρνικε παρκιν σταθμευ παρακαμψ ηλεκτρομαγν χρηματοκιβ μανδαλ σεκιουριτ μπετουγι μπλοκαρ απελευθερωσ
+                αποτυπωμ αντικρισμ περιμετρικ οπλοβαστ""",
             start = "πυλ θυρ ανοι αμπαρ",
-            whole = "μπαρα μπαρες κυπρι κορνα πεζων πιλοτη(ς)?",
+            whole = "μπαρα μπαρες κυπρι κορνα πεζων πιλοτη(ς)? κλειστρο κολωνακια",
             phrases = """ρολο μαγαζιου, μπουτον εξοδου,
-                εξοδος κινδυνου, αναγνωστης καρτας, απομονωση ζωνης""",
+                εξοδος κινδυνου, αναγνωστης καρτας, απομονωση ζωνης,
+                (μπουτον|κουμπι|κωδικος|καρτα) εισοδου, εκτακτης αναγκης, προστασια σπιτιου, αναγνωριση προσωπου,
+                (αριστερο|δεξι) φυλλο, φυλλο (αριστερο|δεξι)""",
         ),
         Roots(inside = "πορτ", except = "πορτατιφ πορτοκαλι πορτοκαλια πορτοκαλης πορτρετο πορτρετα πορτραιτο"),
         // Russo. "Выключатель", l'interruttore, ha dentro la chiave ma non comincia così.
@@ -308,13 +334,17 @@ object Words {
                 доводчик двер подъезд въезд выезд заезд парковк парковочн паркинг стоянк доступ сигнализ сигналк тревог
                 тревож безопасн аларм антивор пожарн сирен домофон переговорн интерком откр отвор затвор разблок блокиров
                 отпер отпир отомкн распахн впуст паник взлом вторжен грабеж грабит сторож турникет секционн откатн распашн
-                створк решетк сейф машиномест барьер изгород оруж пропускн консьерж вахт электрозабор электропастух""",
+                створк решетк сейф машиномест барьер изгород оруж пропускн консьерж вахт электрозабор электропастух
+                периметр отпечат считывател боллард кодонабор""",
             start = "ключ оград",
             whole = """люк люка люки входная проходная проезд забор забора скуд обход пропуск снять снятие постановка
                 электромагнит электромагниты ревун вор воры кража бокс боксы шлюз централ(ь|и) раздел парадная парадное
-                пустить пусти столбики? кпп снято""",
+                пустить пусти столбики? кпп снято
+                ригел(ь|и)""",
             phrases = """панель вызова, вызывная панель,
-                (аварийный|запасный|запасной) выход, кнопка выхода, (исключить|отключить) зону""",
+                (аварийный|запасный|запасной) выход, кнопка выхода, (исключить|отключить) зону,
+                экстренн(ый|ого) вызов, экстренного вызова, защита (дома|квартиры), режим защиты, кодовая панель,
+                распознавани(е|я) лица?""",
         ),
         Roots(
             inside = "ворот",
@@ -332,7 +362,8 @@ object Words {
                 防区 防區 防护 防護 安防 布防 设防 設防 撤防 解除 安保 保安 保全 安全 保险柜 保險櫃 保险箱 保險箱 入侵 闯入 闖入 汽笛
                 鸣笛 鳴笛 蜂鸣 蜂鳴 对讲 對講 可视 可視 呼叫 楼宇 樓宇 紧急 緊急 应急 應急 求助 求救 栏 欄 路障 岗亭 崗亭 传达室 傳達室 把手 插销
                 插銷 盗 盜 贼 賊 偷 抢劫 搶劫 守卫 守衛 看守 逃生 车棚 車棚 泊车 泊車 升降杆 升降桿 升降桩 升降樁 升降柱 抬杆
-                抬桿 落杆 落桿 挡车 擋車 车挡 車擋 地桩 地樁 入口 出口 出入 通行 放行 刷卡 打开 打開 开启 開啟 開啓 篱笆 籬笆 枪 槍 武器 升降机 升降機 指纹 指紋 人脸 人臉 密码 密碼 报案 報案""",
+                抬桿 落杆 落桿 挡车 擋車 车挡 車擋 地桩 地樁 入口 出口 出入 通行 放行 刷卡 打开 打開 开启 開啟 開啓 篱笆 籬笆 枪 槍 武器 升降机 升降機 指纹 指紋 人脸 人臉 密码 密碼 报案 報案
+                防撞柱 路桩 路樁 车道 車道 脉冲电网 脈衝電網""",
             whole = "开 開",
         ),
         // L'ingresso da solo è una stanza. Con una di queste parole è la porta, o il passaggio delle auto.
@@ -399,13 +430,15 @@ object Words {
                 (ph|f)r(ou|u)r(o|a) anoi(g|x|k|h|c) (x|ks|di|an)ani(x|ks) s(u|y|i)romen peri(ph|f)ra(x|ks)
                 ki(gk|g|ng|nk)lid katapakt pros(b|v)as t(ou|u)rnike stathme(u|v|f|y) parakamps lektromagn
                 (h|x)r(e|i|h)matoki(b|v) asanser anelk(u|y|i)st(e|i|h)r sekiourit sekiurit (mp|b)et(ou|u)gi (mp|b)lokar
-                apele(u|f|y|v)(th|f)er(o|w)s""",
+                apele(u|f|y|v)(th|f)er(o|w)s
+                apot(u|y|i)p(o|w)m a(nt|nd|d)ikr(i|y)sm oplo(b|v)ast ana(b|v)atori""",
             start = """(ph|f)(u|y|i)la(x|k) ani(g|x|ks|kt|kht|cht|ht) th(u|y|i)r(o|w)r th(u|y|i)rid a(mp|mb|b)ar(o|w)men""",
             end = "oportes",
             whole = """s(u|y|i)rt(e|i|h)s? pomol(o|a) klop(e|h|i)s? l(e|i|h)st(ei|i)a lestes listis lhsths
                 (mono|di)(ph|f)(u|y|i)ll?(o|i|e|h|a) (ph|f)ra(kh|ch|h|x|k)t(e|i|h)s? p(u|y)l(e|i|h)s? pili
                 p(u|y|i)l(o|w)nas pilotis? piloth th(u|y|i)r(a|as|es) a(mp|mb|b)ara (mp|b)ara mpares k(u|y|i)pri korna
-                pez(o|w)n""",
+                pez(o|w)n
+                kl(ei|i)stro kol(o|w)nakia""",
             phrases = """rolo magazi(ou|u), (mp|b)(ou|u)ton e(x|ks)od(ou|u),
                 (ap)?energop(oi|i)(e|i|h)s(e|i|h) (tou )?pinaka,
                 (ap)?energop(oi|i)(e|i|h)s(e|i|h) (tis |tes |ths )?z(o|w)n(e|i|h)s,
@@ -413,7 +446,12 @@ object Words {
                 (ei|i)s(o|w)dos a(u|v|f|y)tokin(e|i|h)t(o|w)n, (ei|i)s(o|w)dos o(x|h|kh|ch)(e|i|h)mat(o|w)n,
                 (ei|i)s(o|w)dos pol(u|y|i)kat(oi|i)kias,
                 (ei|i)s(o|w)dos (kentrik|kedrik|kendrik|kuri|kyri|kiri|plain)(e|i|h|a), (ei|i)s(o|w)dos p(i|e|h)s(o|w),
-                e(x|ks)odos kind(u|y|i)n(ou|oy|u), anagn(o|w)st(e|i|h)s kartas, apomon(o|w)s(e|i|h) z(o|w)n(e|i|h)s""",
+                e(x|ks)odos kind(u|y|i)n(ou|oy|u), anagn(o|w)st(e|i|h)s kartas, apomon(o|w)s(e|i|h) z(o|w)n(e|i|h)s,
+                (mp|b)(ou|u)ton (ei|i)s(o|w)d(ou|u|oy), koumpi (ei|i)s(o|w)d(ou|u|oy),
+                k(o|w)dikos (ei|i)s(o|w)d(ou|u|oy), karta (ei|i)s(o|w)d(ou|u|oy),
+                ektakt(i|e|h)s ana(gk|g|nk|ng)(i|e|h)s, prostas(i|e)a spit(i|e|h)(ou|u|oy),
+                anagn(o|w)r(i|e|h)s(i|e|h) pros(o|w)p(ou|u|oy), (aristero|dexi|deksi) (ph|f)(u|y|i)ll?o,
+                (ph|f)(u|y|i)ll?o (aristero|dexi|deksi)""",
         ),
         // Russo. L'apostrofo di "pod'ezd" è uno spazio.
         Roots(
@@ -424,7 +462,8 @@ object Words {
                 blokir otper otpir otomkn raspa(kh|h|x)n vpust vzlom vtor(zh|j|z) grab(e|io|yo|jo)(zh|j|z) grabitel
                 storo(zh|j|z) sek(ts|c|tc)ion otkatn raspa(sh|s)n stvor(k|ok) postanovk v(y|i)z(y|i)vn ma(sh|s)inomest
                 shl(iu|yu|ju|u)z bar(i|j|y)er izgorod propuskn kons(i|j|y)?er(zh|j|z) va(kh|h|x)t elektrozabor
-                elektropastu""",
+                elektropastu
+                otpe(ch|c)at s(ch|c|chi)it(y|i)vatel pod(e|ye|je|ie|yo|jo|io)mnik kodonabor""",
             start = """dver oru(zh|j|z)(i|e) v(y|i)?(e|ye|je|ie)zd za(e|ye|je|ie)zd
                 re(shch|sch|sh|s)(e|io|yo|jo|o)t(ka|ki|ku|ok|oc) kl(iu|yu|ju|u)(ch|c) ograd ob(kh|h|x)od propusk revun
                 o(h|x)ran(a|e|i|k|n|o|u|y)""",
@@ -436,7 +475,11 @@ object Words {
                 v(kh|h|x)od s ulit?(s|c)(y|i),
                 (glavn|sluzhebn|slujebn|sluzebn|zapasn|chern|cern|osnovn)(yi|yy|ii|iy|yj|ij|oi|oy|oj) v(kh|h|x)od, bar er,
                 kons er(zh|j|z), (avarin|avariin|avarijn|avariyn|zapasn)(yi|yy|ii|iy|yj|ij|oi|oy|oj) v(y|i)(kh|h|x)od,
-                knopka v(y|i)(kh|h|x)oda, (iskl|otkl)(iu|yu|ju|u)(ch|c)it zonu""",
+                knopka v(y|i)(kh|h|x)oda, (iskl|otkl)(iu|yu|ju|u)(ch|c)it zonu,
+                (e|)kstrenn(yi|yy|ii|iy|yj|ij|oi|oy|oj) v(y|i)zov, ekstrennogo v(y|i)zova,
+                za(shch|sch|shh|sh|sc|s)it(a|y|i) (doma|kvartiry|kvartiri),
+                re(zh|j|z)im za(shch|sch|shh|sh|sc|s)it(y|i), kodova(ia|ya|ja) panel,
+                raspoznavani(e|ye|je|ia|ya|ja) li(ts|c|tc|s)a?, (avto|auto)?pod (e|ye|je|yo|jo)mnik""",
         ),
         // Dove una parola intera è un'altra cosa: "povorot" è una svolta, "sokhranit" è salvare.
         Roots(
@@ -450,11 +493,11 @@ object Words {
     )
 
     /**
-     * In più negli entity_id: il cinese, che lì Home Assistant scrive in lettere latine una sillaba alla volta, e due parole
-     * che in un nome sarebbero quasi sempre di un'altra lingua: il ladro dei russi e il posto auto dei greci.
+     * In più negli entity_id: il cinese, che lì Home Assistant scrive in lettere latine una sillaba alla volta, e tre parole
+     * che in un nome sarebbero quasi sempre altro: il ladro e il chiavistello dei russi, il posto auto dei greci.
      */
     private val pinyin = Roots(
-        whole = "men suo zha vor pilote",
+        whole = "men suo zha vor pilote rigel",
         phrases = """che ku, che fang, di ku, ting che, che wei, jing bao, bao jing, fang dao, an fang, bu fang,
             she fang, fang qu, fang hu, jie chu, bao an, an quan, bao xian ju, bao xian gui, bao xian xiang,
             dui jiang, ke shi, hu jiao, lou yu, pang lu, feng ming, jin ji, ying ji, qiu zhu, qiu jiu, lan gan,
@@ -556,10 +599,12 @@ object Words {
                     tienda negoci escaparate montra geschaft geschaeft schaufenster ladenlokal ladenfront storefront
                     shopfront showroom kiosk chiosc quiosc magazzin capannon warehouse almacen armazem entrepot lagerhalle
                     lagerraum μαγαζι καταστημα βιτριν αποθηκ περιπτερ магазин витрин киоск склад лавк 商店 店铺 店鋪 店面 商铺 商鋪 铺面
-                    鋪面 仓库 倉庫 magazi katast(i|e|h)ma apoth(i|e|h)k sklad""",
-                whole = "shops? local locales lojas?",
+                    鋪面 仓库 倉庫 magazi katast(i|e|h)ma apoth(i|e|h)k sklad
+                    hangar ангар 机库 機庫""",
+                whole = "shops? local locales lojas? bodegas?",
                 phrases = """(rollladen|rolladen|rollo|markise|jalousie) (im |vom )?laden,
-                    laden (rollladen|rolladen|rollo|markise|jalousie)""",
+                    laden (rollladen|rolladen|rollo|markise|jalousie),
+                    nave industrial""",
             ),
         ),
     )
@@ -634,6 +679,9 @@ object Words {
 
     /** Lo stesso per un entity_id, che ha le parole attaccate: "switch.rele_cancello". */
     fun dangerousId(id: String): Boolean = look(id.replace('_', ' ').replace('.', ' ')) { risky(it) || inIds.hit(it) }
+
+    /** Il nome dice che è una tapparella, o una tenda. */
+    fun blind(text: String?): Boolean = text != null && blinds.hit(line(plain(text)))
 
     /** Il nome di una tapparella, del suo dispositivo o della sua stanza dice che è di un negozio. */
     fun shop(text: String?): Boolean = text != null && line(plain(text)).let { shops.hit(it) || it == " laden " }

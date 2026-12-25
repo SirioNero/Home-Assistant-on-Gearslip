@@ -24,6 +24,7 @@ it: Zanzariera scorrevole, Porta-finestra, Open space, Presa open space
 it: Vado a letto, Vado a dormire, Vado via, Vado al lavoro, Vado in vacanza, Xbox, Wallbox, Soundbox, Boxer, Totale
 it: Zona notte, Zona giorno, Zona 1, Zona 2, Irrigazione zona 2, Centrale, Luce centrale, Spegni luce centrale, Ema
 it: Centrale termica, Accendi centrale termica, Negozio, Presa negozio, Presa bottega, Paletta, Inserto camino
+it: Protezione antigelo, Codice sconto, Tastiera PC, Uscita 1
 en: Plug, Smart plug, Outlet, Power strip, Kettle, Coffee machine, Toaster, Fridge, Freezer, Washer, Dryer
 en: Dishwasher, Oven, Microwave, TV, Fire TV, Soundbar, Receiver, Turntable, Router, Access point, Access points
 en: Switch, PoE switch, Server rack, Printer, Desk, Monitor, Key light, Lamp, Overhead lights, Entrance lamp
@@ -42,6 +43,7 @@ en: Adverts, Mandala, Pile of lights
 en: Patio door blind, French door curtains, Sliding door blinds, Sliding shutters, Summer party, OpenWeatherMap
 en: Roll up blinds, Roll-up blind kitchen, Rollup shade, Shop, Shop fan, Zone 1, Panel, Solar panel, Control panel, Ema
 en: Entrance, Entry, Gym, Uplight, Local weather
+en: Uplift desk, Leaf lamp, Nissan Leaf, Frost protection, Surge protection, Exhaust, Rigel, Tag
 de: Steckdose, Steckdosenleiste, Drucker, Laserdrucker, Kaffeemaschine, Wasserkocher, Toaster, Kühlschrank
 de: Gefrierschrank, Waschmaschine, Trockner, Spülmaschine, Backofen, Fernseher, Fernsehturm, Soundbar, Router
 de: Access Point, Schreibtisch, Bildschirm, Stehlampe, Flur, Treppe, Dachboden, Keller, Badlüfter, Heizung
@@ -60,6 +62,7 @@ de: Seifenspender, Seife, Klopapier, Ankleide, Rohranschluss, Bildverstärker
 de: Rollladen Terrassentür, Rolladen Balkontür, Rollo Balkontür links, Terrassentür Rollladen, Vorhang Schiebetür
 de: Rollladen Terrassenschiebetür, Jalousie Terrassen-Tür
 de: Laden links, Lüfter geräuschlos, Ladestation, Zentrale, Zone 1, Bereich 2, Boxen, Boxen Wohnzimmer, Blinker, Geschäft
+de: Frostschutz, Sonnenschutz, Kinderschutz, Flügel, Klavier
 fr: Prise, Prise télé, Multiprise, Cafetière, Bouilloire, Grille-pain, Réfrigérateur, Congélateur, Lave-linge
 fr: Sèche-linge, Lave-vaisselle, Four, Télé, Barre de son, Platine vinyle, Routeur, Imprimante, Bureau, Écran
 fr: Lampadaire, Couloir, Escalier, Grenier, Cave, Extracteur, Chauffage, Radiateur, Sèche-serviettes, Climatisation
@@ -72,6 +75,7 @@ fr: Panneaux solaires, Batterie, Relais 1, Sortie 2, Voie 3, Ventilateur, Chaudi
 fr: Chauffe-eau, Couvre-feu, Minuteur, Scène, Machine à laver, Torchère, Centrale vapeur, Cuisine
 fr: Volet porte-fenêtre, Volets portes-fenêtres, Store porte de la terrasse, Rideau coulissant
 fr: Boutique, Entrée, Fil pilote salon, Centrale, Zone nuit, Éteindre centrale vapeur, Fermeture centralisée volets, Magasin
+fr: Protection solaire, Protection gel, Marche arrêt, Neutre
 es: Enchufe, Enchufe tele, Regleta, Cafetera, Hervidor, Tostadora, Nevera, Congelador, Lavadora, Secadora
 es: Lavavajillas, Horno, Tele, Barra de sonido, Router, Impresora, Escritorio, Pantalla, Lámpara, Pasillo, Escalera
 es: Ático, Sótano, Extractor, Calefacción, Radiador, Toallero, Aire acondicionado, Purificador, Humidificador, Riego
@@ -85,6 +89,7 @@ es: Despertador
 es: Reflector, Inyector, Gestor de energía, Disyuntor, Tortuga, Turquesa, Motor estor
 es: Persiana puerta balcón, Persiana puerta de la terraza, Cortina puerta corredera, Persiana corredera
 es: Tienda, Relevador 1, Zona 1, Riego zona 2, Central, Luz central, Apagar luz central, Cierre centralizado persianas, Local
+es: Protección solar, Conexión wifi, Hojaldre
 pt: Tomada, Tomada sala, Extensão, Cafeteira, Chaleira, Torradeira, Frigorífico, Geladeira, Congelador
 pt: Máquina de lavar, Secadora, Lava-louça, Forno, Televisão, Barra de som, Roteador, Impressora, Escritório, Tela
 pt: Abajur, Corredor, Escada, Sótão, Porão, Exaustor, Aquecimento, Radiador, Toalheiro, Ar condicionado, Purificador
@@ -97,6 +102,7 @@ pt: Esquentador, Chuveiro, Torneira jardim, Bomba de calor, Temporizador, Cena, 
 pt: Reator, Disjuntor, Extrator, Refletor, Leitor, Torradeiras, Motor persiana
 pt: Persiana porta da varanda, Persiana porta-janela, Cortina porta de correr
 pt: Loja, Zona 1, Luz central, Desligar luz central
+pt: Proteção solar, Folhas, Livre, Digital
 el: Πρίζα, Πρίζα σαλονιού, Πολύπριζο, Καφετιέρα, Βραστήρας, Τοστιέρα, Ψυγείο, Καταψύκτης, Πλυντήριο, Στεγνωτήριο
 el: Πλυντήριο πιάτων, Φούρνος, Τηλεόραση, Ρούτερ, Εκτυπωτής, Γραφείο, Οθόνη, Φωτιστικό, Διάδρομος, Σκάλα, Σοφίτα
 el: Υπόγειο, Εξαερισμός, Θέρμανση, Καλοριφέρ, Κλιματιστικό, Αφυγραντήρας, Πότισμα, Αντλία πισίνας, Σιντριβάνι
@@ -108,6 +114,7 @@ el: Αντλία θερμότητας, Χρονοδιακόπτης, Σκηνή,
 el: Parathyro kouzinas, Rolo kouzinas, Thermosifonas, Kalinihta, Kourtina
 el: Ρολό μπαλκονόπορτας, Ρολό μπαλκονόπορτα, Rolo mpalkonoportas
 el: Κατάστημα, Είσοδος, Φως εισόδου, Ζώνη 1
+el: Προστασία παγετού, Φύλλα, Είσοδος
 ru: Розетка, Розетка кухня, Удлинитель, Кофеварка, Кофемашина, Чайник, Тостер, Холодильник, Морозильник
 ru: Стиральная машина, Сушилка, Посудомойка, Духовка, Телевизор, Саундбар, Роутер, Точка доступа, Принтер, Стол
 ru: Монитор, Торшер, Коридор, Лестница, Чердак, Подвал, Вытяжка, Отопление, Радиатор, Полотенцесушитель, Кондиционер
@@ -120,6 +127,7 @@ ru: Тёплый пол, Таймер, Сцена, Окно, Виноград, �
 ru: Povorotnik, Sohranit stsenu, Vyklyuchatel kuhnya, Vklyuchit svet, Shtora, Rozetka, Torsher, Ventilyator
 ru: Штора балконная дверь, Жалюзи балконной двери, Shtora balkonnaya dver
 ru: Магазин, Зона 1, Прихожая, Поливальная зона 2
+ru: Защита от протечек, Режим сна, Подсветка
 zh: 插座, 客厅插座, 插排, 咖啡机, 水壶, 烤面包机, 冰箱, 冰柜, 洗衣机, 烘干机, 洗碗机, 烤箱
 zh: 电视, 音响, 路由器, 打印机, 书桌, 显示器, 台灯, 走廊, 楼梯, 阁楼, 地下室, 排气扇, 暖气
 zh: 散热器, 毛巾架, 空调, 空气净化器, 加湿器, 浇水, 水泵, 喷泉, 圣诞树, 彩灯, 阳台, 早安
