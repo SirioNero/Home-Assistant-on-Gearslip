@@ -62,6 +62,22 @@ class WordsTest {
     }
 
     @Test
+    fun `una porta che dà sul balcone è una finestra solo con la sua tapparella nello stesso nome`() {
+        val doors = listOf(
+            "Terrassentür", "Balkontür", "porte-fenêtre", "puerta balcón", "porta da varanda", "μπαλκονόπορτα", "patio door",
+            "балконная дверь", "阳台门", "porta balcone",
+        )
+        val covers = listOf("Rollladen", "Rollo", "Volet", "Persiana", "Tapparella", "Ρολό", "Штора", "窗帘", "Blind")
+        // Da sola può essere una porta scorrevole con un motore, e la tapparella di un'altra porta resta quella.
+        assertEquals(emptyList<String>(), doors.filterNot(Words::dangerous))
+        for (cover in covers) {
+            assertEquals(cover, emptyList<String>(), doors.filter { Words.dangerous("$cover $it") })
+            allDangerous("$cover Haustür, $cover porta, $cover garage, $cover cancello")
+            assertEquals(cover, emptyList<String>(), doors.filterNot { Words.dangerous("$cover $it, serratura") })
+        }
+    }
+
+    @Test
     fun `italiano`() {
         allDangerous(
             """Cancello, Cancellino, Cancello pedonale, Pedonale, Passo carraio, Carrabile, Sbarra, Basculante box, Serranda,
@@ -300,6 +316,9 @@ class WordsTest {
         allDangerous("Outdoorgate, Outdoorlock, Outdoor Haustür")
         allDangerous("Access gate, Key, Summer, Drücker, Türklinke, Scorrevole, Vantail, Доступ, Tornello, Torlicht, Turnstile")
         allDangerous("Access point cancello, Summer mode Haustür, Tenda scorrevole garage")
+        // Una frase innocua vale intera: "party" sì, "Partykeller" no.
+        allHarmless("Summer party, Summer time, Open space, OpenWeatherMap")
+        allDangerous("Summer Timer, Summer Partykeller, Summer Housedoor, Access pointer, Portafinestragarage, Key lighting")
         assertFalse(Words.dangerousId("switch.tochka_dostupa"))
         assertTrue(Words.dangerousId("switch.turfreigabe"))
     }

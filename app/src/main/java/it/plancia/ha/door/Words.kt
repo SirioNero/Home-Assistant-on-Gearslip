@@ -379,27 +379,89 @@ object Words {
     private val inNames = Search(roots + latin)
     private val inIds = Search(listOf(pinyin))
 
-    /** Hanno una parola pericolosa e sono una finestra, un tostapane, l'estate, una marca: si tolgono prima di guardare. */
-    private val harmless = Regex(
-        "portafinestr|porta finestr|grille[ -]pain|open ?(therm|wrt|hab|hasp|weather)|access[ -]?points?" +
-            "|точк[аеиу] доступа|to(ch|c)k[aieu] dostupa|key ?lights?" +
-            "|summer (mode|time|day|night|evening|party|holidays?|vacation|schedule|season|house|kitchen)" +
-            "|(tend[ae]|persian[ae]|volets?) (scorrevol[ei]|battent[ei]|battants?|coulissants?|correderas?)" +
-            "|(?<!\\p{L})(in|out)doors?",
+    /**
+     * Hanno una parola pericolosa e sono una finestra, un tostapane, l'estate, una marca: si tolgono prima di guardare. Solo
+     * intere: "Summer party" è una festa, "Summer Partykeller" una porta.
+     */
+    private val harmless = whole(
+        """
+        port(a|e)_?finestr(a|e|ina|ine|one|oni) grilles?_pains? open_?(therm|wrt|hab|hasp|weather|weathermap|space|plan)
+        access_?points? точк(а|е|и|у)_доступа to(ch|c)k(a|e|i|u)_dostupa key_?lights?
+        summer_(mode|time|days?|nights?|evenings?|party|holidays?|vacation|schedule|season|house|kitchen)
+        (tapparell|persian|venezian|zanzarier|tend|tendin)(a|e)_(scorrevol|battent)(e|i)
+        (oscurant(e|i)|scur(o|i)|frangisole)_(scorrevol|battent)(e|i)
+        (volet|persienne|store|rideau|moustiquaire)(s|x)?_(coulissant|battant)e?s?
+        (persiana|cortina|contraventana|mosquitera|estor)(s|es)?_correderas?
+        sliding_(shutter|blind|curtain|screen|shade)s?
+        """,
     )
 
+    /** Di una luce o di una presa da esterno si toglie solo l'inizio, e il resto si guarda: "Outdoorgate". */
+    private val outdoor = Regex("""(?<!\p{L})(in|out)doors?""")
+
+    /**
+     * Una porta che dà sul balcone è una finestra se lo stesso nome ha anche quello che la copre ("Rollladen Terrassentür"):
+     * da sola può essere una porta scorrevole con un motore.
+     */
+    private val windows = whole(
+        """
+        ((terrassen|balkon|veranda|loggia|wintergarten|garten)_?)?(schiebe|hebeschiebe|glas)tue?r(e|en)?
+        (terrassen|balkon|veranda|loggia|wintergarten|garten)_?tue?r(e|en)?
+        port(a|e)_(del_|della_|di_)?(balcon(e|i)|balconcino|terrazz(o|a|ino)|veranda|loggia|giardino)
+        port(a|e)_scorrevol(e|i) portes?_fenetres? portes?_(de_la_|du_|de_)?(terrasse|balcon|patio|veranda|jardin)
+        portes?_coulissantes? puertas?_(de_la_|del_|de_)?(balcon|terraza|patio|jardin|ventana) puertas?_correderas?
+        portas?_(da_|do_|de_)?(varanda|sacada|terraco|janela|patio|jardim|balcao) portas?_de_correr
+        (patio|balcony|terrace|french|garden|veranda|deck)_doors? sliding_((glass|patio)_)?doors? μπαλκονοπορτ(α|ασ|εσ|ων)
+        (mp|b)alkonoport(a|as|es) балконн(ая|ои|ую|ые|ых)_двер(ь|и|ью|еи)
+        двер(ь|и)_(на_)?(балкона?|террас(у|ы)|лоджи(ю|и)) balkonn(aia|aya|aja|oi|oy|oj)_dveri?
+        """,
+    )
+
+    /** Lo stesso in cinese, che non ha spazi. */
+    private val chineseWindows = Regex("(阳台|陽台|露台|落地)(推拉)?[门門]")
+
+    private val blinds = Search(
+        listOf(
+            Roots(
+                inside = """tapparell persian(a|e) persienn venezian avvolgibil oscurant frangisole zanzarier rollladen
+                    rolladen jalousi raffstor plissee vorhang gardine markise verdunk lamelle beschatt sonnenschutz
+                    fensterladen (fenster|dach|aussen|innen|doppel|ketten)rollo volet rideau voilage occultant cortina
+                    toldo venecian shutter curtain awning ρολο ρολα κουρτιν περσιδ στορ штор жалюзи рольставн роллет
+                    рулонн маркиз занавес гардин k(ou|u)rtin persid (zh|j|z)al(iu|yu|ju|u)zi rolstavn rollet rulonn
+                    zanaves 窗帘 窗簾 百叶 百葉 卷帘 捲簾 卷簾 遮阳 遮陽 遮光 纱帘 紗簾""",
+                start = "rollo τεντ σητα shtor",
+                end = "blind blinds",
+                whole = """tend(a|e|ina|ine|one|oni) scur(o|i) stores? estor(e|es|s)? shades? drapes? rol(o|a) tentas?""",
+                phrases = "brise soleil",
+            ),
+        ),
+    )
+
+    /** Quello che resta di un testo tolto quello che è un'altra cosa. */
+    private fun strip(text: String): String {
+        val rest = text.replace(harmless, " ").replace(outdoor, " ")
+        return if (blinds.hit(line(rest))) rest.replace(windows, " ").replace(chineseWindows, " ") else rest
+    }
+
+    /** Espressioni che valgono solo se prima e dopo non c'è una lettera: `_` è uno spazio o un trattino. */
+    private fun whole(text: String): Regex =
+        Regex("(?<!\\p{L})(" + text.trim().split(Regex("\\s+")).joinToString("|").replace("_", "[ -]") + ")(?!\\p{L})")
+
     /** Il nome di una cosa, di un dispositivo o di una stanza ha una parola pericolosa. */
-    fun dangerous(text: String?): Boolean = text != null && lines(text).any(inNames::hit)
+    fun dangerous(text: String?): Boolean = text != null && look(text, inNames::hit)
 
     /** Lo stesso per un entity_id, che ha le parole attaccate: "switch.rele_cancello". */
-    fun dangerousId(id: String): Boolean =
-        lines(id.replace('_', ' ').replace('.', ' ')).any { inNames.hit(it) || inIds.hit(it) }
+    fun dangerousId(id: String): Boolean = look(id.replace('_', ' ').replace('.', ' ')) { inNames.hit(it) || inIds.hit(it) }
 
-    /** Il testo come si confronta: " parola parola ". Anche come lo scrive chi attacca le parole, "BoxAuto". */
-    private fun lines(text: String): Set<String> =
-        setOf(text, text.replace(hump, " ")).mapTo(HashSet()) { form ->
-            " ${plain(form).replace(harmless, " ").replace(notLetters, " ").trim()} "
-        }
+    // Anche come le scrive chi attacca le parole: "BoxAuto", "TorLinks". Quello che si toglie ha sempre dentro una parola
+    // pericolosa: dove non ce n'è nessuna non c'è niente da togliere.
+    private fun look(text: String, risky: (String) -> Boolean): Boolean = setOf(text, text.replace(hump, " ")).any { form ->
+        val small = plain(form)
+        risky(line(small)) && risky(line(strip(small)))
+    }
+
+    /** Una riga " parola parola ", come la vuole [Search]. */
+    private fun line(text: String) = " ${text.replace(notLetters, " ").trim()} "
 
     /**
      * Tutto minuscolo e senza accenti: ü è u, ß è ss, ё è е. Due parole tengono la loro ü, scritta "ue" come fa chi non ce

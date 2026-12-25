@@ -17,6 +17,7 @@ it: Guardiano, Elettropistone, Sezionale, Botola, Gattaiola, Furti, Impianto ant
 it: Arma impianto, Impianto armato, Centrale armata, Settori armati, Zone armate, Varchi, Anta sinistra, Battenti
 it: Bandoni, Elettromagnete, Elettromagneti, Posti auto, Entrata auto, Uscita auto, Passo passo, Relè Comelit
 it: Urmet 2Voice, Elvox, Telcoma, Fadini, Combivox, Tedee
+it: Porta balcone, Porta scorrevole, Tapparella porta, Controllo porta balcone, Tapparella portafinestra garage
 en: Drive gates, Side entrance release, Release, Exit button, Request to exit, Key, Keys, Key box, Keybox, Keyfob
 en: Fob, Tailgate, ratgdo, GDO, MyQ, Tailwind iQ3, Aladdin Connect, OpenGarage, Yale Assure, Schlage, Kwikset
 en: Igloohome, SimpliSafe, Konnected panel, Envisalink, DSC panel, Access control, Access, Badge reader, Card reader
@@ -32,6 +33,7 @@ en: Klaxon, Let me in, Break in, Dog flap, Pet flap, Padlock, Deadbolt, Smartloc
 en: SimonsVoss, dormakaba, Chamberlain, LiftMaster, Remootio, Akuvox, Aiphone, Videx, Verisure, Visonic, Texecom
 en: Tailwind
 en: Maindoor, Cabindoor, Twindoor, Stablegate, Doublegate, Singlegate, Cattlegate, Clublock, Blocklock, Unblock
+en: Patio door, French doors, Sliding door, Shutter door, Summer Timer, Summer daytime, Access pointer, Outdoorgate
 de: Toranlage, Torheber, Torflügel, Torlicht, Torauf, Tor-Impuls, Torsprechstelle, Torfernbedienung, Torzu, Torlinks
 de: Torrechts, Torstation, Toreinfahrt, Schwingtor, Falttor, Deckentor, Gartenpforte, Türfreigabe, Turfreigabe
 de: Summer, Summer EG, Drücker, Druecker, Türdrücker, Einlass, Einlassen, Zuschließen, Verschließen, Zylinder
@@ -54,6 +56,8 @@ de: Autotor, Elektrotor, Automatiktor, Bautor, Alutor, Neubautor, Umbautor, Zwei
 de: Torsummer, Tormodul, Torverschluss, Torsicherung, Torpoller, Torservo, Torpumpe, Torregler, Toroffen, Toroben
 de: Tornord, Torvorne, Tornachbar, Torrampe, Tormechanik, Tormatic, Schiebetore, Sektionaltore, Flügeltore, Haupttore
 de: Drehtore, Kipptore, Schiebetorkamera, Haupttorlicht, Elektrotorsender, Türkeil, Türkette, Türmagnet, Kellertüren
+de: Terrassentür, Balkontür, Schiebetür, Summer Partykeller, Rollladen Haustür, Rollladen Tür, Vorhangschloss
+de: Rollladen Terrassentür Schloss, Rolltor Terrassentür
 fr: Rideau métal, Rideau métallique, Parking, Place de parking, Badge, Ventouse, Ventouse électromagnétique, Clenche
 fr: Porte cochère, Cochère, Accès, Accès parking, Clé, Clés, Clef, Boîte à clés, Armer, Armement
 fr: Mise en service alarme, Surveillance, Télésurveillance, Piéton, Portillon piéton, Accès piéton, Bouton de sortie
@@ -66,6 +70,7 @@ fr: Clôture électrique, Pédestre, Bloque-porte, Rideau garage, Stationnement,
 fr: Antipanique, Dévérouiller, Dévérouillage, Vérouillage, Vérou, Serure, Vidéophone, Effraction, Réouvrir, Rouvrir
 fr: Grilles, Trappes, Clefs, Armez, Centrale armée, Battants, Ventouses, Chatière, Boxes, Borne escamotable
 fr: Électroaimant, Intratone, Daitem, Diagral
+fr: Porte-fenêtre, Porte de la terrasse, Volet porte d'entrée, Volet porte, Rideau métallique porte-fenêtre
 es: Acceso peatonal, Peatonal, Acceso, Acceso vehículos, Cerradero, Cerradero eléctrico, Bombín, Cancilla, Postigo
 es: Puertita, Portezuela, Traba, Trabar, Destrabar, Armar, Armado, Cortina metálica, Persiana metálica
 es: Estacionamiento, Aparcamiento, Parking, Plaza de garaje, Molinete, Torniquete, Pluma, Vallas, Valla, Vigilancia
@@ -78,6 +83,7 @@ es: Seguros, Cerrojos, Chapa, Chapa eléctrica, Contrachapa, Cantonera eléctric
 es: Barrera parking, Vado permanente, Aparcar, Plaza parking, Garage, Garajes, Puertecilla, Abren, Abran, Abro
 es: Vallado, Postigos, Trabas, Trabado, Pasadores, Batientes, Hoja izquierda, Hojas, Chapas, Cajas fuertes
 es: Cerca eléctrica, Electroimán, Accesos, Armados, Fermax, Tegui, Golmar, Prosegur
+es: Puerta balcón, Puerta de la terraza, Persiana puerta principal, Persiana puerta garaje
 pt: Eletroímã, Travamento, Trancar, Tranque, Cerca elétrica, Catraca, Estacionamento, Pedestre, Portão pedestre
 pt: Portinhola, Portaria, Acesso, Acesso social, Chaveiro, Vigia, Cofre, Alçapão, Basculante, Porteira, Cancelinha
 pt: Garagens, Abra, Abrindo, Aberto, Entreaberto, Fecho eletromagnético, Sensor de presença alarme, Arme, Armar
@@ -87,6 +93,7 @@ pt: Portas, Porta-chaves, Maçaneta, Puxador, Trancado, Destrancado, Bloqueado, 
 pt: Portão da garagem, Portão eletrônico, Cancela estacionamento, Cancelas, Barreira, Passagem pedestres
 pt: Fecho elétrico, Trinco elétrico, Contratesta, Testa elétrica, Chaves, Chaveta, Arrombamento, Travas, Travar
 pt: Travado, Tranques, Cofres, Roubos, Acessos
+pt: Porta da varanda, Porta-janela, Persiana porta principal
 el: Κλείθρο, Ηλεκτρικό κλείθρο, Κυπρί, Μπουτονιέρα, Πάρκινγκ, Στάθμευση, Πρόσβαση, Τουρνικέ, Κλειδωνιά, Ξεκλείδωσε
 el: Κλείδωσε, Αμπάρα, Αμπαρωμένο, Ρολό γκαράζ, Ρολό μαγαζιού, Φράχτης, Περίφραξη, Πορτάκι, Πορτόνι, Μονόφυλλη
 el: Δίφυλλη, Συρόμενη, Ανοιγόμενη, Ανοιχτό, Ανοικτό, Ξανάνοιξε, Διάνοιξη, Μπάρες, Πυλώνας, Κόρνα, Χρηματοκιβώτιο
@@ -97,6 +104,7 @@ el: Πορτούλα, Πορταδέλλα, Καταπακτή, Κιγκλίδω
 el: Ενδοσυνεννόηση, Παραβίαση, Φράκτης, Ηλεκτρομαγνήτης
 el: Kleidaria, Klidaria, Synagermos, Sinagermos, Pyli, Pili, Sirina, Klithro, Avloporta, Exoportes, Anoigma, Anixe
 el: Louketo, Luketo, Gkaraz, Kagkela, Kangela, Thirotilefono, Asfaleia, Syrtis, Mandalo, Butoniera, Thyra
+el: Μπαλκονόπορτα, Μπαλκονόπορτες, Ρολό πόρτας
 ru: Замочек, Парковка, Паркинг, Стоянка, Выезд, Заезд, Доступ, СКУД, Тревожная кнопка, Сигналка, Отворить, Затвор
 ru: Затворить, Шпингалет, Решётка, Решетка, Входная, Проходная, Калиточка, Роллеты гаража, Рольворота, Откатные
 ru: Распашные, Секционные, Ограда, Забор, Электромагнит, Дверка, Домофонная, Панель вызова, Отключить охрану
@@ -109,6 +117,7 @@ ru: Аларм, Антивор, Переговорное устройство, �
 ru: Вызывная панель
 ru: Vorota, Kalitka, Shlagbaum, Zamok, Dver, Domofon, Signalizatsiya, Ohrana, Garazh, Garaj, Zadvizhka, Zaschelka
 ru: Klyuch, Kluch, Podyezd, Pod'ezd, Vyezd, V'ezd, Lyuk, Kryshka luka, Otkryt, Otkroy, Trevoga, Seif, Zabor, Stoyanka
+ru: Балконная дверь, Дверь на балкон, Штора дверь
 zh: 停车场, 地库, 地下车库, 车位, 保险柜, 围栏, 圍欄, 出入口, 入口, 通行, 刷卡, 可视电话
 zh: 伸缩门, 閘口, 闸口, 放行, 抬杆, 起落杆, 挡车, 地桩, 车挡, 开闸, 开启, 开, 门控, 蜂鳴
 zh: 防护, 防区, 设防, 解除, 应急, 求助, 可视, 呼叫, 楼宇, 门口机, 旁路, 防区旁路, 贼, 小偷
@@ -119,6 +128,7 @@ zh: 车棚, 停車位, 泊车, 门闩, 闩, 閂, 车房, 車房, 地庫, 鑰匙,
 zh: 保安, 保全, 安全, 保險櫃, 保险箱, 保險箱, 入侵, 闯入, 闖入, 汽笛, 鸣笛, 鳴笛, 對講
 zh: 可視, 樓宇, 緊急, 應急, 求救, 插銷, 盜, 賊, 搶劫, 守衛, 車棚, 泊車, 升降桿, 升降樁
 zh: 抬桿, 落桿, 擋車, 車擋, 地樁, 出口, 打開, 開啟, 開啓, 開
+zh: 阳台门, 落地门, 窗帘门
 id: toranlage, turfreigabe, summer_eg, druecker, einlass, zugang, parkplatz, parking, cochere, cle, vyezd, dostup
 id: parkovka, parking_barrier, trevozhnaia_knopka, signalka, otvorit, zamochek, reshetka, kleithro, kupri, parkingk
 id: stathmeuse, prosbase, ting_che_chang, di_ku, bao_xian_gui, wei_lan, chu_ru_kou, tong_xing, cancell_est, garag_1
@@ -144,3 +154,4 @@ id: maindoor, maindoor_relay, cabindoor, stablegate, clublock, autotor, elektrot
 id: torverschluss, torpoller, schiebetore, hallentorlicht, kellerturen, terrassenturen, balkonturlicht, saunatur
 id: verandatur, loggiatur, wagentur, turkeil, turbolzen, turmagnet, turinnen
 id: ohrana, klidaria, sinagermos, sirina, zashchiolka, reshiotka, grabiozh, mantalo, mpares, anoikhto
+id: terrassentur, balkontur, porte_fenetre, puerta_balcon, porta_da_varanda, rollladen_haustur, summer_timer
