@@ -124,7 +124,7 @@ jobs:
         run: |
           mkdir -p apk
           cp app/build/outputs/apk/debug/app-debug.apk apk/Plancia-debug.apk
-          cp app/build/outputs/apk/release/app-release.apk apk/Plancia-release.apk
+          cp app/build/outputs/apk/release/app-release*.apk apk/Plancia-release.apk
 
       # myGlass, e chi ha già Plancia, la riconoscono da questo certificato: firmata con un altro non si pubblica.
       # PROVA: si toglie col commit dopo. Il certificato della chiave di debug di questa macchina, letto da keytool.
