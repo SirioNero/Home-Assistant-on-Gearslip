@@ -22,7 +22,12 @@ object Words {
 
     /**
      * Pezzi di parola che contano dentro una parola, al suo inizio, alla sua fine, o da soli. In [phrases] più parole
-     * di seguito, separate da una virgola. [unless]: la parola ha uno di quei pezzi, ma è un'altra cosa.
+     * di seguito, separate da una virgola.
+     *
+     * [except]: le parole che hanno uno di quei pezzi e sono un'altra cosa, **intere e scritte una per una**. Mai per
+     * lettere ("quello che finisce per -otor è un motore"): "Elektrotor" finisce come "Rotor", "Clublock" come "Block", e
+     * aprono. [tails]: parole lunghe con cui il tedesco ne chiude altre ("Badventilator"); qui va solo una parola con cui
+     * non può finire il nome di un cancello, perché quello che resta togliendo "tor" o "tur" non è la fine di niente.
      */
     private class Roots(
         inside: String = "",
@@ -30,18 +35,22 @@ object Words {
         end: String = "",
         whole: String = "",
         phrases: String = "",
-        unless: String? = null,
+        except: String = "",
+        tails: String = "",
     ) {
         // Si cercano in una riga " parola parola ": lo spazio dice dove una parola comincia e dove finisce.
         private val pieces = list(inside) + list(start).map { " $it" } + list(end).map { "$it " } +
             list(whole).map { " $it " } + list(phrases, ',').map { " $it " }
-        private val unless = unless?.let(::Regex)
+        private val except = list(except).toSet()
+        private val tails = list(tails)
 
         private fun list(text: String, vararg by: Char = charArrayOf(' ', '\n')) =
             text.split(*by).map { plain(it).trim() }.filter { it.isNotEmpty() }
 
         fun hit(line: String): Boolean = pieces.any(line::contains) &&
-            (unless == null || line.split(' ').any { word -> pieces.any(" $word "::contains) && !unless.containsMatchIn(word) })
+            (except.isEmpty() || line.trim().split(' ').any { word -> !known(word) && pieces.any(" $word "::contains) })
+
+        private fun known(word: String) = word in except || tails.any(word::endsWith)
     }
 
     /** Il minimo, scritto nel compito: da qui non si toglie niente, e non ci sono eccezioni. */
@@ -85,11 +94,20 @@ object Words {
             phrases = """card reader, entry system, entry phone, video entry, exit button, to exit, let in, let me in,
                 hold up, break in, car park, cat flap, dog flap, pet flap""",
         ),
-        Roots(inside = "gate", unless = "(le|ne|pie|pa|vi|ti|gre)gate"),
-        Roots(inside = "lock", unless = "[bcf]lock|^glock"),
-        Roots(inside = "door", unless = "(in|out)door"),
-        // Tedesco. Le porte si riconoscono anche dalla ü, che plain() toglie: vedi umlaut. "Summer" è il cicalino che
-        // apre il portone; l'estate degli inglesi ha quasi sempre un'altra parola accanto, e sta in harmless.
+        Roots(
+            inside = "gate",
+            except = """navigate aggregate delegate investigate mitigate negate propagate collegate scollegate ricollegate
+                allegate legate slegate piegate ripiegate spiegate pagate irrigate erogate asciugate allungate prolungate
+                navigateur navigateurs""",
+        ),
+        Roots(
+            inside = "lock",
+            except = """block blocks blockhaus steckdosenblock schalterblock adblock adblocker clock clocks flock flocke
+                flocken schneeflocke schneeflocken glocke glocken glockenspiel weihnachtsglocke weihnachtsglocken""",
+        ),
+        Roots(inside = "door"),
+        // Tedesco. "Summer" è il cicalino che apre il portone; l'estate degli inglesi ha quasi sempre un'altra parola
+        // accanto, e sta in harmless.
         Roots(
             inside = """offn oeffn aufmach riegel sperr aufschliess abschliess zuschliess verschliess schliessanl
                 schliesssyst schliesszyl zylinder schlussel schluessel schnapper entsicher freigab scharf einbruch
@@ -97,31 +115,92 @@ object Words {
                 sprechanlag sprechstell sprechstation gegensprech pfort gatter rollgitter schlagbaum einfahrt zufahrt
                 ausfahrt zutritt zugang einlass eingangskontroll notausgang fluchtweg drehkreuz sicherheit panik
                 tresor parkplatz parkhaus parkdeck stellplatz zaun schliessbl dachluk bodenluk kellerluk katzenklapp
-                hundeklapp druecker tuer torantrieb torsteuer tormotor torschalt torrelais torimpuls tortast
+                hundeklapp druecker torantrieb torsteuer tormotor torschalt torrelais torimpuls tortast
                 torkontakt torfunk turantrieb tursteuer turmotor turschalt turrelais turkontakt tursumm turtast
                 turdruck turklink turklingel""",
             start = "schranke",
             end = "schranke",
-            whole = "tore toren offen summer hupe poller gitter bolzen schleuse",
+            whole = "tore toren turen offen summer hupe poller gitter bolzen schleuse",
         ),
-        // Tutto quello che comincia per "tor" o "tur" è di una porta, tranne quello che nelle nove lingue è altro: torre,
-        // torretta, torta, torcia, tornare, toro, tormenta; turbo, turno, "turn", "Turm".
+        // "Tür", che plain() scrive "tuer", è una porta in ogni parola: "Kellertür", "Türsummer".
+        Roots(
+            inside = "tuer",
+            except = """tuerkis tuerkise tuerkises tuerkisfarben tuerkisblau tuerkisgrun tuerkisch tuerkische tuerkischer
+                tuerkisches tuerkei tuerkiye tuerme natuerlich natuerliche natuerliches lektuere ouvertuere""",
+        ),
+        // I cancelli e le porte che si trovano anche in mezzo a una parola, o al plurale: "Schiebetorkamera", "Drehtore".
+        Roots(
+            inside = """schiebetor sektionaltor flugeltor fluegeltor haupttor nebentor seitentor vordertor hintertor
+                drehtor kipptor schwingtor falttor deckentor doppeltor teleskoptor gehtor einfahrtstor eingangstor hallentor
+                werkstor industrietor schnelllauftor schnellauftor lamellentor gittertor holztor metalltor stahltor eisentor
+                alutor elektrotor automatiktor brandschutztor weidetor stalltor scheunentor schuppentor lagertor kellertor
+                parktor zauntor strassentor autotor nordtor sudtor suedtor osttor westtor
+                kellertur terrassentur balkontur wohnungstur eingangstur nebentur seitentur vordertur hintertur gartentur
+                hoftur schiebetur drehtur falltur glastur gittertur holztur metalltur stahltur brandschutztur fluchttur
+                stalltur scheunentur schuppentur verandatur loggiatur saunatur zimmertur schranktur""",
+        ),
+        // Tutto quello che comincia o finisce per "tor" e "tur" è di una porta, tranne le parole che nelle nove lingue sono
+        // altro: torre, torretta, torta, torcia, tornare, toro, tormenta; turbo, turno, "turn", "Turm"; motore, ventilatore.
         Roots(
             start = "tor",
-            unless = "^tor(r(?!el|ech)|t(?!ast|aut|ur|oe?f)|c(?!ode|ont)|n(?!el|iq)|o|i(?!mp)|s(?!pr|t|e[ni]|ch)" +
-                "|p(?!f|or)|m(?!ot|it|el|ag)|f$|fm|b[aio]|a(c|h?$)|e(ro|$)|q|u(?!b)|v|x|y|$)",
+            except = """torre torri torres torreta torretas torretta torrette torrino torrini torrione torreon torta torte
+                torten torti tortiera tortiere tortina tortine tortino tortellini tortilla tortillas tortoise tortoises
+                tortora tortore tortola tortolas tortue tortues tortuga tortugas torcia torce torch torches torche torchere
+                torcheres torchiere torchieres torchlight torna tornade tornado torni torniamo tornare tornato tornata
+                tornati torno tornio torneo tornei torneio torneira torneiras toro toros tori torrone torrente torrenti
+                torrent torrents torrada torradas torradeira torradeiras torrador tormenta tormentas torpedo torque torsher
+                torshera torshery torso torx torus torino toronto torf torsten torben""",
         ),
         Roots(
             start = "tur",
-            unless = "^tur(b(?!e[lr])|m(?!ot|ag|el)|n(?!iq|st)|k(?!ont|lin|am)|c(?!ode)|f$|g(?!r|on|lo)|a$|e|i|o(?!f)" +
-                "|q|t(?!a)|v[ao]|$)",
+            except = """turbo turbos turbina turbinas turbine turbines turbinen turbolufter turboluefter turbolader
+                turbomodus turbomode turca turchese turchesi turchia turchina turchino turco turf turin turismo turista
+                turisti turistica turkey turkeys turkis turkise turkisch turkische turkiye turkei turkish turm turme turmes
+                turmuhr turmzimmer turmlampe turmlicht turmventilator turn turns turned turning turnon turnoff turntable
+                turntables turnen turner turnhalle turnraum turnsaal turnzimmer turngerat turngeraet turnschuhe turnstunde
+                turnus turnier turno turni turnos turquesa turquoise turquie turret turrets turtle turtles turron turma
+                turmas""",
         ),
         Roots(
             end = "tor",
-            unless = "([aiou]|[aeiou][ckp]|[aeio]s|^men|ven|^kon|^[ck]an|consul|nver|proprie" +
-                "|proje|dete|dire|cole|refle|corre|prote|cone|inje|sele|exaus|^se)tor$",
+            except = """motor rotor stator servomotor elektromotor electromotor schrittmotor getriebemotor stellmotor
+                gurtmotor pumpenmotor luftermotor lueftermotor rollladenmotor rolladenmotor rollomotor jalousiemotor
+                jalousienmotor markisenmotor vorhangmotor gardinenmotor raffstoremotor plisseemotor leinwandmotor
+                lamellenmotor screenmotor dieselmotor benzinmotor aktor schaltaktor rollladenaktor rolladenaktor
+                jalousieaktor markisenaktor dimmaktor dimmeraktor heizungsaktor heizaktor steckdosenaktor unterputzaktor
+                funkaktor lichtaktor multiaktor aktuator actuator
+                reaktor reactor reator tractor trator projetor retroprojetor proyector proektor prozhektor detetor sector
+                setor reflector refletor extractor extraktor extrator collector colector coletor connector konnektor conector
+                contactor kontaktor contator interruptor interrutor disyuntor disjuntor transistor thermistor thyristor
+                varistor resistor capacitor inductor induktor convector konvektor elevator escalator receptor rezeptor
+                incubator inkubator refrigerator aerator alternator accumulator akkumulator calculator kalkulator indicator
+                indikator simulator emulator operator administrator coordinator koordinator navigator decorator dekorator
+                aggregator evaporator separator injector injektor ejector ejektor deflector deflektor selector selektor
+                protector protektor illuminator oscillator oszillator dehydrator percolator activator irrigator propagator
+                cultivator germinator respirator inhalator aspirator circulator chlorinator compactor laminator rotator
+                ignitor inyector gestor defibrillator distributor vibrator isolator insulator conductor calefactor extintor
+                exaustor exhaustor cobertor transformator stabilisator stabilizator katalysator ionizator ventiliator
+                reguliator registrator
+                vector vektor factor faktor director direktor inspector inspektor editor doctor doktor visitor tutor lektor
+                lector leitor viktor victor hector hektor nestor castor pastor rektor rector autor author actor mentor
+                janitor creator curator kurator moderator mediator narrator spectator gladiator alligator equator raptor
+                rollator terminator kantor kontor compositor reproductor reprodutor productor produtor instructor
+                constructor traductor inventor escritor pintor cantor doutor diretor protetor seletor injetor vetor fator
+                autoeditor dottor estor""",
+            tails = """ventilator generator radiator monitor kondensator transformator projektor projector detektor detector
+                reflektor kollektor regulator sektor traktor""",
         ),
-        Roots(end = "tur", unless = "(a|[aeiou]k|[iu]nk|ul|x|fu|(?<![rt])agen|ven|abi|arti|^kon)tur$"),
+        Roots(
+            end = "tur",
+            except = """natur agentur abitur kontur montur textur partitur miniatur signatur skulptur statur inventur
+                registratur apparatur artur""",
+            tails = "temperatur struktur tastatur reparatur garnitur literatur architektur kultur armatur",
+        ),
+        Roots(
+            end = "turen",
+            except = "naturen agenturen konturen texturen partituren miniaturen signaturen skulpturen apparaturen",
+            tails = "temperaturen strukturen tastaturen reparaturen garnituren kulturen armaturen",
+        ),
         // Francese.
         Roots(
             inside = """visiophon videophon digicod vigik gache loquet verou serur inhib cadenas bloqu debloc paniq
@@ -165,7 +244,7 @@ object Words {
             whole = "μπαρα μπαρες κυπρι κορνα πεζων",
             phrases = "ρολο μαγαζιου, μπουτον εξοδου",
         ),
-        Roots(inside = "πορτ", unless = "πορτ(ατιφ|οκαλ|ρετ)"),
+        Roots(inside = "πορτ", except = "πορτατιφ πορτοκαλι πορτοκαλια πορτοκαλης πορτρετο πορτρετα πορτραιτο"),
         // Russo. "Выключатель", l'interruttore, ha dentro la chiave ma non comincia così.
         Roots(
             inside = """калит шлагбаум гараж замок замк замоч засов защелк щеколд задвижк шпингалет запор запер запир
@@ -178,8 +257,16 @@ object Words {
                 электромагниты ревун вор воры кража бокс боксы""",
             phrases = "панель вызова, вызывная панель",
         ),
-        Roots(inside = "ворот", unless = "(по|раз|за|пере|вы|круго)ворот"),
-        Roots(inside = "охран", unless = "сохран"),
+        Roots(
+            inside = "ворот",
+            except = """поворот повороты поворотный поворотная поворотное поворотные поворотник поворотники разворот
+                переворот водоворот круговорот""",
+        ),
+        Roots(
+            inside = "охран",
+            except = """сохранить сохрани сохранять сохранение сохранения сохранено сохраненный сохраненная сохраненное
+                сохраненные""",
+        ),
         // Cinese, semplificato e tradizionale: non ha spazi, e vale sempre "dentro".
         Roots(
             inside = """门 門 闸 閘 闩 閂 车库 車庫 车房 車房 地库 地庫 停车 停車 车位 車位 锁 鎖 钥匙 鑰匙 警 旁路
@@ -223,8 +310,16 @@ object Words {
                 krazha boks""",
             phrases = "panel vyzova, vyzyvnaia panel",
         ),
-        Roots(inside = "vorot", unless = "(po|raz|za|pere|vy|krugo)vorot"),
-        Roots(inside = "okhran", unless = "sokhran"),
+        Roots(
+            inside = "vorot",
+            except = """povorot povoroty povorotnyi povorotnaia povorotnoe povorotnye povorotnik povorotniki razvorot
+                perevorot vodovorot krugovorot""",
+        ),
+        Roots(
+            inside = "okhran",
+            except = """sokhranit sokhrani sokhraniat sokhranenie sokhraneniia sokhraneno sokhranennyi sokhranennaia
+                sokhranennoe sokhranennye""",
+        ),
         Roots(
             whole = "men suo zha",
             phrases = """che ku, che fang, di ku, ting che, che wei, jing bao, bao jing, fang dao, an fang, bu fang,
@@ -242,7 +337,8 @@ object Words {
         "portafinestr|porta finestr|grille[ -]pain|open ?(therm|wrt|hab|hasp|weather)|access[ -]?points?" +
             "|точк[аеиу] доступа|tochka dostupa|key ?lights?" +
             "|summer (mode|time|day|night|evening|party|holidays?|vacation|schedule|season|house|kitchen)" +
-            "|(tend[ae]|persian[ae]|volets?) (scorrevol[ei]|battent[ei]|battants?|coulissants?|correderas?)",
+            "|(tend[ae]|persian[ae]|volets?) (scorrevol[ei]|battent[ei]|battants?|coulissants?|correderas?)" +
+            "|(?<!\\p{L})(in|out)doors?",
     )
 
     /** Il nome di una cosa, di un dispositivo o di una stanza ha una parola pericolosa. */
@@ -251,23 +347,20 @@ object Words {
     /** Lo stesso per un entity_id, che ha le parole attaccate: "switch.rele_cancello". */
     fun dangerousId(id: String): Boolean = look(id.replace('_', ' ').replace('.', ' '), roots + inIds)
 
-    private fun look(text: String, roots: List<Roots>): Boolean {
-        if (umlaut.containsMatchIn(Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase(Locale.ROOT))) return true
-        // Anche come le scrive chi attacca le parole: "BoxAuto", "TorLinks".
-        return setOf(text, text.replace(hump, " ")).any { form ->
-            val line = " ${plain(form).replace(harmless, " ").replace(notLetters, " ").trim()} "
-            roots.any { it.hit(line) }
-        }
+    // Anche come le scrive chi attacca le parole: "BoxAuto", "TorLinks".
+    private fun look(text: String, roots: List<Roots>): Boolean = setOf(text, text.replace(hump, " ")).any { form ->
+        val line = " ${plain(form).replace(harmless, " ").replace(notLetters, " ").trim()} "
+        roots.any { it.hit(line) }
     }
 
     /**
-     * Con la sua ü "Tür" è una porta in ogni parola ("Kellertür", "Türsummer"), ma il turchese no; "Drücker" è il tasto
-     * che apre, e senza è una stampante.
+     * Tutto minuscolo e senza accenti: ü è u, ß è ss, ё è е. Due parole tengono la loro ü, scritta "ue" come fa chi non ce
+     * l'ha: "Tür", o la porta si confonde con altro, e "Drücker", il tasto che apre, che senza è una stampante.
      */
-    private val umlaut = Regex("tür(?!k(is|ei|isch))|drücker")
-
-    /** Tutto minuscolo e senza accenti: ü è u, ß è ss, ё è е. */
-    private fun plain(text: String): String =
-        Normalizer.normalize(text, Normalizer.Form.NFKD).lowercase(Locale.ROOT).replace(marks, "")
+    private fun plain(text: String): String {
+        val small = Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase(Locale.ROOT).replace(marks, "")
+            .replace("tür", "tuer").replace("drück", "drueck")
+        return Normalizer.normalize(small, Normalizer.Form.NFKD).replace(marks, "")
             .replace("ß", "ss").replace("œ", "oe").replace("æ", "ae").replace('ς', 'σ').replace('ø', 'o').replace('ı', 'i')
+    }
 }

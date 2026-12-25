@@ -31,6 +31,7 @@ en: Airlock, Interlock, Lockdown, Lockout, Dock door, Keyless entry, Keypad, Sec
 en: Klaxon, Let me in, Break in, Dog flap, Pet flap, Padlock, Deadbolt, Smartlock, Doorlock, Danalock, Loqed
 en: SimonsVoss, dormakaba, Chamberlain, LiftMaster, Remootio, Akuvox, Aiphone, Videx, Verisure, Visonic, Texecom
 en: Tailwind
+en: Maindoor, Cabindoor, Twindoor, Stablegate, Doublegate, Singlegate, Cattlegate, Clublock, Blocklock, Unblock
 de: Toranlage, Torheber, Torflügel, Torlicht, Torauf, Tor-Impuls, Torsprechstelle, Torfernbedienung, Torzu, Torlinks
 de: Torrechts, Torstation, Toreinfahrt, Schwingtor, Falttor, Deckentor, Gartenpforte, Türfreigabe, Turfreigabe
 de: Summer, Summer EG, Drücker, Druecker, Türdrücker, Einlass, Einlassen, Zuschließen, Verschließen, Zylinder
@@ -49,6 +50,10 @@ de: Parkdeck, Bodenluke, Kellerluke, Katzenklappe, Hundeklappe, Nebentorantrieb,
 de: Nebentorschalter, Nebentorrelais, Nebentorimpuls, Nebentortaster, Nebentorkontakt, Nebentorfunk, Den Toren
 de: Halb offen, Haustuer, Tueroeffner, Elektromagnet, Hörmann, Hoermann, Marantec, Novoferm, Siedle, Jablotron
 de: Lupusec, Secvest, Telenot
+de: Autotor, Elektrotor, Automatiktor, Bautor, Alutor, Neubautor, Umbautor, Zweitor, Gleistor, Bürotor, Thermotor
+de: Torsummer, Tormodul, Torverschluss, Torsicherung, Torpoller, Torservo, Torpumpe, Torregler, Toroffen, Toroben
+de: Tornord, Torvorne, Tornachbar, Torrampe, Tormechanik, Tormatic, Schiebetore, Sektionaltore, Flügeltore, Haupttore
+de: Drehtore, Kipptore, Schiebetorkamera, Haupttorlicht, Elektrotorsender, Türkeil, Türkette, Türmagnet, Kellertüren
 fr: Rideau métal, Rideau métallique, Parking, Place de parking, Badge, Ventouse, Ventouse électromagnétique, Clenche
 fr: Porte cochère, Cochère, Accès, Accès parking, Clé, Clés, Clef, Boîte à clés, Armer, Armement
 fr: Mise en service alarme, Surveillance, Télésurveillance, Piéton, Portillon piéton, Accès piéton, Bouton de sortie
@@ -131,3 +136,6 @@ id: chu_kou, fang_xing, shua_qia, dao_qie, qiang_jie, shou_wei, kan_shou, sheng_
 id: lu_zhang, tie_lan, ba_shou, cha_xiao, tao_sheng, che_peng, kai_qi, rolo_magaziou, mpouton_exodou, panel_vyzova
 id: vyzyvnaia_panel, shua_ka
 id: exothura, exothyra_1, aulothura, avlothyra, thurotelephono, turantrieb, turoffner_eg
+id: maindoor, maindoor_relay, cabindoor, stablegate, clublock, autotor, elektrotor, automatiktor, torsummer, tormodul
+id: torverschluss, torpoller, schiebetore, hallentorlicht, kellerturen, terrassenturen, balkonturlicht, saunatur
+id: verandatur, loggiatur, wagentur, turkeil, turbolzen, turmagnet, turinnen

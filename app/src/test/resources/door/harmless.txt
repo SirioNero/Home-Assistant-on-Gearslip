@@ -17,6 +17,7 @@ it: Chiudi tutto, Chiudi tapparelle, Tutto spento, Notte, Giorno, Film, Festa, C
 it: Palestra, Taverna, Interruttore 1, Relè 2, Canale 3, Pulsante, Pulsante scale, Centralina irrigazione, Manuale
 it: Automatico, Timer, Riscaldamento a pavimento, Elettrovalvola, Contatore, Presenza, Boost, Antigelo
 it: Anti legionella, Antizanzare, Trappola zanzare
+it: Prese scollegate, Spina legate, Torrone, Torneo, Tornado, Turchese, Turni, Tortiera
 en: Plug, Smart plug, Outlet, Power strip, Kettle, Coffee machine, Toaster, Fridge, Freezer, Washer, Dryer
 en: Dishwasher, Oven, Microwave, TV, Fire TV, Soundbar, Receiver, Turntable, Router, Access point, Access points
 en: Switch, PoE switch, Server rack, Printer, Desk, Monitor, Key light, Lamp, Overhead lights, Entrance lamp
@@ -29,6 +30,8 @@ en: Romantic, Focus, Blinds, Close blinds, Curtains, Close curtains, Shades, Awn
 en: Dog feeder, Fish tank, Chime, Clock, Turbo mode, Eco mode, Quiet mode, Child mode, Boost, Reset filter
 en: Louvre roof, Workshop, Office, Nursery, Playroom, Treadmill, Elevator, Knob, Bread maker, Rice cooker, Blender
 en: Charger, EV charger, Wallbox, Solar, Battery, Relay 1, Channel 2, Output 3
+en: Air circulator, Pool chlorinator, Propagator, Trash compactor, Tortoise lamp, Outdoors, Outdoor plug, Indoor fan
+en: Tutor, Turned off, Turret lamp
 de: Steckdose, Steckdosenleiste, Drucker, Laserdrucker, Kaffeemaschine, Wasserkocher, Toaster, Kühlschrank
 de: Gefrierschrank, Waschmaschine, Trockner, Spülmaschine, Backofen, Fernseher, Fernsehturm, Soundbar, Router
 de: Access Point, Schreibtisch, Bildschirm, Stehlampe, Flur, Treppe, Dachboden, Keller, Badlüfter, Heizung
@@ -40,6 +43,9 @@ de: Vorhänge, Raffstore, Dachfenster, Staubsauger, Futterautomat, Aquarium, Tur
 de: Turmzimmer, Torte backen, Büro, Kinderzimmer, Werkstatt, Eingang, Zimmer, Ladegerät, Wallbox, Solar, Batterie
 de: Relais 1, Kanal 2, Ausgang 3, Kondensator, Rotor, Ventilator, Transistor, Monitor, Radiator, Motor, Kamin
 de: Pelletofen, Wärmepumpe, Zirkulationspumpe, Zeitschaltuhr, Szene, Türkis
+de: Badventilator, Deckenventilator, Turmventilator, Raumtemperatur, Rollladenmotor, Rollomotor, Schaltaktor
+de: Rasentraktor, Glocke, Weihnachtsglocken, Schneeflocken, Natürliches Licht, Lektüre, Türkische Lampe, Türkisblau
+de: Outdoorsteckdose, Outdoor-Steckdose, Steckdosenblock, Reparatur, Skulpturen, Küchenarmaturen, Turnhalle
 fr: Prise, Prise télé, Multiprise, Cafetière, Bouilloire, Grille-pain, Réfrigérateur, Congélateur, Lave-linge
 fr: Sèche-linge, Lave-vaisselle, Four, Télé, Barre de son, Platine vinyle, Routeur, Imprimante, Bureau, Écran
 fr: Lampadaire, Couloir, Escalier, Grenier, Cave, Extracteur, Chauffage, Radiateur, Sèche-serviettes, Climatisation
@@ -60,6 +66,7 @@ es: Bajar persianas, Cortina, Cortinas, Estor, Toldo, Aspiradora, Acuario, Modo 
 es: Habitación niños, Entrada, Recibidor, Cargador coche, Placas solares, Batería, Relé 1, Canal 2, Salida 3
 es: Ventilador, Caldera, Estufa, Termo, Termo eléctrico, Bomba de calor, Temporizador, Escena, Torre, Tormenta
 es: Despertador
+es: Reflector, Inyector, Gestor de energía, Disyuntor, Tortuga, Turquesa, Motor estor
 pt: Tomada, Tomada sala, Extensão, Cafeteira, Chaleira, Torradeira, Frigorífico, Geladeira, Congelador
 pt: Máquina de lavar, Secadora, Lava-louça, Forno, Televisão, Barra de som, Roteador, Impressora, Escritório, Tela
 pt: Abajur, Corredor, Escada, Sótão, Porão, Exaustor, Aquecimento, Radiador, Toalheiro, Ar condicionado, Purificador
@@ -69,6 +76,7 @@ pt: Convidados, Verão, Inverno, Trabalho, Teletrabalho, Relaxar, Persiana, Pers
 pt: Cortinas, Fechar cortinas, Toldo, Estore, Aspirador, Aquário, Modo turbo, Modo eco, Oficina, Quarto crianças
 pt: Entrada, Carregador carro, Painéis solares, Bateria, Relé 1, Canal 2, Saída 3, Ventilador, Caldeira, Lareira
 pt: Esquentador, Chuveiro, Torneira jardim, Bomba de calor, Temporizador, Cena, Despertador
+pt: Reator, Disjuntor, Extrator, Refletor, Leitor, Torradeiras, Motor persiana
 el: Πρίζα, Πρίζα σαλονιού, Πολύπριζο, Καφετιέρα, Βραστήρας, Τοστιέρα, Ψυγείο, Καταψύκτης, Πλυντήριο, Στεγνωτήριο
 el: Πλυντήριο πιάτων, Φούρνος, Τηλεόραση, Ρούτερ, Εκτυπωτής, Γραφείο, Οθόνη, Φωτιστικό, Διάδρομος, Σκάλα, Σοφίτα
 el: Υπόγειο, Εξαερισμός, Θέρμανση, Καλοριφέρ, Κλιματιστικό, Αφυγραντήρας, Πότισμα, Αντλία πισίνας, Σιντριβάνι
@@ -98,3 +106,5 @@ id: torradeira, torneira_jardim, vinograd, povorotnik, ke_ting, tong_dao_2, chon
 id: thermosiphonas, kourtina, paratheuro, output_3, sortie_2, uscita_1, ausgang_2, eingang, entree, rele_1, plug_4
 id: shelly_plus_1, sonoff_basic, tasmota_2, tuya_switch_1, zigbee2mqtt_bridge_permit_join, adguard_protection, plex
 id: ps5, xbox
+id: raumtemperatur, badventilator, turmventilator, rollladenmotor, schaltaktor_2, outdoor_plug, indoor_fan
+id: naturliches_licht, turkische_lampe, garnitur, motor_estor, inyector, prese_collegate

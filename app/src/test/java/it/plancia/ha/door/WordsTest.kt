@@ -200,6 +200,22 @@ class WordsTest {
         )
     }
 
+    @Test
+    fun `un'eccezione vale per la parola intera, mai per come finisce o comincia`() {
+        allHarmless("Motor, Rotor, Block, Clock, Glocke, Navigate, Indoor, Outdoor, Turm, Torre, Natur, Türkis, Ventilator")
+        // Finiscono, o cominciano, come una parola che tiene il tasto: "Elektrotor" come "Rotor", "Clublock" come "Block".
+        allDangerous("Elektrotor, Thermotor, Clublock, Stablegate, Maindoor, Torrelais, Saunatür, Türkeil, Türmagnet, Turnetz")
+        assertTrue(Words.dangerousId("switch.saunatur"))
+        // Una parola composta con un cancello o una porta, qualunque cosa abbia attaccata.
+        val first = """Haupt Elektro Auto Alu Büro Metro Thermo Bau Neubau Umbau Zwei Gleis Sauna Veranda Loggia Wagen Funk Nord
+            Kirchen Pferde Obst Automatik Kosmo Ga Mo Na Uni""".split(' ', '\n').filter { it.isNotEmpty() }
+        val then = """summer modul verschluss sicherung poller servo pumpe offen oben nord regler vorne nachbar rampe mechanik
+            keil kette kiste boden bolzen melder netz""".split(' ', '\n').filter { it.isNotEmpty() }
+        val gates = first.flatMap { listOf("${it}tor", "${it}tür", "${it}türen", "${it}Tor") } + then.flatMap { listOf("Tor$it", "Tür$it") }
+        // "Mo-tor" è un motore.
+        assertEquals(listOf("Motor"), gates.filterNot(Words::dangerous))
+    }
+
     /** I nomi di un file che non hanno la risposta giusta. Una riga è "lingua: nome, nome"; "id" vuol dire entity_id. */
     private fun misjudged(file: String, dangerous: Boolean): List<String> {
         val rows = javaClass.getResource("/door/$file")!!.readText().lines().filter { ": " in it && !it.startsWith("#") }
@@ -220,6 +236,8 @@ class WordsTest {
     fun `quello che sembra una parola pericolosa e non lo è`() {
         allHarmless("Access point, Access Points piano 1, Key light, Summer mode, Drucker, Türkis, Tenda scorrevole, Volet battant")
         allHarmless("Точка доступа, openHASP cucina, Torretta prese, Torna a casa, Turbo, Turn off everything, Torneira")
+        allHarmless("Outdoorsteckdose, OutdoorPlug, Indoor-Lüfter, Natürliches Licht, Lektüre")
+        allDangerous("Outdoorgate, Outdoorlock, Outdoor Haustür")
         allDangerous("Access gate, Key, Summer, Drücker, Türklinke, Scorrevole, Vantail, Доступ, Tornello, Torlicht, Turnstile")
         allDangerous("Access point cancello, Summer mode Haustür, Tenda scorrevole garage")
         assertFalse(Words.dangerousId("switch.tochka_dostupa"))
