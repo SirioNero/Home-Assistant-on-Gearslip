@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.text.Normalizer
 
 /** Le parole pericolose: ogni radice del compito, poi i nomi che si trovano nelle case, nelle nove lingue. */
 class WordsTest {
@@ -147,27 +148,27 @@ class WordsTest {
         )
     }
 
+    private val greek = """Πύλη, Πύλες, Καγκελόπορτα, Κάγκελα, Αυλόπορτα, Εξώπορτα, Πόρτα, ΠΟΡΤΑ, Πόρτες, Εξώθυρα, Θύρα, Γκαράζ,
+        Γκαραζόπορτα, Μπάρα, Κλειδαριά, Κλείδωμα, Ξεκλείδωμα, Λουκέτο, Σύρτης, Μάνταλο, Άνοιγμα, Άνοιξε, Ανοίγω,
+        Θυροτηλέφωνο, Θυροτηλεόραση, Ενδοεπικοινωνία, Συναγερμός, ΣΥΝΑΓΕΡΜΟΣ, Αφόπλιση, Σειρήνα, Ασφάλεια, Πανικός"""
+
     @Test
     fun `greco`() {
-        allDangerous(
-            """Πύλη, Πύλες, Καγκελόπορτα, Κάγκελα, Αυλόπορτα, Εξώπορτα, Πόρτα, ΠΟΡΤΑ, Πόρτες, Εξώθυρα, Θύρα, Γκαράζ,
-            Γκαραζόπορτα, Μπάρα, Κλειδαριά, Κλείδωμα, Ξεκλείδωμα, Λουκέτο, Σύρτης, Μάνταλο, Άνοιγμα, Άνοιξε, Ανοίγω,
-            Θυροτηλέφωνο, Θυροτηλεόραση, Ενδοεπικοινωνία, Συναγερμός, ΣΥΝΑΓΕΡΜΟΣ, Αφόπλιση, Σειρήνα, Ασφάλεια, Πανικός""",
-        )
+        allDangerous(greek)
         allHarmless(
             """Πορτατίφ σαλονιού, Παράθυρο κουζίνας, Παράθυρα, Ρολό κουζίνας, Τέντα, Κουρτίνα, Τηλεόραση, Καληνύχτα,
             Θερμοσίφωνας, Κλιματιστικό, Διακόπτης διαδρόμου, Πλυντήριο, Πορτοκαλί φως""",
         )
     }
 
+    private val russian = """Ворота, Воротами, Гаражные ворота, Калитка, Шлагбаум, Гараж, Замок, Замки, Электрозамок, Засов, Защёлка,
+        Щеколда, Задвижка, Дверь, Дверной звонок, Входная дверь, Подъезд, Въезд, Люк, Ключ, Открыть, Открой, ОТКРЫТЬ,
+        Приоткрыть, Отпереть, Разблокировать, Блокировка, Домофон, Сигнализация, Тревога, Охрана, Снять с охраны,
+        Безопасность, Сирена, Паника, Сейф"""
+
     @Test
     fun `russo`() {
-        allDangerous(
-            """Ворота, Воротами, Гаражные ворота, Калитка, Шлагбаум, Гараж, Замок, Замки, Электрозамок, Засов, Защёлка,
-            Щеколда, Задвижка, Дверь, Дверной звонок, Входная дверь, Подъезд, Въезд, Люк, Ключ, Открыть, Открой, ОТКРЫТЬ,
-            Приоткрыть, Отпереть, Разблокировать, Блокировка, Домофон, Сигнализация, Тревога, Охрана, Снять с охраны,
-            Безопасность, Сирена, Паника, Сейф""",
-        )
+        allDangerous(russian)
         allHarmless(
             """Выключатель кухня, Включить свет, Выключить всё, Поворотный вентилятор, Штора спальня, Жалюзи, Рольставни,
             Розетка, Сохранить сцену, Спокойной ночи, Тёплый пол, Кондиционер, Телевизор, Стиральная машина, Окно, Ёлка""",
@@ -216,15 +217,74 @@ class WordsTest {
         assertEquals(listOf("Motor"), gates.filterNot(Words::dangerous))
     }
 
-    /** I nomi di un file che non hanno la risposta giusta. Una riga è "lingua: nome, nome"; "id" vuol dire entity_id. */
-    private fun misjudged(file: String, dangerous: Boolean): List<String> {
-        val rows = javaClass.getResource("/door/$file")!!.readText().lines().filter { ": " in it && !it.startsWith("#") }
-        assertTrue(rows.size > 50)
-        return rows.flatMap { row ->
-            val (language, names) = row.split(": ", limit = 2)
-            lines(names).filter { (if (language == "id") Words.dangerousId("switch.$it") else Words.dangerous(it)) != dangerous }
+    /**
+     * Un modo di scrivere in lettere latine: "ж=zh", prima le coppie di lettere ("ου=ou"). Accenti e "ъ" se ne vanno; й e ё,
+     * che sono lettere, no.
+     */
+    private fun latin(name: String, letters: Map<String, String>): String {
+        val bare = Normalizer.normalize(name.lowercase().replace("й", "\u0001").replace("ё", "\u0002"), Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}"), "").replace("\u0001", "й").replace("\u0002", "ё")
+        val out = StringBuilder()
+        var i = 0
+        while (i < bare.length) {
+            val pair = letters[bare.substring(i, minOf(i + 2, bare.length))]
+            out.append(pair ?: letters[bare.substring(i, i + 1)] ?: bare[i])
+            i += if (pair != null && i + 1 < bare.length) 2 else 1
         }
+        return out.toString()
     }
+
+    private fun letters(text: String) = text.split(' ', '\n').filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
+
+    @Test
+    fun `i nomi russi e greci valgono anche in lettere latine, comunque le si scriva`() {
+        val ru = letters(
+            """а=a б=b в=v г=g д=d е=e ё=io ж=zh з=z и=i й=i к=k л=l м=m н=n о=o п=p р=r с=s т=t у=u ф=f х=kh ц=ts ч=ch ш=sh щ=shch
+            ъ= ы=y ь= э=e ю=iu я=ia""",
+        )
+        val el = letters(
+            """α=a β=b γ=g δ=d ε=e ζ=z η=e θ=th ι=i κ=k λ=l μ=m ν=n ξ=x ο=o π=p ρ=r σ=s ς=s τ=t υ=u φ=ph χ=kh ψ=ps ω=o""",
+        )
+        // Il primo modo è quello di Home Assistant, che negli id non ne ha altri.
+        val ways = mapOf(
+            "ru" to listOf(
+                ru,
+                ru + letters("ё=yo й=y х=h щ=sch ю=yu я=ya"),
+                ru + letters("ё=jo й=j х=h ц=c щ=shh ъ=' ь=' ю=ju я=ja"),
+                ru + letters("ё=e ж=j й=y х=x ц=c щ=sh ъ=y ы=i ю=yu я=ya"),
+            ),
+            "el" to listOf(
+                el,
+                el + letters("η=i υ=y φ=f χ=ch β=v ου=ou αυ=av ευ=ev ει=ei οι=oi μπ=b γγ=ng"),
+                el + letters("η=i υ=i φ=f χ=h β=v ξ=ks ου=u αυ=af ευ=ef ει=i οι=i αι=e μπ=b ντ=d γκ=g γγ=g"),
+                el + letters("η=h υ=y φ=f χ=x ξ=ks ω=w ου=ou"),
+            ),
+        )
+        val risky = rows("dangerous.txt") + ("el" to lines(greek)) + ("ru" to lines(russian))
+        // "Vor" in tedesco è "davanti", i "bares" in spagnolo sono bar, le "piles" in francese sono batterie.
+        val common = setOf("vor", "bares", "piles")
+        val missed = risky.flatMap { (language, names) ->
+            names.flatMap { name -> ways[language].orEmpty().map { latin(name, it) } }
+        }.filterNot { it in common || Words.dangerous(it) }
+        assertEquals("passano, e aprono", emptyList<String>(), missed)
+        val ids = risky.flatMap { (language, names) -> ways[language]?.first()?.let { way -> names.map { latin(it, way) } }.orEmpty() }
+        assertEquals(emptyList<String>(), ids.filterNot { Words.dangerousId("switch." + it.replace(' ', '_').replace('-', '_')) })
+        // "Portatif" e "portokali", che in greco tengono il tasto, qui cominciano come una porta.
+        val quiet = rows("harmless.txt").flatMap { (language, names) ->
+            names.filterNot { it.lowercase().startsWith("πορτ") }.flatMap { name -> ways[language].orEmpty().map { latin(name, it) } }
+        }
+        assertEquals("perdono il tasto", emptyList<String>(), quiet.filter(Words::dangerous))
+    }
+
+    /** I nomi di un file che non hanno la risposta giusta. Una riga è "lingua: nome, nome"; "id" vuol dire entity_id. */
+    private fun misjudged(file: String, dangerous: Boolean): List<String> = rows(file).flatMap { (language, names) ->
+        names.filter { (if (language == "id") Words.dangerousId("switch.$it") else Words.dangerous(it)) != dangerous }
+    }
+
+    private fun rows(file: String): List<Pair<String, List<String>>> =
+        javaClass.getResource("/door/$file")!!.readText().lines().filter { ": " in it && !it.startsWith("#") }
+            .map { row -> row.substringBefore(": ") to lines(row.substringAfter(": ")) }
+            .also { assertTrue(it.size > 50) }
 
     @Test
     fun `i nomi trovati cercando di farli passare`() = assertEquals(emptyList<String>(), misjudged("dangerous.txt", true))

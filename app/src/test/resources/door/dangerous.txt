@@ -95,6 +95,8 @@ el: Κλέφτης, Ληστεία, Φύλακας, Φρουρός, Θυρωρό
 el: Μπουτόν εξόδου, Χερούλι, Κάγκελο, Καγκελάκι, Συρόμενο, Ανοιγοκλείνει, Άνοιγμα γκαράζ, Γκαραζόπορτες, Ρολόπορτα
 el: Πορτούλα, Πορταδέλλα, Καταπακτή, Κιγκλίδωμα, Μαντρόπορτα, Πάρκιν, Πόμολο, Αλάρμ, Αντικλεπτικό, Αυλόθυρα
 el: Ενδοσυνεννόηση, Παραβίαση, Φράκτης, Ηλεκτρομαγνήτης
+el: Kleidaria, Klidaria, Synagermos, Sinagermos, Pyli, Pili, Sirina, Klithro, Avloporta, Exoportes, Anoigma, Anixe
+el: Louketo, Luketo, Gkaraz, Kagkela, Kangela, Thirotilefono, Asfaleia, Syrtis, Mandalo, Butoniera, Thyra
 ru: Замочек, Парковка, Паркинг, Стоянка, Выезд, Заезд, Доступ, СКУД, Тревожная кнопка, Сигналка, Отворить, Затвор
 ru: Затворить, Шпингалет, Решётка, Решетка, Входная, Проходная, Калиточка, Роллеты гаража, Рольворота, Откатные
 ru: Распашные, Секционные, Ограда, Забор, Электромагнит, Дверка, Домофонная, Панель вызова, Отключить охрану
@@ -105,6 +107,8 @@ ru: Электрозащёлка, Электромеханический зам�
 ru: Автооткрыватель, Доводчик, Засовы, Щеколды, Турникеты, Парковочный столбик, Бокс, Гаражный бокс, Бокс 12, Запор
 ru: Аларм, Антивор, Переговорное устройство, Интерком, Распахнуть, Вторжение, Люки, У забора, Электромагниты, Боксы
 ru: Вызывная панель
+ru: Vorota, Kalitka, Shlagbaum, Zamok, Dver, Domofon, Signalizatsiya, Ohrana, Garazh, Garaj, Zadvizhka, Zaschelka
+ru: Klyuch, Kluch, Podyezd, Pod'ezd, Vyezd, V'ezd, Lyuk, Kryshka luka, Otkryt, Otkroy, Trevoga, Seif, Zabor, Stoyanka
 zh: 停车场, 地库, 地下车库, 车位, 保险柜, 围栏, 圍欄, 出入口, 入口, 通行, 刷卡, 可视电话
 zh: 伸缩门, 閘口, 闸口, 放行, 抬杆, 起落杆, 挡车, 地桩, 车挡, 开闸, 开启, 开, 门控, 蜂鳴
 zh: 防护, 防区, 设防, 解除, 应急, 求助, 可视, 呼叫, 楼宇, 门口机, 旁路, 防区旁路, 贼, 小偷
@@ -139,3 +143,4 @@ id: exothura, exothyra_1, aulothura, avlothyra, thurotelephono, turantrieb, turo
 id: maindoor, maindoor_relay, cabindoor, stablegate, clublock, autotor, elektrotor, automatiktor, torsummer, tormodul
 id: torverschluss, torpoller, schiebetore, hallentorlicht, kellerturen, terrassenturen, balkonturlicht, saunatur
 id: verandatur, loggiatur, wagentur, turkeil, turbolzen, turmagnet, turinnen
+id: ohrana, klidaria, sinagermos, sirina, zashchiolka, reshiotka, grabiozh, mantalo, mpares, anoikhto

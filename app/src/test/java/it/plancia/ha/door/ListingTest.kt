@@ -45,6 +45,13 @@ class ListingTest {
         assertFalse(allowed("switch.rele_2", "Relè 2", device = "Centralina cancello"))
         assertFalse(allowed("switch.rele_cancello", "Relè 2"))
         assertFalse(allowed("switch.vorota", "Relè 2"))
+        // Il russo e il greco in lettere latine valgono dovunque, non solo nell'id: basta il primo interruttore per una cover.
+        for (name in listOf("Vorota", "Kalitka", "Ohrana", "Klidaria", "Sinagermos", "Pyli")) {
+            assertFalse(name, allowed("cover.shelly_3", name, deviceClass = "shutter"))
+            assertFalse(name, allowed("cover.shelly_3", "Uscita 3", device = name, deviceClass = "shutter"))
+            assertFalse(name, allowed("cover.shelly_3", "Uscita 3", room = name, deviceClass = "shutter"))
+        }
+        assertTrue(allowed("cover.shelly_3", "Uscita 3", device = "Shelly", room = "Spalnya", deviceClass = "shutter"))
     }
 
     @Test

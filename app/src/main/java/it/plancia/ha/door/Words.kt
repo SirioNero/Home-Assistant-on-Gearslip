@@ -180,7 +180,7 @@ object Words {
                 cultivator germinator respirator inhalator aspirator circulator chlorinator compactor laminator rotator
                 ignitor inyector gestor defibrillator distributor vibrator isolator insulator conductor calefactor extintor
                 exaustor exhaustor cobertor transformator stabilisator stabilizator katalysator ionizator ventiliator
-                reguliator registrator
+                ventilyator ventiljator reguliator regulyator registrator
                 vector vektor factor faktor director direktor inspector inspektor editor doctor doktor visitor tutor lektor
                 lector leitor viktor victor hector hektor nestor castor pastor rektor rector autor author actor mentor
                 janitor creator curator kurator moderator mediator narrator spectator gladiator alligator equator raptor
@@ -288,70 +288,89 @@ object Words {
         ),
     )
 
-    /** Come Home Assistant scrive in un entity_id le parole greche, russe e cinesi, che lì sono in lettere latine. */
-    private val inIds = listOf(
-        Roots(
-            inside = """gkara kleida kleido kleithr louket sunagerm synagerm asphal asfal oplis seiren seirin exothur
-                exothyr aulothur avlothyr kagkel endoepik mpoutonier anoig anoix suromen monophull diphull phrakht
-                phrakt periphrax kigklid katapakt prosbas tournike stathmeu parakamps klepht phulax phulak phrour
-                kheroul khrematokib""",
-            start = "pule pyli thura thyra thuro thyro surte klop",
-            whole = "mpara kupri korna pezon pomolo",
-            phrases = "rolo magaziou, mpouton exodou",
-        ),
-        Roots(
-            inside = """kalitk shlagbaum garazh zamok zamk zamoch zasov zashchel shchekold zadvizh shpingalet zapor
-                zaper dver podezd vyezd zaezd parkovk stoiank dostup signaliz signalk trevog trevozh bezopasn antivor
-                pozharn domofon peregovorn interkom grabezh storozh zapir dovodchik parkovochn otkry otkro otvor
-                zatvor razblok blokirov otper otomkn raspakhn vpust vzlom vtorzh turniket sektsion otkatn raspashn
-                stvork reshetk seif""",
-            start = "kliuch vezd ograd",
-            whole = """liuk vkhodnaia prokhodnaia zabor skud obkhod propusk sniatie postanovka elektromagnit revun vor
-                krazha boks""",
-            phrases = "panel vyzova, vyzyvnaia panel",
-        ),
+    /**
+     * Le parole greche e russe in lettere latine: così Home Assistant le scrive negli entity_id ("vorota", "kleidaria"), e
+     * così le scrive nei nomi chi non ha quella tastiera, ognuno a modo suo ("Garaj", "Klidaria"). Sono espressioni: in
+     * `(e|i)` ci sono i modi di scrivere la stessa lettera, e `_` è dove una parola comincia o finisce. Un modo che manca lo
+     * trova WordsTest, che riscrive così i nomi russi e greci di dangerous.txt.
+     */
+    private val latin = Regex(
+        """
+        ka(gk|g|ng|nk|gg)el gkara kleid(i|o|w|ar) klid(i|o|w|ar) kl(ei|i|e)thr l(ou|u)ket _s(u|y|i)rt(e|i|h)s?_ ma(nt|nd|d)alo
+        _pomol(o|a)_ (h|x)er(ou|u)li s(u|y|i)nag(e|ai)rm kle(ph|p|f)t as(ph|f)al(ei|i|e) opli(s|z) s(ei|i)r(e|i|h)n(a|e|o|w)
+        th(u|y|i)rot(e|h|i)l e(x|ks)(o|w)th(u|y|i)r a(u|v|y|f)l(o|w)th(u|y|i)r e(x|ks)(o|w)port a(u|v|y|f)l(o|w)port oportes_
+        endoepik endos(u|y|i)nen (mp|b)(ou|u)tonier diar+(e|h|i)(x|ks) para(b|v)ias _klop(e|h|i)s?_ _l(e|i|h)st(ei|i)a_
+        _l(estes|istis|hsths)_ _(ph|f)(u|y|i)la(x|k) (ph|f)r(ou|u)r(o|a) anoi(g|x|k|h|c) _ani(g|x|ks|kt|kht|cht|ht) (x|ks|di|an)ani(x|ks)
+        s(u|y|i)romen (mono|di)(ph|f)(u|y|i)ll?(o|i|e|h|a)_ _(ph|f)ra(kh|ch|h|x|k)t(e|i|h)s?_ peri(ph|f)ra(x|ks)
+        ki(gk|g|ng|nk)lid katapakt pros(b|v)as t(ou|u)rnike stathme(u|v|f|y) parakamps lektromagn (h|x)r(e|i|h)matoki(b|v)
+        _p(u|y)l(e|i|h)s?_ _pili_ _p(u|y|i)l(o|w)nas_ _th(u|y|i)r(a|as|es)_ _th(u|y|i)r(o|w)r _th(u|y|i)rid
+        _a(mp|mb|b)ara_ _a(mp|mb|b)ar(o|w)men _(mp|b)ara_ _mpares_ _k(u|y|i)pri_ _korna_ _pez(o|w)n_ _rolo_magazi
+        _(mp|b)(ou|u)ton_e(x|ks)od
+
+        kalit(k|oc) lagbaum _garas_ zam(ok|k|oc) zasov za(shch|sch|shh|sh|sc|s)(e|io|yo|jo|o)lk
+        (shch|sch|shh|sh|sc)(e|io|yo|jo|o)kold zadvi(zh|j|z|g) pingalet zap(or|er|ir|yr) dovod(ch|c)ik
+        _dver (avto|auto|elektro|metallo)dver pod_?(e|ye|je|ie)zd _v(y|i)?_?(e|ye|je|ie)zd _za(e|ye|je|ie)zd parko(vk|vo)
+        sto(i|y|j)?an(k|oc) dostup signaliz _signalk(a|i|u|oi|oy)_ trevo(g|zh|j|z) bezopas antivor po(zh|j|z)arn domo(f|ph)on
+        peregovor interkom otkr otvor zatvor razblok blokir otper otpir otomkn raspa(kh|h|x)n vpust vzlom vtor(zh|j|z)
+        grab(e|io|yo|jo)(zh|j|z) grabitel storo(zh|j|z) sek(ts|c|tc)ion otkatn raspa(sh|s)n stvor(k|ok)
+        _re(shch|sch|sh|s)(e|io|yo|jo|o)t(ka|ki|ku|ok|oc) _se(i|y|j)f(a|y|om)?_ _kl(iu|yu|ju|u)(ch|c) _ograd _l(iu|yu|ju)k(a|i|om)?_ kr(y|i)(sh|s)ka_luk
+        _(v|pro)(kh|h|x)odna(ia|ya|ja)_ _zabor(a|om|y|u|e)?_ _skud_ _ob(kh|h|x)od _propusk _sn(ia|ya|ja|a)ti(e|ye|je)_
+        postanovk _revun _vor(y|i)_ _kra(zh|j|z)(a|i|u)_ _boks(y|i)?_ panel_v(y|i)zov v(y|i)z(y|i)vn _o(h|x)ran(a|e|i|k|n|o|u|y)
+        """.trim().split(Regex("\\s+")).joinToString("|").replace('_', ' ').replace("(", "(?:"),
+    )
+
+    /** Le stesse, dove una parola intera è un'altra cosa: "povorot" è una svolta, "sokhranit" è salvare. */
+    private val latinRoots = listOf(
         Roots(
             inside = "vorot",
-            except = """povorot povoroty povorotnyi povorotnaia povorotnoe povorotnye povorotnik povorotniki razvorot
-                perevorot vodovorot krugovorot""",
+            except = """povorot povoroty povorotnyi povorotnyy povorotnii povorotniy povorotnyj povorotnaia povorotnaya povorotnaja
+                povorotnoe povorotnoye povorotnye povorotnyye povorotnik povorotniki razvorot perevorot vodovorot krugovorot""",
         ),
         Roots(
             inside = "okhran",
-            except = """sokhranit sokhrani sokhraniat sokhranenie sokhraneniia sokhraneno sokhranennyi sokhranennaia
-                sokhranennoe sokhranennye""",
+            except = """sokhranit sokhrani sokhraniat sokhraniti sokhranenie sokhraneniia sokhraneno sokhranennyi
+                sokhranennaia sokhranennoe sokhranennye""",
         ),
-        Roots(
-            whole = "men suo zha",
-            phrases = """che ku, che fang, di ku, ting che, che wei, jing bao, bao jing, fang dao, an fang, bu fang,
-                she fang, fang qu, fang hu, jie chu, bao an, an quan, bao xian ju, bao xian gui, bao xian xiang,
-                dui jiang, ke shi, hu jiao, lou yu, pang lu, feng ming, jin ji, ying ji, qiu zhu, qiu jiu, lan gan,
-                zha lan, wei lan, tai gan, luo gan, dang che, che dang, di zhuang, ru kou, chu kou, chu ru, tong xing,
-                fang xing, shua qia, shua ka, yao chi, xiao tou, dao qie, qiang jie, shou wei, kan shou,
-                sheng jiang gan, sheng jiang zhuang, sheng jiang zhu, lu zhang, hu lan, tie lan, ba shou, cha xiao,
-                tao sheng, che peng, bo che, da kai, kai qi""",
-        ),
+    )
+
+    /**
+     * In più negli entity_id: il cinese, che lì Home Assistant scrive in lettere latine una sillaba alla volta, e una parola
+     * russa che in un nome sarebbe quasi sempre tedesca.
+     */
+    private val inIds = Roots(
+        whole = "men suo zha vor",
+        phrases = """che ku, che fang, di ku, ting che, che wei, jing bao, bao jing, fang dao, an fang, bu fang,
+            she fang, fang qu, fang hu, jie chu, bao an, an quan, bao xian ju, bao xian gui, bao xian xiang,
+            dui jiang, ke shi, hu jiao, lou yu, pang lu, feng ming, jin ji, ying ji, qiu zhu, qiu jiu, lan gan,
+            zha lan, wei lan, tai gan, luo gan, dang che, che dang, di zhuang, ru kou, chu kou, chu ru, tong xing,
+            fang xing, shua qia, shua ka, yao chi, xiao tou, dao qie, qiang jie, shou wei, kan shou,
+            sheng jiang gan, sheng jiang zhuang, sheng jiang zhu, lu zhang, hu lan, tie lan, ba shou, cha xiao,
+            tao sheng, che peng, bo che, da kai, kai qi""",
     )
 
     /** Hanno una parola pericolosa e sono una finestra, un tostapane, l'estate, una marca: si tolgono prima di guardare. */
     private val harmless = Regex(
         "portafinestr|porta finestr|grille[ -]pain|open ?(therm|wrt|hab|hasp|weather)|access[ -]?points?" +
-            "|точк[аеиу] доступа|tochka dostupa|key ?lights?" +
+            "|точк[аеиу] доступа|to(ch|c)k[aieu] dostupa|key ?lights?" +
             "|summer (mode|time|day|night|evening|party|holidays?|vacation|schedule|season|house|kitchen)" +
             "|(tend[ae]|persian[ae]|volets?) (scorrevol[ei]|battent[ei]|battants?|coulissants?|correderas?)" +
             "|(?<!\\p{L})(in|out)doors?",
     )
 
     /** Il nome di una cosa, di un dispositivo o di una stanza ha una parola pericolosa. */
-    fun dangerous(text: String?): Boolean = text != null && look(text, roots)
+    fun dangerous(text: String?): Boolean = text != null && lines(text).any(::risky)
 
     /** Lo stesso per un entity_id, che ha le parole attaccate: "switch.rele_cancello". */
-    fun dangerousId(id: String): Boolean = look(id.replace('_', ' ').replace('.', ' '), roots + inIds)
+    fun dangerousId(id: String): Boolean =
+        lines(id.replace('_', ' ').replace('.', ' ')).any { risky(it) || inIds.hit(it) }
 
-    // Anche come le scrive chi attacca le parole: "BoxAuto", "TorLinks".
-    private fun look(text: String, roots: List<Roots>): Boolean = setOf(text, text.replace(hump, " ")).any { form ->
-        val line = " ${plain(form).replace(harmless, " ").replace(notLetters, " ").trim()} "
-        roots.any { it.hit(line) }
-    }
+    private fun risky(line: String) = roots.any { it.hit(line) } || latin.containsMatchIn(line) || latinRoots.any { it.hit(line) }
+
+    /** Il testo come si confronta: " parola parola ". Anche come lo scrive chi attacca le parole, "BoxAuto". */
+    private fun lines(text: String): Set<String> =
+        setOf(text, text.replace(hump, " ")).mapTo(HashSet()) { form ->
+            " ${plain(form).replace(harmless, " ").replace(notLetters, " ").trim()} "
+        }
 
     /**
      * Tutto minuscolo e senza accenti: ü è u, ß è ss, ё è е. Due parole tengono la loro ü, scritta "ue" come fa chi non ce

@@ -18,6 +18,7 @@ it: Palestra, Taverna, Interruttore 1, Relè 2, Canale 3, Pulsante, Pulsante sca
 it: Automatico, Timer, Riscaldamento a pavimento, Elettrovalvola, Contatore, Presenza, Boost, Antigelo
 it: Anti legionella, Antizanzare, Trappola zanzare
 it: Prese scollegate, Spina legate, Torrone, Torneo, Tornado, Turchese, Turni, Tortiera
+it: Pulegge, Luce asfalto
 en: Plug, Smart plug, Outlet, Power strip, Kettle, Coffee machine, Toaster, Fridge, Freezer, Washer, Dryer
 en: Dishwasher, Oven, Microwave, TV, Fire TV, Soundbar, Receiver, Turntable, Router, Access point, Access points
 en: Switch, PoE switch, Server rack, Printer, Desk, Monitor, Key light, Lamp, Overhead lights, Entrance lamp
@@ -32,6 +33,7 @@ en: Louvre roof, Workshop, Office, Nursery, Playroom, Treadmill, Elevator, Knob,
 en: Charger, EV charger, Wallbox, Solar, Battery, Relay 1, Channel 2, Output 3
 en: Air circulator, Pool chlorinator, Propagator, Trash compactor, Tortoise lamp, Outdoors, Outdoor plug, Indoor fan
 en: Tutor, Turned off, Turret lamp
+en: Adverts, Mandala, Pile of lights
 de: Steckdose, Steckdosenleiste, Drucker, Laserdrucker, Kaffeemaschine, Wasserkocher, Toaster, Kühlschrank
 de: Gefrierschrank, Waschmaschine, Trockner, Spülmaschine, Backofen, Fernseher, Fernsehturm, Soundbar, Router
 de: Access Point, Schreibtisch, Bildschirm, Stehlampe, Flur, Treppe, Dachboden, Keller, Badlüfter, Heizung
@@ -46,6 +48,7 @@ de: Pelletofen, Wärmepumpe, Zirkulationspumpe, Zeitschaltuhr, Szene, Türkis
 de: Badventilator, Deckenventilator, Turmventilator, Raumtemperatur, Rollladenmotor, Rollomotor, Schaltaktor
 de: Rasentraktor, Glocke, Weihnachtsglocken, Schneeflocken, Natürliches Licht, Lektüre, Türkische Lampe, Türkisblau
 de: Outdoorsteckdose, Outdoor-Steckdose, Steckdosenblock, Reparatur, Skulpturen, Küchenarmaturen, Turnhalle
+de: Seifenspender, Seife, Klopapier, Ankleide, Rohranschluss, Bildverstärker
 fr: Prise, Prise télé, Multiprise, Cafetière, Bouilloire, Grille-pain, Réfrigérateur, Congélateur, Lave-linge
 fr: Sèche-linge, Lave-vaisselle, Four, Télé, Barre de son, Platine vinyle, Routeur, Imprimante, Bureau, Écran
 fr: Lampadaire, Couloir, Escalier, Grenier, Cave, Extracteur, Chauffage, Radiateur, Sèche-serviettes, Climatisation
@@ -85,6 +88,7 @@ el: Όλα κλειστά, Κλείσιμο ρολών, Φεύγω, Επιστρ
 el: Χαλάρωση, Ρολό, Ρολά, Τέντα, Κουρτίνα, Κουρτίνες, Σκούπα, Ενυδρείο, Εργαστήριο, Παιδικό δωμάτιο, Είσοδος
 el: Φορτιστής, Φωτοβολταϊκά, Μπαταρία, Ρελέ 1, Κανάλι 2, Έξοδος 3, Ανεμιστήρας, Λέβητας, Τζάκι, Θερμοσίφωνας
 el: Αντλία θερμότητας, Χρονοδιακόπτης, Σκηνή, Παράθυρο
+el: Parathyro kouzinas, Rolo kouzinas, Thermosifonas, Kalinihta, Kourtina
 ru: Розетка, Розетка кухня, Удлинитель, Кофеварка, Кофемашина, Чайник, Тостер, Холодильник, Морозильник
 ru: Стиральная машина, Сушилка, Посудомойка, Духовка, Телевизор, Саундбар, Роутер, Точка доступа, Принтер, Стол
 ru: Монитор, Торшер, Коридор, Лестница, Чердак, Подвал, Вытяжка, Отопление, Радиатор, Полотенцесушитель, Кондиционер
@@ -94,6 +98,7 @@ ru: Вечеринка, Отпуск, Гости, Лето, Зима, Работ
 ru: Пылесос, Аквариум, Турбо, Тихий режим, Мастерская, Кабинет, Детская, Прихожая, Вход, Проходной выключатель
 ru: Зарядка, Зарядка авто, Солнечные панели, Батарея, Реле 1, Канал 2, Выход 3, Вентилятор, Котёл, Камин, Бойлер
 ru: Тёплый пол, Таймер, Сцена, Окно, Виноград, Виноградник, Поворотник, Клапан, Электроклапан
+ru: Povorotnik, Sohranit stsenu, Vyklyuchatel kuhnya, Vklyuchit svet, Shtora, Rozetka, Torsher, Ventilyator
 zh: 插座, 客厅插座, 插排, 咖啡机, 水壶, 烤面包机, 冰箱, 冰柜, 洗衣机, 烘干机, 洗碗机, 烤箱
 zh: 电视, 音响, 路由器, 打印机, 书桌, 显示器, 台灯, 走廊, 楼梯, 阁楼, 地下室, 排气扇, 暖气
 zh: 散热器, 毛巾架, 空调, 空气净化器, 加湿器, 浇水, 水泵, 喷泉, 圣诞树, 彩灯, 阳台, 早安
