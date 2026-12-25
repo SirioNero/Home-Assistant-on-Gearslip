@@ -298,6 +298,17 @@ class HouseTest {
     }
 
     @Test
+    fun `di un comando cominciato prima di un Salva non si dice niente dopo`() {
+        light()
+        house.setOn(true)
+        house.refresh()
+        phone.onAccount = { house.forget() }
+        assertEquals("la copia non c'è più", "not_allowed", act("light.cucina", "on"))
+        assertNull(house.report().act)
+        assertTrue(home.services.isEmpty())
+    }
+
+    @Test
     fun `quello che un comando ha visto mentre si leggeva vale di più`() {
         light()
         house.setOn(true)

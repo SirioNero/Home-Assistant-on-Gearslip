@@ -393,9 +393,9 @@ class TalkTest {
     @Test
     fun `quello che ha dentro può essere scritto in un altro modo`() {
         val facts = known("switch.a", "switch.b")
-        fun act(parts: Any?, vararg others: Raw): Acting {
-            val group = Raw("switch.a", "off", mapOf("friendly_name" to "Tutte", "entity_id" to parts))
-            return Acting(FakeHome.TOKEN, thing(group.copy(attributes = group.attributes - "entity_id"), facts), Verb.ON, facts) {
+        fun act(parts: Any?, vararg others: Raw, key: String = "entity_id"): Acting {
+            val group = Raw("switch.a", "off", mapOf("friendly_name" to "Tutte", key to parts))
+            return Acting(FakeHome.TOKEN, thing(group.copy(attributes = group.attributes - key), facts), Verb.ON, facts) {
                 if (it.allowed(true)) null else Outcome.NOT_ALLOWED
             }.also { play(it, home(group, *others)) }
         }
@@ -403,9 +403,12 @@ class TalkTest {
         for (parts in listOf("switch.b", "switch.b, switch.c", listOf("switch.b"), "all", "", null, 5, listOf(null, "B 2", "Switch.B"), mapOf("a" to 1))) {
             assertEquals("$parts", Outcome.DONE, act(parts, plug).outcome)
         }
-        for (parts in listOf("lock.x", "switch.b, lock.x", "switch.b,switch.cancello", listOf("switch.b lock.x"))) {
+        for (parts in listOf("lock.x", "switch.b, lock.x", "switch.b,switch.cancello", listOf("switch.b lock.x"), "Switch.Cancello")) {
             assertEquals("$parts", Outcome.NOT_ALLOWED, act(parts, plug).outcome)
         }
+        // I gruppi delle altre integrazioni.
+        assertEquals(Outcome.DONE, act(listOf("switch.b"), plug, key = "group_entities").outcome)
+        assertEquals(Outcome.NOT_ALLOWED, act(listOf("switch.b", "lock.x"), plug, key = "group_entities").outcome)
     }
 
     @Test
@@ -430,14 +433,73 @@ class TalkTest {
         // Mentre si aspettano i registri la cosa può cambiare: non si decide prima, e non si chiede due volte.
         val slow = home("Cortile").apply { deaf += "config/area_registry/list" }
         val talk = act(slow)
-        talk.hearAll(slow.become(group.copy(state = "unavailable")) + slow.become(group))
+        assertTrue(talk.hearAll(slow.become(group.copy(state = "unavailable")) + slow.become(group)).isEmpty())
         assertNull(talk.outcome)
-        assertEquals(1, slow.watched.size)
         slow.deaf.clear()
         val queue = ArrayDeque(slow.answer(slow.heard("config/area_registry/list").single()))
         while (queue.isNotEmpty()) talk.hear(queue.removeFirst(), now).forEach { queue += slow.answer(it) }
         assertEquals(Outcome.DONE, talk.outcome)
         assertEquals(1, slow.services.size)
+    }
+
+    @Test
+    fun `un gruppo dentro l'altro coi registri vecchi, e una cosa che sparisce o cambia mentre si legge`() {
+        fun group(id: String, vararg parts: String) = Raw(id, "off", mapOf("friendly_name" to id, "entity_id" to parts.toList()))
+        val old = facts(
+            *listOf("switch.a", "switch.b", "switch.c").map { it to Entry(null, null, false) }.toTypedArray(), at = now - 120_000,
+        )
+        fun talk(facts: Facts = old) = Acting(FakeHome.TOKEN, thing(group("switch.a"), facts), Verb.ON, facts) {
+            if (it.allowed(true)) null else Outcome.NOT_ALLOWED
+        }
+        val nested = home(group("switch.a", "switch.b"), group("switch.b", "switch.c"), Raw("switch.c", "off"))
+        assertEquals(Outcome.DONE, talk().also { play(it, nested) }.outcome)
+        assertEquals(listOf(listOf("switch.a"), listOf("switch.a", "switch.b"), listOf("switch.a", "switch.b", "switch.c")), nested.watched)
+        assertEquals(1, nested.heard("config/area_registry/list").size)
+        // Di una cosa entrata nel gruppo dopo si sa anche che nel registro non c'è: al prossimo comando non si richiede.
+        val joined = home(group("switch.a", "switch.b"), Raw("switch.b", "off"))
+        val first = talk(known("switch.a")).also { play(it, joined) }
+        assertEquals(Outcome.DONE, first.outcome)
+        assertEquals(1, joined.heard("config/area_registry/list").size)
+        assertTrue(first.facts.cover(listOf("switch.a", "switch.b"), now))
+        // Prima della seconda lettura la cosa se n'è andata: quello che si era visto non vale più.
+        val vanishing = home(group("switch.a", "switch.b"), Raw("switch.b", "off"))
+        val second = talk(known("switch.a", "switch.b"))
+        val asked = second.hearAll(vanishing.greet()).flatMap(vanishing::answer).let { second.hearAll(it) }
+        val again = second.hearAll(asked.flatMap(vanishing::answer))
+        vanishing.states -= "switch.a"
+        assertTrue(second.hearAll(again.flatMap(vanishing::answer)).isEmpty())
+        assertEquals(Outcome.UNAVAILABLE, second.outcome)
+        // Uno che a ogni lettura ha dentro un'altra cosa non fa leggere per sempre.
+        val restless = home(group("switch.a", "switch.b"), Raw("switch.b", "off"), Raw("switch.c", "off"))
+        val third = talk(known("switch.a", "switch.b", "switch.c"))
+        val queue = ArrayDeque(restless.greet())
+        while (queue.isNotEmpty() && restless.watched.size < 9) {
+            for (it in third.hear(queue.removeFirst(), now)) {
+                if (it["type"] == "subscribe_entities") {
+                    restless.states["switch.a"] = group("switch.a", if (restless.watched.size % 2 == 0) "switch.b" else "switch.c")
+                }
+                queue += restless.answer(it)
+            }
+        }
+        assertEquals(Outcome.DONE, third.outcome)
+        assertEquals(3, restless.watched.size)
+    }
+
+    @Test
+    fun `accanto a quello che ha dentro ci può essere una tapparella, o un cancello`() {
+        val group = Raw("switch.a", "off", mapOf("friendly_name" to "Tutte", "entity_id" to listOf("switch.b")))
+        val facts = facts(
+            "switch.a" to Entry(null, null, false), "switch.b" to Entry(null, "d", false), "cover.c" to Entry(null, "d", false),
+            devices = mapOf("d" to Device(listOf("Shelly"), null, null)),
+        )
+        fun outcome(deviceClass: String): Outcome? {
+            val before = thing(group.copy(attributes = group.attributes - "entity_id"), facts)
+            val home = home(group, Raw("switch.b", "off"), Raw("cover.c", "closed", mapOf("device_class" to deviceClass)))
+            return Acting(FakeHome.TOKEN, before, Verb.ON, facts) { if (it.allowed(true)) null else Outcome.NOT_ALLOWED }
+                .also { play(it, home) }.outcome
+        }
+        assertEquals(Outcome.DONE, outcome("shutter"))
+        assertEquals(Outcome.NOT_ALLOWED, outcome("gate"))
     }
 
     @Test
