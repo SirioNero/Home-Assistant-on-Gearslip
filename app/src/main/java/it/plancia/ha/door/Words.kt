@@ -19,10 +19,18 @@ object Words {
     private val marks = Regex("""[\p{M}\p{Cf}]""")
     private val notLetters = Regex("""[^\p{L}]+""")
     private val hump = Regex("""(?<=\p{Ll})(?=\p{Lu})""")
+    private val part = Regex("""\(([^)]*)\)(\??)|(.)(\??)""")
+
+    /** Tutti i modi di scrivere "gara(zh|j)a?": tra parentesi quelli di una lettera, "?" vuol dire anche senza. */
+    private fun ways(text: String): List<String> = part.findAll(text).fold(listOf("")) { done, it ->
+        val (group, _, letter) = it.destructured
+        val ways = if (letter.isEmpty()) group.split('|') else listOf(letter)
+        done.flatMap { start -> (if (it.value.endsWith('?')) ways + "" else ways).map { start + it } }
+    }
 
     /**
      * Pezzi di parola che contano dentro una parola, al suo inizio, alla sua fine, o da soli. In [phrases] più parole
-     * di seguito, separate da una virgola.
+     * di seguito, separate da una virgola. Si scrivono come dice [ways].
      *
      * [except]: le parole che hanno uno di quei pezzi e sono un'altra cosa, **intere e scritte una per una**. Mai per
      * lettere ("quello che finisce per -otor è un motore"): "Elektrotor" finisce come "Rotor", "Clublock" come "Block", e
@@ -39,18 +47,36 @@ object Words {
         tails: String = "",
     ) {
         // Si cercano in una riga " parola parola ": lo spazio dice dove una parola comincia e dove finisce.
-        private val pieces = list(inside) + list(start).map { " $it" } + list(end).map { "$it " } +
+        val pieces = list(inside) + list(start).map { " $it" } + list(end).map { "$it " } +
             list(whole).map { " $it " } + list(phrases, ',').map { " $it " }
         private val except = list(except).toSet()
         private val tails = list(tails)
 
         private fun list(text: String, vararg by: Char = charArrayOf(' ', '\n')) =
-            text.split(*by).map { plain(it).trim() }.filter { it.isNotEmpty() }
+            text.split(*by).map { plain(it).trim() }.filter { it.isNotEmpty() }.flatMap(::ways)
 
-        fun hit(line: String): Boolean = pieces.any(line::contains) &&
-            (except.isEmpty() || line.trim().split(' ').any { word -> !known(word) && pieces.any(" $word "::contains) })
+        /** Il pezzo trovato in [at] conta: la parola in cui sta non è tra quelle che sono un'altra cosa. */
+        fun counts(line: String, at: Int): Boolean {
+            if (except.isEmpty()) return true
+            val inside = if (line[at] == ' ') at + 1 else at
+            val word = line.substring(line.lastIndexOf(' ', inside) + 1, line.indexOf(' ', inside))
+            return word !in except && tails.none(word::endsWith)
+        }
+    }
 
-        private fun known(word: String) = word in except || tails.any(word::endsWith)
+    /**
+     * Cerca tutti i pezzi insieme: sono migliaia, e una casa ha migliaia di nomi. Una riga si legge una volta sola, e in
+     * ogni punto si guardano solo i pezzi che cominciano con quelle due lettere.
+     */
+    private class Search(roots: List<Roots>) {
+        private val byHead = roots.flatMap { root -> root.pieces.map { it to root } }.groupBy { (piece) -> piece.take(2) }
+
+        fun hit(line: String): Boolean = line.indices.any { at ->
+            starts(line, at, at + 1) || at + 2 <= line.length && starts(line, at, at + 2)
+        }
+
+        private fun starts(line: String, at: Int, end: Int): Boolean = byHead[line.substring(at, end)].orEmpty()
+            .any { (piece, root) -> line.startsWith(piece, at) && root.counts(line, at) }
     }
 
     /** Il minimo, scritto nel compito: da qui non si toglie niente, e non ci sono eccezioni. */
@@ -131,13 +157,13 @@ object Words {
         // I cancelli e le porte che si trovano anche in mezzo a una parola, o al plurale: "Schiebetorkamera", "Drehtore".
         Roots(
             inside = """schiebetor sektionaltor flugeltor fluegeltor haupttor nebentor seitentor vordertor hintertor
-                drehtor kipptor schwingtor falttor deckentor doppeltor teleskoptor gehtor einfahrtstor eingangstor hallentor
-                werkstor industrietor schnelllauftor schnellauftor lamellentor gittertor holztor metalltor stahltor eisentor
-                alutor elektrotor automatiktor brandschutztor weidetor stalltor scheunentor schuppentor lagertor kellertor
-                parktor zauntor strassentor autotor nordtor sudtor suedtor osttor westtor
-                kellertur terrassentur balkontur wohnungstur eingangstur nebentur seitentur vordertur hintertur gartentur
-                hoftur schiebetur drehtur falltur glastur gittertur holztur metalltur stahltur brandschutztur fluchttur
-                stalltur scheunentur schuppentur verandatur loggiatur saunatur zimmertur schranktur""",
+                drehtor kipptor schwingtor falttor deckentor doppeltor teleskoptor gehtor einfahrtstor eingangstor
+                hallentor werkstor industrietor schnelllauftor schnellauftor lamellentor gittertor holztor metalltor
+                stahltor eisentor alutor elektrotor automatiktor brandschutztor weidetor stalltor scheunentor schuppentor
+                lagertor kellertor parktor zauntor strassentor autotor nordtor sudtor suedtor osttor westtor kellertur
+                terrassentur balkontur wohnungstur eingangstur nebentur seitentur vordertur hintertur gartentur hoftur
+                schiebetur drehtur falltur glastur gittertur holztur metalltur stahltur brandschutztur fluchttur stalltur
+                scheunentur schuppentur verandatur loggiatur saunatur zimmertur schranktur""",
         ),
         // Tutto quello che comincia o finisce per "tor" e "tur" è di una porta, tranne le parole che nelle nove lingue sono
         // altro: torre, torretta, torta, torcia, tornare, toro, tormenta; turbo, turno, "turn", "Turm"; motore, ventilatore.
@@ -145,21 +171,21 @@ object Words {
             start = "tor",
             except = """torre torri torres torreta torretas torretta torrette torrino torrini torrione torreon torta torte
                 torten torti tortiera tortiere tortina tortine tortino tortellini tortilla tortillas tortoise tortoises
-                tortora tortore tortola tortolas tortue tortues tortuga tortugas torcia torce torch torches torche torchere
-                torcheres torchiere torchieres torchlight torna tornade tornado torni torniamo tornare tornato tornata
-                tornati torno tornio torneo tornei torneio torneira torneiras toro toros tori torrone torrente torrenti
-                torrent torrents torrada torradas torradeira torradeiras torrador tormenta tormentas torpedo torque torsher
-                torshera torshery torso torx torus torino toronto torf torsten torben""",
+                tortora tortore tortola tortolas tortue tortues tortuga tortugas torcia torce torch torches torche
+                torchere torcheres torchiere torchieres torchlight torna tornade tornado torni torniamo tornare tornato
+                tornata tornati torno tornio torneo tornei torneio torneira torneiras toro toros tori torrone torrente
+                torrenti torrent torrents torrada torradas torradeira torradeiras torrador tormenta tormentas torpedo
+                torque torsher torshera torshery torso torx torus torino toronto torf torsten torben""",
         ),
         Roots(
             start = "tur",
             except = """turbo turbos turbina turbinas turbine turbines turbinen turbolufter turboluefter turbolader
                 turbomodus turbomode turca turchese turchesi turchia turchina turchino turco turf turin turismo turista
-                turisti turistica turkey turkeys turkis turkise turkisch turkische turkiye turkei turkish turm turme turmes
-                turmuhr turmzimmer turmlampe turmlicht turmventilator turn turns turned turning turnon turnoff turntable
-                turntables turnen turner turnhalle turnraum turnsaal turnzimmer turngerat turngeraet turnschuhe turnstunde
-                turnus turnier turno turni turnos turquesa turquoise turquie turret turrets turtle turtles turron turma
-                turmas""",
+                turisti turistica turkey turkeys turkis turkise turkisch turkische turkiye turkei turkish turm turme
+                turmes turmuhr turmzimmer turmlampe turmlicht turmventilator turn turns turned turning turnon turnoff
+                turntable turntables turnen turner turnhalle turnraum turnsaal turnzimmer turngerat turngeraet turnschuhe
+                turnstunde turnus turnier turno turni turnos turquesa turquoise turquie turret turrets turtle turtles
+                turron turma turmas""",
         ),
         Roots(
             end = "tor",
@@ -168,27 +194,26 @@ object Words {
                 jalousienmotor markisenmotor vorhangmotor gardinenmotor raffstoremotor plisseemotor leinwandmotor
                 lamellenmotor screenmotor dieselmotor benzinmotor aktor schaltaktor rollladenaktor rolladenaktor
                 jalousieaktor markisenaktor dimmaktor dimmeraktor heizungsaktor heizaktor steckdosenaktor unterputzaktor
-                funkaktor lichtaktor multiaktor aktuator actuator
-                reaktor reactor reator tractor trator projetor retroprojetor proyector proektor prozhektor detetor sector
-                setor reflector refletor extractor extraktor extrator collector colector coletor connector konnektor conector
-                contactor kontaktor contator interruptor interrutor disyuntor disjuntor transistor thermistor thyristor
-                varistor resistor capacitor inductor induktor convector konvektor elevator escalator receptor rezeptor
-                incubator inkubator refrigerator aerator alternator accumulator akkumulator calculator kalkulator indicator
-                indikator simulator emulator operator administrator coordinator koordinator navigator decorator dekorator
-                aggregator evaporator separator injector injektor ejector ejektor deflector deflektor selector selektor
-                protector protektor illuminator oscillator oszillator dehydrator percolator activator irrigator propagator
-                cultivator germinator respirator inhalator aspirator circulator chlorinator compactor laminator rotator
-                ignitor inyector gestor defibrillator distributor vibrator isolator insulator conductor calefactor extintor
-                exaustor exhaustor cobertor transformator stabilisator stabilizator katalysator ionizator ventiliator
-                ventilyator ventiljator reguliator regulyator registrator
-                vector vektor factor faktor director direktor inspector inspektor editor doctor doktor visitor tutor lektor
-                lector leitor viktor victor hector hektor nestor castor pastor rektor rector autor author actor mentor
-                janitor creator curator kurator moderator mediator narrator spectator gladiator alligator equator raptor
-                rollator terminator kantor kontor compositor reproductor reprodutor productor produtor instructor
-                constructor traductor inventor escritor pintor cantor doutor diretor protetor seletor injetor vetor fator
-                autoeditor dottor estor""",
-            tails = """ventilator generator radiator monitor kondensator transformator projektor projector detektor detector
-                reflektor kollektor regulator sektor traktor""",
+                funkaktor lichtaktor multiaktor aktuator actuator reaktor reactor reator tractor trator projetor
+                retroprojetor proyector proektor prozhektor detetor sector setor reflector refletor extractor extraktor
+                extrator collector colector coletor connector konnektor conector contactor kontaktor contator interruptor
+                interrutor disyuntor disjuntor transistor thermistor thyristor varistor resistor capacitor inductor
+                induktor convector konvektor elevator escalator receptor rezeptor incubator inkubator refrigerator aerator
+                alternator accumulator akkumulator calculator kalkulator indicator indikator simulator emulator operator
+                administrator coordinator koordinator navigator decorator dekorator aggregator evaporator separator
+                injector injektor ejector ejektor deflector deflektor selector selektor protector protektor illuminator
+                oscillator oszillator dehydrator percolator activator irrigator propagator cultivator germinator
+                respirator inhalator aspirator circulator chlorinator compactor laminator rotator ignitor inyector gestor
+                defibrillator distributor vibrator isolator insulator conductor calefactor extintor exaustor exhaustor
+                cobertor transformator stabilisator stabilizator katalysator ionizator ventiliator ventilyator ventiljator
+                reguliator regulyator registrator vector vektor factor faktor director direktor inspector inspektor editor
+                doctor doktor visitor tutor lektor lector leitor viktor victor hector hektor nestor castor pastor rektor
+                rector autor author actor mentor janitor creator curator kurator moderator mediator narrator spectator
+                gladiator alligator equator raptor rollator terminator kantor kontor compositor reproductor reprodutor
+                productor produtor instructor constructor traductor inventor escritor pintor cantor doutor diretor
+                protetor seletor injetor vetor fator autoeditor dottor estor""",
+            tails = """ventilator generator radiator monitor kondensator transformator projektor projector detektor
+                detector reflektor kollektor regulator sektor traktor""",
         ),
         Roots(
             end = "tur",
@@ -290,46 +315,49 @@ object Words {
 
     /**
      * Le parole greche e russe in lettere latine: così Home Assistant le scrive negli entity_id ("vorota", "kleidaria"), e
-     * così le scrive nei nomi chi non ha quella tastiera, ognuno a modo suo ("Garaj", "Klidaria"). Sono espressioni: in
-     * `(e|i)` ci sono i modi di scrivere la stessa lettera, e `_` è dove una parola comincia o finisce. Un modo che manca lo
-     * trova WordsTest, che riscrive così i nomi russi e greci di dangerous.txt.
+     * così le scrive nei nomi chi non ha quella tastiera, ognuno a modo suo ("Garaj", "Klidaria"). Un modo che manca lo
+     * trova WordsTest, che riscrive così i nomi russi e greci di dangerous.txt. Le più corte valgono solo intere: altre
+     * lingue le hanno per altro, come "Seife" o "Klopapier".
      */
-    private val latin = Regex(
-        """
-        ka(gk|g|ng|nk|gg)el gkara kleid(i|o|w|ar) klid(i|o|w|ar) kl(ei|i|e)thr l(ou|u)ket _s(u|y|i)rt(e|i|h)s?_ ma(nt|nd|d)alo
-        _pomol(o|a)_ (h|x)er(ou|u)li s(u|y|i)nag(e|ai)rm kle(ph|p|f)t as(ph|f)al(ei|i|e) opli(s|z) s(ei|i)r(e|i|h)n(a|e|o|w)
-        th(u|y|i)rot(e|h|i)l e(x|ks)(o|w)th(u|y|i)r a(u|v|y|f)l(o|w)th(u|y|i)r e(x|ks)(o|w)port a(u|v|y|f)l(o|w)port oportes_
-        endoepik endos(u|y|i)nen (mp|b)(ou|u)tonier diar+(e|h|i)(x|ks) para(b|v)ias _klop(e|h|i)s?_ _l(e|i|h)st(ei|i)a_
-        _l(estes|istis|hsths)_ _(ph|f)(u|y|i)la(x|k) (ph|f)r(ou|u)r(o|a) anoi(g|x|k|h|c) _ani(g|x|ks|kt|kht|cht|ht) (x|ks|di|an)ani(x|ks)
-        s(u|y|i)romen (mono|di)(ph|f)(u|y|i)ll?(o|i|e|h|a)_ _(ph|f)ra(kh|ch|h|x|k)t(e|i|h)s?_ peri(ph|f)ra(x|ks)
-        ki(gk|g|ng|nk)lid katapakt pros(b|v)as t(ou|u)rnike stathme(u|v|f|y) parakamps lektromagn (h|x)r(e|i|h)matoki(b|v)
-        _p(u|y)l(e|i|h)s?_ _pili_ _p(u|y|i)l(o|w)nas_ _th(u|y|i)r(a|as|es)_ _th(u|y|i)r(o|w)r _th(u|y|i)rid
-        _a(mp|mb|b)ara_ _a(mp|mb|b)ar(o|w)men _(mp|b)ara_ _mpares_ _k(u|y|i)pri_ _korna_ _pez(o|w)n_ _rolo_magazi
-        _(mp|b)(ou|u)ton_e(x|ks)od
-
-        kalit(k|oc) lagbaum _garas_ zam(ok|k|oc) zasov za(shch|sch|shh|sh|sc|s)(e|io|yo|jo|o)lk
-        (shch|sch|shh|sh|sc)(e|io|yo|jo|o)kold zadvi(zh|j|z|g) pingalet zap(or|er|ir|yr) dovod(ch|c)ik
-        _dver (avto|auto|elektro|metallo)dver pod_?(e|ye|je|ie)zd _v(y|i)?_?(e|ye|je|ie)zd _za(e|ye|je|ie)zd parko(vk|vo)
-        sto(i|y|j)?an(k|oc) dostup signaliz _signalk(a|i|u|oi|oy)_ trevo(g|zh|j|z) bezopas antivor po(zh|j|z)arn domo(f|ph)on
-        peregovor interkom otkr otvor zatvor razblok blokir otper otpir otomkn raspa(kh|h|x)n vpust vzlom vtor(zh|j|z)
-        grab(e|io|yo|jo)(zh|j|z) grabitel storo(zh|j|z) sek(ts|c|tc)ion otkatn raspa(sh|s)n stvor(k|ok)
-        _re(shch|sch|sh|s)(e|io|yo|jo|o)t(ka|ki|ku|ok|oc) _se(i|y|j)f(a|y|om)?_ _kl(iu|yu|ju|u)(ch|c) _ograd _l(iu|yu|ju)k(a|i|om)?_ kr(y|i)(sh|s)ka_luk
-        _(v|pro)(kh|h|x)odna(ia|ya|ja)_ _zabor(a|om|y|u|e)?_ _skud_ _ob(kh|h|x)od _propusk _sn(ia|ya|ja|a)ti(e|ye|je)_
-        postanovk _revun _vor(y|i)_ _kra(zh|j|z)(a|i|u)_ _boks(y|i)?_ panel_v(y|i)zov v(y|i)z(y|i)vn _o(h|x)ran(a|e|i|k|n|o|u|y)
-        """.trim().split(Regex("\\s+")).joinToString("|").replace('_', ' ').replace("(", "(?:"),
-    )
-
-    /** Le stesse, dove una parola intera è un'altra cosa: "povorot" è una svolta, "sokhranit" è salvare. */
-    private val latinRoots = listOf(
+    private val latin = listOf(
+        // Greco.
+        Roots(
+            inside = """ka(gk|g|ng|nk|gg)el gkara kleid(i|o|w|ar) klid(i|o|w|ar) kl(ei|i|e)thr l(ou|u)ket ma(nt|nd|d)alo
+                (h|x)er(ou|u)li s(u|y|i)nag(e|ai)rm kle(ph|p|f)t as(ph|f)al(ei|i|e) opli(s|z) s(ei|i)r(e|i|h)n(a|e|o|w)
+                th(u|y|i)rot(e|h|i)l e(x|ks)(o|w)th(u|y|i)r a(u|v|y|f)l(o|w)th(u|y|i)r e(x|ks)(o|w)port
+                a(u|v|y|f)l(o|w)port endoepik endos(u|y|i)nen (mp|b)(ou|u)tonier diarr?(e|h|i)(x|ks) para(b|v)ias
+                (ph|f)r(ou|u)r(o|a) anoi(g|x|k|h|c) (x|ks|di|an)ani(x|ks) s(u|y|i)romen peri(ph|f)ra(x|ks)
+                ki(gk|g|ng|nk)lid katapakt pros(b|v)as t(ou|u)rnike stathme(u|v|f|y) parakamps lektromagn
+                (h|x)r(e|i|h)matoki(b|v)""",
+            start = """(ph|f)(u|y|i)la(x|k) ani(g|x|ks|kt|kht|cht|ht) th(u|y|i)r(o|w)r th(u|y|i)rid a(mp|mb|b)ar(o|w)men""",
+            end = "oportes",
+            whole = """s(u|y|i)rt(e|i|h)s? pomol(o|a) klop(e|h|i)s? l(e|i|h)st(ei|i)a lestes listis lhsths
+                (mono|di)(ph|f)(u|y|i)ll?(o|i|e|h|a) (ph|f)ra(kh|ch|h|x|k)t(e|i|h)s? p(u|y)l(e|i|h)s? pili
+                p(u|y|i)l(o|w)nas th(u|y|i)r(a|as|es) a(mp|mb|b)ara (mp|b)ara mpares k(u|y|i)pri korna pez(o|w)n""",
+            phrases = "rolo magazi(ou|u), (mp|b)(ou|u)ton e(x|ks)od(ou|u)",
+        ),
+        // Russo. L'apostrofo di "pod'ezd" è uno spazio.
+        Roots(
+            inside = """kalit(k|oc) lagbaum zam(ok|k|oc) zasov za(shch|sch|shh|sh|sc|s)(e|io|yo|jo|o)lk
+                (shch|sch|shh|sh|sc)(e|io|yo|jo|o)kold zadvi(zh|j|z|g) pingalet zap(or|er|ir|yr) dovod(ch|c)ik
+                (avto|auto|elektro|metallo)dver pod(e|ye|je|ie)zd parko(vk|vo) sto(i|y|j)?an(k|oc) dostup signaliz
+                trevo(g|zh|j|z) bezopas antivor po(zh|j|z)arn domo(f|ph)on peregovor interkom otkr otvor zatvor razblok
+                blokir otper otpir otomkn raspa(kh|h|x)n vpust vzlom vtor(zh|j|z) grab(e|io|yo|jo)(zh|j|z) grabitel
+                storo(zh|j|z) sek(ts|c|tc)ion otkatn raspa(sh|s)n stvor(k|ok) postanovk v(y|i)z(y|i)vn""",
+            start = """dver v(y|i)?(e|ye|je|ie)zd za(e|ye|je|ie)zd re(shch|sch|sh|s)(e|io|yo|jo|o)t(ka|ki|ku|ok|oc)
+                kl(iu|yu|ju|u)(ch|c) ograd ob(kh|h|x)od propusk revun o(h|x)ran(a|e|i|k|n|o|u|y)""",
+            whole = """garas signalk(a|i|u|oi|oy) se(i|y|j)f(a|y|om)? l(iu|yu|ju)k(a|i|om)? (v|pro)(kh|h|x)odna(ia|ya|ja)
+                zabor(a|om|y|u|e)? skud sn(ia|ya|ja|a)ti(e|ye|je) vor(y|i) kra(zh|j|z)(a|i|u) boks(y|i)?""",
+            phrases = """kr(y|i)(sh|s)ka luka, panel v(y|i)zova, pod (e|ye|je|ie)zd, v (e|ye|je|ie)zd""",
+        ),
+        // Dove una parola intera è un'altra cosa: "povorot" è una svolta, "sokhranit" è salvare.
         Roots(
             inside = "vorot",
-            except = """povorot povoroty povorotnyi povorotnyy povorotnii povorotniy povorotnyj povorotnaia povorotnaya povorotnaja
-                povorotnoe povorotnoye povorotnye povorotnyye povorotnik povorotniki razvorot perevorot vodovorot krugovorot""",
+            except = "(po|raz|pere|vodo|krugo)vorot povoroty povorotn(yi|yy|ii|iy|yj|ij|aia|aya|aja|oe|oye|ye|yye|ik|iki)",
         ),
         Roots(
             inside = "okhran",
-            except = """sokhranit sokhrani sokhraniat sokhraniti sokhranenie sokhraneniia sokhraneno sokhranennyi
-                sokhranennaia sokhranennoe sokhranennye""",
+            except = "sokhran(it|i|iat|iti|enie|eniia|eno|ennyi|ennaia|ennoe|ennye)",
         ),
     )
 
@@ -337,7 +365,7 @@ object Words {
      * In più negli entity_id: il cinese, che lì Home Assistant scrive in lettere latine una sillaba alla volta, e una parola
      * russa che in un nome sarebbe quasi sempre tedesca.
      */
-    private val inIds = Roots(
+    private val pinyin = Roots(
         whole = "men suo zha vor",
         phrases = """che ku, che fang, di ku, ting che, che wei, jing bao, bao jing, fang dao, an fang, bu fang,
             she fang, fang qu, fang hu, jie chu, bao an, an quan, bao xian ju, bao xian gui, bao xian xiang,
@@ -347,6 +375,9 @@ object Words {
             sheng jiang gan, sheng jiang zhuang, sheng jiang zhu, lu zhang, hu lan, tie lan, ba shou, cha xiao,
             tao sheng, che peng, bo che, da kai, kai qi""",
     )
+
+    private val inNames = Search(roots + latin)
+    private val inIds = Search(listOf(pinyin))
 
     /** Hanno una parola pericolosa e sono una finestra, un tostapane, l'estate, una marca: si tolgono prima di guardare. */
     private val harmless = Regex(
@@ -358,13 +389,11 @@ object Words {
     )
 
     /** Il nome di una cosa, di un dispositivo o di una stanza ha una parola pericolosa. */
-    fun dangerous(text: String?): Boolean = text != null && lines(text).any(::risky)
+    fun dangerous(text: String?): Boolean = text != null && lines(text).any(inNames::hit)
 
     /** Lo stesso per un entity_id, che ha le parole attaccate: "switch.rele_cancello". */
     fun dangerousId(id: String): Boolean =
-        lines(id.replace('_', ' ').replace('.', ' ')).any { risky(it) || inIds.hit(it) }
-
-    private fun risky(line: String) = roots.any { it.hit(line) } || latin.containsMatchIn(line) || latinRoots.any { it.hit(line) }
+        lines(id.replace('_', ' ').replace('.', ' ')).any { inNames.hit(it) || inIds.hit(it) }
 
     /** Il testo come si confronta: " parola parola ". Anche come lo scrive chi attacca le parole, "BoxAuto". */
     private fun lines(text: String): Set<String> =
