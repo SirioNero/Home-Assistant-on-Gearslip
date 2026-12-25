@@ -246,8 +246,14 @@ class Acting(
 
     override val finished: Boolean get() = outcome != null
 
+    /**
+     * Quanto possono avere i registri. Chi in Home Assistant sposta un relè nella stanza "Cancello" lo fa perché da qui non si
+     * comandi più: vale subito, non dopo un'ora. Un minuto è per non rileggerli tra un "apri" e un "ferma".
+     */
+    private val age = if (thing.kind.anyName) Facts.HOUR else Facts.MINUTE
+
     override fun start(now: Long): List<Message> =
-        if (known.cover(listOf(thing.id), now)) listOf(subscribe()) else registries.questions()
+        if (known.cover(listOf(thing.id), now, age)) listOf(subscribe()) else registries.questions()
 
     /**
      * Quello che bisogna aver letto per decidere: la cosa, tutto quello di cui è fatta, e le cover degli stessi dispositivi,
@@ -286,7 +292,7 @@ class Acting(
         val needed = needed()
         return when {
             asked.containsAll(needed) -> decide(now)
-            registries.idle && !facts.cover(needed, now) -> registries.questions()
+            registries.idle && !facts.cover(needed, now, age) -> registries.questions()
             registries.idle || registries.complete -> listOf(subscribe())
             else -> emptyList()
         }

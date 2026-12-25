@@ -278,6 +278,44 @@ class TalkTest {
     }
 
     @Test
+    fun `prima di un comando che può aprire si rileggono stanze e dispositivi`() {
+        val plug = Raw("switch.rele", "off", mapOf("friendly_name" to "Relè"))
+        fun old(id: String, minutes: Int) = facts(
+            id to Entry("r", "d", false), devices = mapOf("d" to Device(listOf("Shelly"), null, null)), at = now - minutes * 60_000L,
+        )
+        fun act(raw: Raw, minutes: Int, change: FakeHome.() -> Unit): Pair<Acting, FakeHome> {
+            val home = home(raw).apply(change)
+            val talk = acting(raw, Verb.ON, old(raw.id, minutes), more = true).also { play(it, home) }
+            return talk to home
+        }
+        val moved: FakeHome.() -> Unit = {
+            entities += mapOf("ei" to "switch.rele", "di" to "d", "ai" to "r")
+            device("d", "Shelly")
+            area("r", "Cancello")
+        }
+        val renamed: FakeHome.() -> Unit = {
+            entities += mapOf("ei" to "switch.rele", "di" to "d")
+            device("d", "Shelly", byUser = "Cancello grande")
+        }
+        val hidden: FakeHome.() -> Unit = { entities += mapOf("ei" to "switch.rele", "hb" to true) }
+        for ((change, outcome) in listOf(moved to Outcome.NOT_ALLOWED, renamed to Outcome.NOT_ALLOWED, hidden to Outcome.CHANGED)) {
+            for (minutes in listOf(1, 40)) {
+                val (talk, home) = act(plug, minutes, change)
+                assertEquals(outcome, talk.outcome)
+                assertTrue(home.services.isEmpty())
+            }
+        }
+        // Letti meno di un minuto fa vanno bene, o "ferma" dopo "apri" arriverebbe tardi.
+        val (soon, quick) = act(plug, 0, moved)
+        assertEquals(Outcome.DONE, soon.outcome)
+        assertTrue(quick.heard("config/area_registry/list").isEmpty())
+        // Per una luce, che la stanza non ferma, valgono un'ora.
+        val (lamp, calm) = act(light, 40) {}
+        assertEquals(Outcome.DONE, lamp.outcome)
+        assertTrue(calm.heard("config/area_registry/list").isEmpty())
+    }
+
+    @Test
     fun `una cosa nascosta dopo lascia l'elenco`() {
         val home = home(light).apply { entities += mapOf("ei" to light.id, "hb" to true) }
         val talk = acting(facts = facts(light.id to Entry(null, null, false), at = now - 60 * 60_000))

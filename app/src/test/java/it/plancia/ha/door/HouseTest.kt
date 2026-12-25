@@ -432,6 +432,31 @@ class HouseTest {
     }
 
     @Test
+    fun `spostata nella stanza del cancello non si comanda più, subito`() {
+        home.area("a", "Cortile")
+        home.device("d", "Shelly", area = "a")
+        home.add("switch.rele_2", "Relè 2", device = "d")
+        home.add("cover.sala", "Tapparella sala", "closed", "shutter")
+        house.setOn(true)
+        house.setMore(true)
+        house.refresh()
+        home.areas.clear()
+        home.area("a", "Cancello")
+        phone.ahead += 40 * 60_000
+        assertEquals(Outcome.OK, house.refresh())
+        assertEquals("i registri dell'elenco hanno ancora meno di un'ora", "on", row("switch.rele_2")["verb"])
+        assertEquals("not_allowed", act("switch.rele_2", "on"))
+        assertNull(row("switch.rele_2")["verb"])
+        assertEquals("Cancello", row("switch.rele_2")["place"])
+        // Un comando dopo l'altro non li rilegge ogni volta.
+        assertEquals("done", act("cover.sala", "open"))
+        phone.ahead += 1_000
+        assertEquals("done", act("cover.sala", "close"))
+        assertEquals(2, home.heard("config/area_registry/list").size)
+        assertEquals(listOf("cover.open_cover cover.sala", "cover.close_cover cover.sala"), home.services)
+    }
+
+    @Test
     fun `un gruppo di tapparelle col garage dentro non è una tapparella`() {
         fun group(vararg parts: String) = mapOf("entity_id" to parts.toList())
         home.add("cover.sala", "Tapparella sala", "closed", "shutter")

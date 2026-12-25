@@ -23,9 +23,9 @@ class Facts(
     val loose: Set<String>,
     val at: Long,
 ) {
-    /** Sono di adesso, e sanno di tutte queste cose. */
-    fun cover(ids: Collection<String>, now: Long): Boolean =
-        now - at in 0 until STALE && ids.all { it in entries || it in loose }
+    /** Hanno meno di [age], e sanno di tutte queste cose. */
+    fun cover(ids: Collection<String>, now: Long, age: Long = HOUR): Boolean =
+        now - at in 0 until age && ids.all { it in entries || it in loose }
 
     /** Il dispositivo di una cosa e quelli di cui fa parte, dal più vicino. */
     fun line(id: String): List<Device> = chain(entries[id]?.device).mapNotNull(devices::get)
@@ -54,9 +54,10 @@ class Facts(
         return entries.keys.filter { it != id && it.startsWith("cover.") && whole(it) == whole }
     }
 
-    private companion object {
-        const val STALE = 60 * 60 * 1000L
-        const val DEEP = 5
+    companion object {
+        const val MINUTE = 60 * 1000L
+        const val HOUR = 60 * MINUTE
+        private const val DEEP = 5
     }
 }
 
