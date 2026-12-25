@@ -29,6 +29,7 @@ it: Disattiva sensori, Attiva la protezione, Disattiva rilevatori, Cicalino, Pul
 it: Uscita di emergenza, Lettore biometrico, Relè BPT, Proteco
 it: Tastierino ingresso, Lettore impronte, Impronta digitale, Codice ingresso, Protezione casa, Protezione totale
 it: Tettoia auto, Pulsante emergenza, Montascale
+it: Ponte sollevatore, Sollevapersone, Servoscala, Montavivande, Colonnine a scomparsa, Antitaccheggio, Guardiola, Custode, Armeria, Scala retrattile
 en: Drive gates, Side entrance release, Release, Exit button, Request to exit, Key, Keys, Key box, Keybox, Keyfob
 en: Fob, Tailgate, ratgdo, GDO, MyQ, Tailwind iQ3, Aladdin Connect, OpenGarage, Yale Assure, Schlage, Kwikset
 en: Igloohome, SimpliSafe, Konnected panel, Envisalink, DSC panel, Access control, Access, Badge reader, Card reader
@@ -54,6 +55,7 @@ en: Left leaf, Right leaf, Garadget, Panelift, Fingerprint reader, Passcode, PIN
 en: Face ID reader, Face recognition, RFID reader, NFC tag reader, Visitor mode, Let visitors in, Way in, Way out, Exit
 en: Unset, House protection, Total protection, Strongroom, Loading dock, Emergency button, Fence energizer, Energiser
 en: Stairlift
+en: Dumbwaiter, Car hoist, Loft ladder, Attic ladder, Fire shutter
 de: Toranlage, Torheber, Torflügel, Torlicht, Torauf, Tor-Impuls, Torsprechstelle, Torfernbedienung, Torzu, Torlinks
 de: Torrechts, Torstation, Toreinfahrt, Schwingtor, Falttor, Deckentor, Gartenpforte, Türfreigabe, Turfreigabe
 de: Summer, Summer EG, Drücker, Druecker, Türdrücker, Einlass, Einlassen, Zuschließen, Verschließen, Zylinder
@@ -85,6 +87,7 @@ de: Fallgitter, Klapppoller, Parkbügel, Stallklappe, Hühnerklappe, Hebeschiebe
 de: Feststellanlage, Waffenschrank, Panzerschrank, Geldschrank, Meldergruppe 1, Meldelinie 2, Wachschutz, Lass mich rein
 de: Linker Flügel, Rechter Flügel, Fingerabdruck, Gesichtserkennung, Hausschutz, Vollschutz, Außenhaut, Hüllschutz
 de: Hebebühne, Doppelparker, Parksystem, Treppenlift, Autolift, Parklift
+de: Paketbox, Paketkasten, Dachbodentreppe
 fr: Rideau métal, Rideau métallique, Parking, Place de parking, Badge, Ventouse, Ventouse électromagnétique, Clenche
 fr: Porte cochère, Cochère, Accès, Accès parking, Clé, Clés, Clef, Boîte à clés, Armer, Armement
 fr: Mise en service alarme, Surveillance, Télésurveillance, Piéton, Portillon piéton, Accès piéton, Bouton de sortie
@@ -107,6 +110,7 @@ fr: Neutraliser zone 2, Désactiver détecteurs, Autoprotection
 fr: Plot rétractable, Clavier à code, Code d'entrée, Empreinte digitale, Lecteur d'empreintes, Reconnaissance faciale
 fr: Marche totale, Marche partielle, Protection maison, Neutralisation, Électrificateur, Monte-escalier, Monte-voiture
 fr: Pont-levis, Bouton d'urgence
+fr: Monte-plats, Boîte à colis, Échelle grenier
 es: Acceso peatonal, Peatonal, Acceso, Acceso vehículos, Cerradero, Cerradero eléctrico, Bombín, Cancilla, Postigo
 es: Puertita, Portezuela, Traba, Trabar, Destrabar, Armar, Armado, Cortina metálica, Persiana metálica
 es: Estacionamiento, Aparcamiento, Parking, Plaza de garaje, Molinete, Torniquete, Pluma, Vallas, Valla, Vigilancia
@@ -129,6 +133,7 @@ es: Pastor eléctrico, Habilitar zona, Deshabilitar panel, Desactivar sensores, 
 es: Parqueadero, Parqueo, Cerco eléctrico, Cerramiento, Entrada vehicular, Salida vehicular, Desconexión
 es: Protección casa, Botón emergencia, Excluir zona, Huella digital, Lector de tarjetas, Reconocimiento facial
 es: Salvaescaleras
+es: Montacoches
 pt: Eletroímã, Travamento, Trancar, Tranque, Cerca elétrica, Catraca, Estacionamento, Pedestre, Portão pedestre
 pt: Portinhola, Portaria, Acesso, Acesso social, Chaveiro, Vigia, Cofre, Alçapão, Basculante, Porteira, Cancelinha
 pt: Garagens, Abra, Abrindo, Aberto, Entreaberto, Fecho eletromagnético, Sensor de presença alarme, Arme, Armar
@@ -183,6 +188,7 @@ ru: Парадная, Пустить, Пусти, Барьер, Столбик, 
 ru: Консьерж, Вахта, Аварийный выход, Кнопка выхода, Снято, Исключить зону
 ru: Экстренный вызов, Защита дома, Режим защиты, Периметр, Ригель, Кодовая панель, Отпечаток пальца, Распознавание лица
 ru: Считыватель карт, Болларды, Подъёмник, Автоподъемник, Кодонаборник
+ru: Чердачная лестница
 zh: 停车场, 地库, 地下车库, 车位, 保险柜, 围栏, 圍欄, 出入口, 入口, 通行, 刷卡, 可视电话
 zh: 伸缩门, 閘口, 闸口, 放行, 抬杆, 起落杆, 挡车, 地桩, 车挡, 开闸, 开启, 开, 门控, 蜂鳴
 zh: 防护, 防区, 设防, 解除, 应急, 求助, 可视, 呼叫, 楼宇, 门口机, 旁路, 防区旁路, 贼, 小偷
@@ -197,6 +203,7 @@ zh: 阳台门, 落地门, 窗帘门
 zh: 岗亭, 崗亭, 传达室, 傳達室, 电梯, 電梯, 货梯, 貨梯
 zh: 篱笆, 枪柜, 武器, 升降机, 升降機, 指纹, 人脸识别, 密码, 报案
 zh: 车道, 車道, 防撞柱, 路桩, 脉冲电网, 升降平台
+zh: 道杆, 升降梯
 id: toranlage, turfreigabe, summer_eg, druecker, einlass, zugang, parkplatz, parking, cochere, cle, vyezd, dostup
 id: parkovka, parking_barrier, trevozhnaia_knopka, signalka, otvorit, zamochek, reshetka, kleithro, kupri, parkingk
 id: stathmeuse, prosbase, ting_che_chang, di_ku, bao_xian_gui, wei_lan, chu_ru_kou, tong_xing, cancell_est, garag_1

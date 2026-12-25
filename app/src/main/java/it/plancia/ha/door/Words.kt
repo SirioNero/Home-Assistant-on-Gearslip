@@ -106,10 +106,12 @@ object Words {
             inside = """montacaric montacarg ascensor ascenseur aufzug fahrstuhl ασανσερ ανελκυστηρ лифт 电梯 電梯 货梯
                 貨梯
                 montascal montavettur hebebuhn hebebuehn doppelparker duplexparker treppenlift autolift parklift
-                personenlift lastenlift hublift stairlift salvaescaler αναβατορι подъемник 升降平台 升降平臺""",
+                personenlift lastenlift hublift stairlift salvaescaler αναβατορι подъемник 升降平台 升降平臺
+                sollevator sollevaperson servoscal montavivand montacoche dumbwaiter hoist bodentrepp 升降梯""",
             start = "elevador elevator elevatric",
             whole = "lifts?",
-            phrases = "monte charges?, monta cargas, monte (voiture|voitures|escalier|escaliers)",
+            phrases = """monte charges?, monta cargas, monte (voiture|voitures|escalier|escaliers),
+                monte plats?, (loft|attic) ladder, echelle (du )?grenier, чердачная лестница""",
         ),
         // Italiano. "Serranda" è anche una tapparella, ma più spesso è quella di un garage o di un negozio.
         Roots(
@@ -119,16 +121,17 @@ object Words {
                 volumetric nebbiogen antincend rapin scasso effraz soccors panic interfon dissuasor parchegg postegg
                 recint recinzion cassafort casseforti inserisc combinator tacitazion inferriat nottolin boxaut boxmot
                 boxgar serracinesc sganci aggression cicalin ronzator fucil
-                tastierin""",
+                tastierin taccheggi guardiol""",
             start = "riapr",
             whole = """apre apro uscio tiro ladro ladri canc gar serr arma armato armata armati armate varco varchi
                 anta ante battente battenti cler bandone bandoni elettromagnete elettromagneti inserire inserit(o|a|i|e)
                 palett(o|i) guarita garitta vado autobox motobox minibox carbox grat(a|e) cilindr(o|i) armi
-                impront(a|e)""",
+                impront(a|e) custode armeria bussola""",
             phrases = """incontro elettrico, post(o|i) auto, post(o|i) macchin(a|e), posto moto, uscita auto,
                 posto esterno, passo passo, chiusura centralizzata,
                 passaggio auto, posto interno, video ingresso, pulsantiera (esterna|ingresso), uscita (di )?emergenza,
-                codice (ingresso|accesso), tettoia auto, protezione (casa|totale|parziale), pulsante (di )?emergenza""",
+                codice (ingresso|accesso), tettoia auto, protezione (casa|totale|parziale), pulsante (di )?emergenza,
+                (colonnina|colonnine|palo|pali) (a )?scomparsa, scala retrattile""",
         ),
         // Inglese.
         Roots(
@@ -146,7 +149,7 @@ object Words {
                 fire panel, (shunt|isolate|omit) zone,
                 way (in|out), (left|right) leaf, pin (pad|code), (entry|guest|visitor) code, (rfid|nfc|tag) reader,
                 face (id|recognition), visitor mode, let visitors in, loading dock, emergency button,
-                (house|home|total|full) protection""",
+                (house|home|total|full) protection, fire (shutter|shutters|curtain)""",
         ),
         Roots(
             inside = "gate",
@@ -174,7 +177,8 @@ object Words {
                 scherengitter flugelantrieb fluegelantrieb meldezentral wahlgerat wahlgeraet schleuse fallgitter
                 parkbugel parkbuegel stallklapp huhnerklapp huehnerklapp hebeschieb schiebeelement schiebeanlag aufdrueck
                 feststell waffen panzerschrank geldschrank meldergrupp meldelin wachschutz objektschutz
-                fingerabdruck gesichtserkenn hausschutz vollschutz aussenhaut hullschutz huellschutz parksystem""",
+                fingerabdruck gesichtserkenn hausschutz vollschutz aussenhaut hullschutz huellschutz parksystem
+                paketbox paketkasten paketfach""",
             start = "schranke",
             end = "schranke poller pollern",
             whole = "tore toren turen offen summer hupe gitter bolzen klinken?",
@@ -275,7 +279,8 @@ object Words {
                 platine (exterieure|interphone), hall (d )?immeuble, laisser entrer, faire entrer, bris de glace,
                 armoire forte, (neutraliser|exclure|ejecter|isoler) zone,
                 code (d )?(entree|acces), clavier a code, reconnaissance faciale, plots? retractables?, pont levis,
-                marche (totale|partielle), protection (maison|totale|partielle), bouton (d )?urgence""",
+                marche (totale|partielle), protection (maison|totale|partielle), bouton (d )?urgence,
+                boites? a colis""",
         ),
         // Spagnolo. "Cancela", che è un cancello anche in portoghese, porta con sé l'inglese "cancel".
         Roots(
@@ -363,7 +368,7 @@ object Words {
                 鸣笛 鳴笛 蜂鸣 蜂鳴 对讲 對講 可视 可視 呼叫 楼宇 樓宇 紧急 緊急 应急 應急 求助 求救 栏 欄 路障 岗亭 崗亭 传达室 傳達室 把手 插销
                 插銷 盗 盜 贼 賊 偷 抢劫 搶劫 守卫 守衛 看守 逃生 车棚 車棚 泊车 泊車 升降杆 升降桿 升降桩 升降樁 升降柱 抬杆
                 抬桿 落杆 落桿 挡车 擋車 车挡 車擋 地桩 地樁 入口 出口 出入 通行 放行 刷卡 打开 打開 开启 開啟 開啓 篱笆 籬笆 枪 槍 武器 升降机 升降機 指纹 指紋 人脸 人臉 密码 密碼 报案 報案
-                防撞柱 路桩 路樁 车道 車道 脉冲电网 脈衝電網""",
+                防撞柱 路桩 路樁 车道 車道 脉冲电网 脈衝電網 道杆 道桿""",
             whole = "开 開",
         ),
         // L'ingresso da solo è una stanza. Con una di queste parole è la porta, o il passaggio delle auto.
@@ -479,7 +484,8 @@ object Words {
                 (e|)kstrenn(yi|yy|ii|iy|yj|ij|oi|oy|oj) v(y|i)zov, ekstrennogo v(y|i)zova,
                 za(shch|sch|shh|sh|sc|s)it(a|y|i) (doma|kvartiry|kvartiri),
                 re(zh|j|z)im za(shch|sch|shh|sh|sc|s)it(y|i), kodova(ia|ya|ja) panel,
-                raspoznavani(e|ye|je|ia|ya|ja) li(ts|c|tc|s)a?, (avto|auto)?pod (e|ye|je|yo|jo)mnik""",
+                raspoznavani(e|ye|je|ia|ya|ja) li(ts|c|tc|s)a?, (avto|auto)?pod (e|ye|je|yo|jo)mnik,
+                (ch|c)erda(ch|c)na(ia|ya|ja) lestni(ts|c|tc|s)a""",
         ),
         // Dove una parola intera è un'altra cosa: "povorot" è una svolta, "sokhranit" è salvare.
         Roots(
