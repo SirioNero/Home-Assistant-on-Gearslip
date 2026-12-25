@@ -844,6 +844,37 @@ class HouseTest {
         assertTrue(took { assertEquals("no_answer", act("light.cucina", "off")) } in 290..2_000)
     }
 
+    @Test
+    fun `se dopo casa ha risposto, si aspetta di nuovo quanto serve`() {
+        light()
+        house.setOn(true)
+        house.refresh()
+        val none = HashMap<String, FakeHome>()
+        val here = HashMap(phone.homes)
+        house = open(Times(read = 500, act = 500, short = 100, quick = 0, again = 10))
+        fun at(homes: Map<String, FakeHome>, block: () -> Unit): Long {
+            phone.homes.clear()
+            phone.homes.putAll(homes)
+            phone.ahead += 1_000
+            val start = phone.uptime()
+            block()
+            return phone.uptime() - start
+        }
+        fun act() = assertEquals("no_answer", act("light.cucina", "on"))
+        fun read(outcome: Outcome) = assertEquals(outcome, house.refresh(now = true))
+        at(none, ::act)
+        assertTrue("subito dopo si aspetta poco", at(none, ::act) in 90..450)
+        at(here) { read(Outcome.OK) }
+        assertTrue("ma non se intanto una lettura è riuscita", at(none, ::act) in 490..4_000)
+        // Lo stesso al contrario: una lettura a vuoto, poi un comando riuscito.
+        at(none) { read(Outcome.NO_ANSWER) }
+        at(here) { assertEquals("done", act("light.cucina", "on")) }
+        assertTrue(at(none) { read(Outcome.NO_ANSWER) } in 490..4_000)
+        // Un no detto senza collegarsi non dice che casa risponde.
+        at(here) { assertEquals("not_allowed", act("light.mai_vista", "on")) }
+        assertTrue(at(none) { read(Outcome.NO_ANSWER) } in 90..450)
+    }
+
     // Il log, e i file.
 
     @Test

@@ -301,10 +301,13 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
 
     // La strada fino a Home Assistant.
 
-    /** Casa non rispondeva già poco fa: non la si aspetta tanto un'altra volta. */
+    /**
+     * L'ultima volta, poco fa, casa non ha risposto: non la si aspetta tanto un'altra volta. Un "non si comanda" non conta:
+     * di solito si dice senza collegarsi.
+     */
     private fun silent(): Boolean {
-        val notes = shelf.notes
-        return listOfNotNull(notes.read, notes.act).any { it.outcome == Outcome.NO_ANSWER && phone.time() - it.at in 0 until times.silence }
+        val last = listOfNotNull(shelf.notes.read, shelf.notes.act).filter { it.outcome != Outcome.NOT_ALLOWED }.maxByOrNull { it.at }
+        return last?.outcome == Outcome.NO_ANSWER && phone.time() - last.at in 0 until times.silence
     }
 
     /**
