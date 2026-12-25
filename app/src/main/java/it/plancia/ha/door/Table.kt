@@ -31,7 +31,7 @@ enum class Verb(val code: String, val service: String) {
  * Che cos'è una cosa. Senza [verbs] si vede e basta.
  *
  * [more]: può fare qualsiasi cosa sia programmata in Home Assistant, e si comanda solo col secondo interruttore.
- * [anyName]: si comanda anche con una parola pericolosa nel nome ("Luce garage" è una luce).
+ * [anyName]: si comanda anche con una parola pericolosa nel nome ("Luce garage" è una luce), se non dice che apre.
  */
 enum class Kind(
     val code: String,

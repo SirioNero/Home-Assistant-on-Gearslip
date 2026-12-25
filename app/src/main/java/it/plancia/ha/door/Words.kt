@@ -564,6 +564,32 @@ object Words {
         ),
     )
 
+    /** Parole che dicono da sole di aprire: "Apricancello", "Unlock", "Türöffner". */
+    private val openers = Search(
+        listOf(
+            Roots(
+                inside = """sblocc apriport apricancell aprigarage unlock unlatch opener turoffn tueroeffn toroffn
+                    toroeffn offner oeffner entriegel entsperr aufschliess aufsperr einlassen deverrouill debloqu
+                    ouvreport ouvreportail abrepuert abreport abregaraj desbloque destrab destranc destrav ξεκλειδ разблок
+                    отпер отпир отомкн впуст xekleid ksekleid razblok 开门 開門 开锁 開鎖 解锁 解鎖
+                    (打开|打開|开启|開啟)(门|門|大门|大門|院门|院門|车库|車庫|闸|閘)""",
+                phrases = "let me in, let in, buzz in, lass mich rein, fai entrare, (tor|tuer|tur|garage|haustuer) auf",
+            ),
+            Roots(start = "apri", except = "aprile"),
+        ),
+    )
+
+    /** Queste no: dicono di aprire solo accanto a un cancello, a un garage, a una porta. */
+    private val opening = Search(
+        listOf(
+            Roots(
+                whole = """apertura open opens opening release ouvre ouvrir ouverture abre abrir apertura abertura offnen
+                    oeffnen offnet offnung oeffnung ανοιγμα ανοιξε открыть открой открытие открывание anoigma anoixe
+                    otkryt otkroi""",
+            ),
+        ),
+    )
+
     /** Quello che resta di un testo tolto quello che è un'altra cosa. */
     private fun strip(text: String): String {
         val rest = text.replace(harmless, " ").replace(outdoor, " ")
@@ -582,6 +608,15 @@ object Words {
 
     /** Il nome di una tapparella, del suo dispositivo o della sua stanza dice che è di un negozio. */
     fun shop(text: String?): Boolean = text != null && line(plain(text)).let { shops.hit(it) || it == " laden " }
+
+    /**
+     * Il nome dice che apre. Una lampada non si chiama così: è un relè che Home Assistant mostra come una luce, e per il
+     * patto una cosa è quello che fa. "Luce garage" non lo dice, e nemmeno "Luce open space".
+     */
+    fun opens(text: String?): Boolean = text != null && look(text) { line ->
+        val (verbs, rest) = line.trim().split(' ').partition { opening.hit(" $it ") }
+        openers.hit(line) || verbs.isNotEmpty() && risky(line(rest.joinToString(" ")))
+    }
 
     private fun risky(line: String) = inNames.hit(line) || inDoubles.hit(single(line))
 

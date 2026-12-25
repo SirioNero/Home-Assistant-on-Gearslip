@@ -87,6 +87,29 @@ class ListingTest {
     }
 
     @Test
+    fun `una luce che dice di aprire è un relè, e non si comanda`() {
+        val openers = listOf(
+            "Apricancello", "Apriporta", "Apri garage", "Sblocca portone", "Apertura cancello", "Unlock door", "Garage opener",
+            "Open gate", "GateOpen", "Door release", "Buzz in", "Türöffner", "Tor öffnen", "Tor auf", "Entriegeln", "Ouvre-porte",
+            "Ouverture portail", "Déverrouiller", "Abrepuertas", "Abrir garaje", "Abrir portão", "Destravar", "Ξεκλείδωμα",
+            "Άνοιγμα πόρτας", "Открыть ворота", "Otkryt vorota", "Разблокировать", "开门", "打开车库",
+        )
+        val lamps = listOf(
+            "Luce garage", "Luce cancello", "Cancello", "Faretto portone", "Luce serratura", "Luce open space", "Luci aprile",
+            "Garage door light", "Gate", "Torlicht", "Türlicht", "Licht Garage", "Lumière portail", "Luz portón", "Luz garagem",
+            "Φως γκαράζ", "Свет в гараже", "门灯", "车库灯", "Openhab", "Lampada apertura",
+        )
+        for (id in listOf("light.shelly_1", "fan.shelly_1", "media_player.shelly_1", "vacuum.shelly_1")) {
+            assertEquals(emptyList<String>(), openers.filter { allowed(id, it) })
+            assertEquals(emptyList<String>(), openers.filter { allowed(id, "Uscita 1", device = it) })
+            assertEquals(emptyList<String>(), lamps.filterNot { allowed(id, it, device = it, room = "Cancello") })
+        }
+        assertFalse(allowed("light.apricancello", "Uscita 1"))
+        assertFalse(allowed("light.open_gate", "Uscita 1"))
+        assertTrue(allowed("light.luce_garage", "Uscita 1"))
+    }
+
+    @Test
     fun `chi non si comanda lo dice al posto delle parole di Home Assistant`() {
         val gate = one(raw("switch.x", "Cancello"))
         assertNull(gate.verb(more = true))

@@ -106,15 +106,18 @@ fun thingOf(raw: Raw, facts: Facts, openers: Set<String>, at: Long): Thing? {
         now = nowOf(kind, raw),
         offer = offered(kind, raw),
         guarded = facts.whole(raw.id)?.let(openers::contains) == true ||
-            !kind.anyName && kind.verbs.isNotEmpty() && dangerous(kind, raw, facts),
+            kind.verbs.isNotEmpty() && dangerous(kind, raw, facts),
         at = at,
     )
 }
 
 private fun dangerous(kind: Kind, raw: Raw, facts: Facts): Boolean {
-    val names = listOf(raw.name) + facts.line(raw.id).flatMap { it.names } + facts.rooms(raw.id)
-    return Words.dangerousId(raw.id) || names.any(Words::dangerous) ||
-        kind == Kind.BLIND && (names + raw.id.substringAfter('.').replace('_', ' ')).any(Words::shop)
+    val id = raw.id.substringAfter('.').replace('_', ' ')
+    val names = listOf(raw.name) + facts.line(raw.id).flatMap { it.names }
+    // La luce del garage è una luce. Una che dice di aprirlo è un relè che Home Assistant mostra come una luce.
+    if (kind.anyName) return (names + id).any(Words::opens)
+    val all = names + facts.rooms(raw.id)
+    return Words.dangerousId(raw.id) || all.any(Words::dangerous) || kind == Kind.BLIND && (all + id).any(Words::shop)
 }
 
 /**
