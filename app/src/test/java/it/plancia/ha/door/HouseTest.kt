@@ -432,6 +432,29 @@ class HouseTest {
     }
 
     @Test
+    fun `un gruppo di tapparelle col garage dentro non è una tapparella`() {
+        fun group(vararg parts: String) = mapOf("entity_id" to parts.toList())
+        home.add("cover.sala", "Tapparella sala", "closed", "shutter")
+        home.add("cover.garage", "Basculante", "closed", "garage")
+        home.add("cover.tutte", "Tutte", "closed", "shutter", attributes = group("cover.sala", "cover.garage"))
+        home.add("cover.giorno", "Zona giorno", "closed", "shutter", attributes = group("cover.sala"))
+        house.setOn(true)
+        house.refresh()
+        assertNull(row("cover.tutte")["verb"])
+        assertEquals("non si comanda da qui", row("cover.tutte")["value"])
+        assertEquals("not_allowed", act("cover.tutte", "open"))
+        assertEquals("done", act("cover.giorno", "open"))
+        // Il garage entra in un gruppo che nella copia ha ancora il tasto.
+        val before = home.states["cover.giorno"]!!
+        home.states["cover.giorno"] = before.copy(state = "closed", attributes = before.attributes + group("cover.sala", "cover.garage"))
+        assertEquals("stop", row("cover.giorno")["verb"])
+        phone.ahead += 1_000
+        assertEquals("not_allowed", act("cover.giorno", "open"))
+        assertNull("e adesso lo sa anche lei", row("cover.giorno")["verb"])
+        assertEquals(listOf("cover.open_cover cover.giorno"), home.services)
+    }
+
+    @Test
     fun `una cosa che non è nell'elenco, e un verbo che non esiste`() {
         light()
         house.setOn(true)

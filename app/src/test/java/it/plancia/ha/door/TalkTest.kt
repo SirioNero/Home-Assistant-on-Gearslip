@@ -312,6 +312,78 @@ class TalkTest {
         assertTrue(home.services.isEmpty())
     }
 
+    private fun blind(id: String, vararg parts: String, deviceClass: String? = "shutter") = Raw(
+        id, "closed",
+        mapOf("friendly_name" to id, "device_class" to deviceClass, "supported_features" to 11, "entity_id" to parts.toList()),
+    )
+
+    /** Quello che si è chiesto di guardare, una domanda dopo l'altra. */
+    private val FakeHome.watched get() = heard("subscribe_entities").map { it["entity_ids"] }
+
+    private fun known(vararg ids: String) = facts(*ids.map { it to Entry(null, null, false) }.toTypedArray())
+
+    @Test
+    fun `di un gruppo si legge anche quello che ha dentro, prima di decidere`() {
+        val group = blind("cover.a", "cover.b", "cover.c")
+        val inner = blind("cover.c", "cover.d")
+        val facts = known("cover.a", "cover.b", "cover.c", "cover.d")
+        val home = home(group, blind("cover.b"), inner, blind("cover.d"))
+        val before = listing(home.states.values, facts, now).first { it.id == "cover.a" }
+        assertTrue(before.allowed(false))
+        fun act(home: FakeHome) = Acting(FakeHome.TOKEN, before, Verb.OPEN, facts) { if (it.allowed(false)) null else Outcome.NOT_ALLOWED }
+            .also { play(it, home) }
+        assertEquals(Outcome.DONE, act(home).outcome)
+        assertEquals(listOf("cover.open_cover cover.a"), home.services)
+        assertEquals(
+            listOf(listOf("cover.a"), listOf("cover.a", "cover.b", "cover.c"), listOf("cover.a", "cover.b", "cover.c", "cover.d")),
+            home.watched,
+        )
+        // Da quando si è fatto l'elenco nel gruppo è entrato il garage, o quello che c'era lo è diventato.
+        for (other in listOf(
+            home(blind("cover.a", "cover.b", "cover.garage"), blind("cover.b")),
+            home(group, blind("cover.b"), blind("cover.c", deviceClass = "garage")),
+            home(group, blind("cover.b"), inner, blind("cover.d", deviceClass = null)),
+            home(group, blind("cover.b"), inner),
+        )) {
+            val talk = act(other)
+            assertEquals(Outcome.NOT_ALLOWED, talk.outcome)
+            assertTrue(talk.fresh!!.guarded)
+            assertTrue(other.services.isEmpty())
+        }
+    }
+
+    @Test
+    fun `di una cosa entrata in un gruppo dopo si chiede dove sta`() {
+        val group = Raw("switch.a", "off", mapOf("friendly_name" to "Tutte", "entity_id" to listOf("switch.b")))
+        val facts = known("switch.a")
+        val before = thing(group.copy(attributes = group.attributes - "entity_id"), facts)
+        fun act(home: FakeHome) = Acting(FakeHome.TOKEN, before, Verb.ON, facts) { if (it.allowed(true)) null else Outcome.NOT_ALLOWED }
+            .also { play(it, home) }
+        fun home(room: String) = home(group, Raw("switch.b", "off", mapOf("friendly_name" to "Relè"))).apply {
+            entities += mapOf("ei" to "switch.a")
+            entities += mapOf("ei" to "switch.b", "ai" to "r")
+            area("r", room)
+        }
+        val yard = home("Cortile")
+        assertEquals(Outcome.DONE, act(yard).outcome)
+        assertEquals(1, yard.heard("config/area_registry/list").size)
+        assertEquals(listOf(listOf("switch.a"), listOf("switch.a", "switch.b")), yard.watched)
+        val gate = home("Cancello")
+        assertEquals(Outcome.NOT_ALLOWED, act(gate).outcome)
+        assertTrue(gate.services.isEmpty())
+        // Mentre si aspettano i registri la cosa può cambiare: non si decide prima, e non si chiede due volte.
+        val slow = home("Cortile").apply { deaf += "config/area_registry/list" }
+        val talk = act(slow)
+        talk.hearAll(slow.become(group.copy(state = "unavailable")) + slow.become(group))
+        assertNull(talk.outcome)
+        assertEquals(1, slow.watched.size)
+        slow.deaf.clear()
+        val queue = ArrayDeque(slow.answer(slow.heard("config/area_registry/list").single()))
+        while (queue.isNotEmpty()) talk.hear(queue.removeFirst(), now).forEach { queue += slow.answer(it) }
+        assertEquals(Outcome.DONE, talk.outcome)
+        assertEquals(1, slow.services.size)
+    }
+
     @Test
     fun `una cosa che manca o non risponde`() {
         for (home in listOf(home(), home(light.copy(state = "unavailable")), home(light.copy(state = "unknown")))) {

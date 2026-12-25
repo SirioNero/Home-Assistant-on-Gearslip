@@ -211,8 +211,9 @@ class Reading(token: String, private val known: Facts?) : Talk(token) {
 }
 
 /**
- * Un comando a una cosa. Prima la rilegge, e decide su quello che ha appena letto; poi la guarda cambiare. [may] dice,
- * su quello, se gli interruttori lo permettono adesso: null se sì.
+ * Un comando a una cosa. Prima la rilegge, con quello che ha accanto e, se è un gruppo, con quello che ha dentro; decide su
+ * quello che ha appena letto, e poi la guarda cambiare. [may] dice, su quello, se gli interruttori lo permettono adesso:
+ * null se sì.
  */
 class Acting(
     token: String,
@@ -221,9 +222,10 @@ class Acting(
     private val known: Facts,
     private val may: (Thing) -> Outcome?,
 ) : Talk(token) {
-    private val live = Live()
+    private var live = Live()
     private val registries = Registries { ask(it) }
     private var subscription = 0
+    private var asked = emptySet<String>()
     private var command = 0
     private var before: Raw? = null
 
@@ -247,16 +249,24 @@ class Acting(
     override fun start(now: Long): List<Message> =
         if (known.cover(listOf(thing.id), now)) listOf(subscribe()) else registries.questions()
 
-    /** La cosa e, se il suo dispositivo ne ha, le cover accanto: possono essere un cancello. */
-    private fun subscribe(): Message =
-        ask("subscribe_entities", "entity_ids" to listOf(thing.id) + facts.coversBeside(thing.id))
-            .also { subscription = it["id"] as Int }
+    /**
+     * Quello che bisogna aver letto per decidere: la cosa, tutto quello di cui è fatta, e le cover degli stessi dispositivi,
+     * che possono essere un cancello. Di cosa è fatta lo dice lei: prima di averla letta non si sa.
+     */
+    private fun needed(): Set<String> =
+        everyPart(thing.id) { live[it]?.parts.orEmpty() }.flatMapTo(LinkedHashSet()) { listOf(it) + facts.coversBeside(it) }
+
+    private fun subscribe(): Message {
+        asked = asked + needed()
+        live = Live()
+        return ask("subscribe_entities", "entity_ids" to asked.toList()).also { subscription = it["id"] as Int }
+    }
 
     override fun answer(id: Int, result: Any?, now: Long): List<Message> {
         if (!registries.owns(id)) return emptyList()
         registries.hear(id, result)
         if (!registries.complete) return emptyList()
-        facts = registries.facts(known.loose + thing.id, now)
+        facts = registries.facts(known.loose + needed(), now)
         return listOf(subscribe())
     }
 
@@ -264,14 +274,25 @@ class Acting(
         if (id != subscription) return emptyList()
         live.hear(event)
         if (!live.ready) return emptyList()
-        if (!sent) return decide(now)
+        if (!sent) return settle(now)
         val raw = live[thing.id] ?: return emptyList()
         fresh = row(raw, now)
         if (arrived(thing.kind, verb, raw) || (verb == Verb.RUN || verb == Verb.PRESS) && ranSince(before!!, raw)) outcome = Outcome.DONE
         return emptyList()
     }
 
-    private fun row(raw: Raw, now: Long): Thing? = thingOf(raw, facts, facts.openers { live[it]?.deviceClass }, now)
+    /** Un gruppo si decide solo quando si è letto anche quello che ha dentro, e dove sta. */
+    private fun settle(now: Long): List<Message> {
+        val needed = needed()
+        return when {
+            asked.containsAll(needed) -> decide(now)
+            registries.idle && !facts.cover(needed, now) -> registries.questions()
+            registries.idle || registries.complete -> listOf(subscribe())
+            else -> emptyList()
+        }
+    }
+
+    private fun row(raw: Raw, now: Long): Thing? = thingOf(raw, facts, Around(facts, live::get), now)
 
     private fun decide(now: Long): List<Message> {
         val raw = live[thing.id]

@@ -154,6 +154,70 @@ class ListingTest {
         assertFalse(one(raw("switch.x", "Presa"), facts).allowed(true))
     }
 
+    /** Un gruppo di nome innocuo con dentro [parts]: si può comandare? */
+    private fun group(id: String, vararg parts: Raw, facts: Facts = facts(), deviceClass: String? = null, key: String = "entity_id"): Boolean {
+        val group = raw(id, "Tutte", deviceClass = deviceClass).let { it.copy(attributes = it.attributes + (key to parts.map(Raw::id))) }
+        return listing(listOf(group) + parts, facts, at).first { it.id == id }.allowed(more = true)
+    }
+
+    @Test
+    fun `un gruppo apre quello che ha dentro`() {
+        val blind = raw("cover.sala", "Tapparella sala", "closed", "shutter")
+        for (key in listOf("entity_id", "group_entities")) {
+            fun shutters(vararg parts: Raw) = group("cover.tutte", *parts, deviceClass = "shutter", key = key)
+            assertTrue(key, shutters(blind, raw("cover.studio", "Tenda studio", "closed", "curtain")))
+            for (it in listOf("garage", "gate", "door", "window", null)) assertFalse("$key $it", shutters(blind, raw("cover.b", "B", "closed", it)))
+            assertFalse(key, shutters(blind, raw("cover.b", "Tapparella box", "closed", "shutter")))
+            assertFalse(key, shutters(blind, raw("cover.b", "Tapparella negozio", "closed", "shutter")))
+            assertTrue(key, group("switch.tutte", raw("switch.a", "Presa"), raw("switch.b", "Stampante"), key = key))
+            assertFalse(key, group("switch.tutte", raw("switch.a", "Presa"), raw("switch.cancello", "Relè 2"), key = key))
+            assertFalse(key, group("switch.tutte", raw("switch.a", "Presa"), raw("switch.b", "Vorota"), key = key))
+        }
+        // La luce del garage è una luce anche in un gruppo. Una che dice di aprirlo no.
+        assertTrue(group("light.tutte", raw("light.a", "Luce garage"), raw("light.b", "Luce cancello")))
+        assertFalse(group("light.tutte", raw("light.a", "Luce garage"), raw("light.b", "Apricancello")))
+    }
+
+    @Test
+    fun `di un gruppo conta anche dove sta quello che ha dentro`() {
+        val relay = raw("switch.b", "Relè 2")
+        fun placed(room: String, vararg beside: Pair<String, Entry>) = facts(
+            entries = mapOf("switch.b" to Entry(null, "d", false), *beside),
+            devices = mapOf("d" to Device(listOf("Shelly"), "a", null)),
+            areas = mapOf("a" to room),
+        )
+        assertTrue(group("switch.tutte", relay, facts = placed("Cucina")))
+        assertFalse(group("switch.tutte", relay, facts = placed("Cancello")))
+        assertFalse("ha accanto una serratura", group("switch.tutte", relay, facts = placed("Cucina", "lock.x" to Entry(null, "d", false))))
+        // Di solito chi sta in un gruppo è nascosto: apre lo stesso.
+        val hidden = facts(entries = mapOf("cover.b" to Entry(null, null, aside = true)))
+        assertFalse(group("cover.tutte", raw("cover.b", "B", "closed", "garage"), facts = hidden, deviceClass = "shutter"))
+    }
+
+    @Test
+    fun `un gruppo dentro un altro, uno che non si vede dentro, e una scena`() {
+        fun raw(id: String, vararg parts: String, deviceClass: String? = null) =
+            Raw(id, "off", mapOf("friendly_name" to "Cosa", "device_class" to deviceClass, "entity_id" to parts.toList()))
+        fun allowed(vararg states: Raw) = listing(states.toList(), facts(), at).first { it.id == states.first().id }.allowed(more = true)
+        val relay = raw("switch.vorota")
+        assertFalse(allowed(raw("switch.a", "switch.b"), raw("switch.b", "switch.c"), raw("switch.c", "switch.vorota"), relay))
+        assertTrue(allowed(raw("switch.a", "switch.b"), raw("switch.b", "switch.c"), raw("switch.c", "switch.d"), raw("switch.d")))
+        // Due che dicono di stare uno dentro l'altro.
+        assertTrue(allowed(raw("switch.a", "switch.b"), raw("switch.b", "switch.a")))
+        assertFalse(allowed(raw("switch.a", "switch.b"), raw("switch.b", "switch.a", "switch.vorota"), relay))
+        // Di una cover che non c'è non si sa cos'è, e un "group" ha dentro di tutto.
+        assertFalse(allowed(raw("cover.a", "cover.mai_vista", deviceClass = "shutter")))
+        assertFalse(allowed(raw("switch.a", "group.tutto")))
+        assertTrue(allowed(raw("switch.a", "switch.mai_vista")))
+        // Una scena dice cosa cambia: se sblocca la porta di casa non è solo una scena.
+        assertTrue(allowed(raw("scene.sera", "light.garage", "cover.sala"), raw("cover.sala", deviceClass = "shutter")))
+        for (it in listOf("lock.ingresso", "alarm_control_panel.casa", "siren.casa", "cover.garage", "switch.cancello")) {
+            assertFalse(it, allowed(raw("scene.sera", "light.sala", it)))
+        }
+        // Chi ne ha una sola la scrive senza lista.
+        assertFalse(allowed(Raw("switch.a", "off", mapOf("entity_id" to "lock.x"))))
+    }
+
     @Test
     fun `quello che contiene la cosa conta anche col suo nome di prima`() {
         val facts = facts(

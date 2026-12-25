@@ -120,10 +120,17 @@ data class Raw(val id: String, val state: String, val attributes: Map<String, An
 
     /** L'ultima volta di uno script, che la dice a parte, o di una scena e di un pulsante, che l'hanno come stato. */
     val lastTime: String? get() = if (domain == "script") attributes["last_triggered"] as? String else state
+
+    /** Le cose di cui è fatta, se è un gruppo, o quelle che cambia, se è una scena. Uno script non lo dice. */
+    val parts: List<String>
+        get() = listOf(attributes["entity_id"], attributes["group_entities"])
+            .flatMap { it as? List<*> ?: listOf(it) }.filterIsInstance<String>().distinct() - id
 }
 
 /** Quello che serve sapere di una cosa: il resto degli attributi, che può essere lungo, non si tiene. */
-val ATTRIBUTES = setOf("friendly_name", "device_class", "supported_features", "unit_of_measurement", "last_triggered")
+val ATTRIBUTES = setOf(
+    "friendly_name", "device_class", "supported_features", "unit_of_measurement", "last_triggered", "entity_id", "group_entities",
+)
 
 /** Le capacità che Home Assistant dichiara in supported_features. */
 private object Can {
