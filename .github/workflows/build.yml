@@ -87,6 +87,23 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk apk/Plancia-debug.apk
           cp app/build/outputs/apk/release/app-release.apk apk/Plancia-release.apk
 
+      # myGlass, e chi ha già Plancia, la riconoscono da questo certificato: firmata con un altro non si pubblica.
+      - name: Controlla il certificato degli APK
+        if: env.SIGNED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -o pipefail
+          expected=18ef3fc3c712aaed5748015693adad3c273af4b333c31bd511ae57e31cb2c836
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          for apk in apk/*.apk; do
+            # Si stampa solo lo SHA-256, che è pubblico: il nome che apksigner gli mette davanti cambia con la versione.
+            found=$("$apksigner" verify --print-certs "$apk" | sed -nE 's/.*certificate SHA-256 digest: ([0-9a-f]{64})$/\1/p' | sort -u)
+            echo "$apk: ${found:-nessun certificato}"
+            if [ "$found" != "$expected" ]; then
+              echo "::error title=Certificato sbagliato::$apk non è firmato con la chiave di Plancia: non si pubblica niente."
+              exit 1
+            fi
+          done
+
       - name: Pubblica la release
         if: env.SIGNED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
