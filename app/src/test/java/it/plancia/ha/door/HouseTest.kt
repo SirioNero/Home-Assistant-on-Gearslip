@@ -317,6 +317,20 @@ class HouseTest {
     }
 
     @Test
+    fun `se l'orologio torna indietro, le righe di prima non restano`() {
+        light("off")
+        phone.ahead += 6 * 60 * 60_000
+        house.setOn(true)
+        house.refresh()
+        // Qualcuno rimette l'ora giusta, e intanto la luce si accende.
+        phone.ahead -= 6 * 60 * 60_000
+        home.states["light.cucina"] = home.states["light.cucina"]!!.copy(state = "on")
+        assertEquals(Outcome.OK, house.refresh())
+        assertEquals("on", row("light.cucina")["state"])
+        assertTrue(row("light.cucina")["at"] as Long <= phone.time())
+    }
+
+    @Test
     fun `dopo un Salva si ricomincia da capo`() {
         light()
         house.setOn(true)

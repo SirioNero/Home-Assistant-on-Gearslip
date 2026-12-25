@@ -202,8 +202,9 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             val things = listing(states, facts, talk.at)
             count = things.size
             shelf.change(owner, turn) { old ->
-                // Quello che un comando ha visto nel frattempo è più nuovo di quello che si è letto.
-                val newer = old?.things.orEmpty().filter { it.at > talk.at }.associateBy { it.id }
+                // Quello che un comando ha visto nel frattempo è più nuovo di quello che si è letto. Una riga più nuova di
+                // adesso no: è di quando l'orologio del telefono era avanti.
+                val newer = old?.things.orEmpty().filter { it.at > talk.at && it.at <= phone.time() }.associateBy { it.id }
                 Copy(owner, stamp(old), things.size, things.take(ROWS).map { newer[it.id] ?: it }, facts)
             }
             Outcome.OK
