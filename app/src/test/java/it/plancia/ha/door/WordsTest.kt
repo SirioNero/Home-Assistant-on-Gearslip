@@ -200,6 +200,32 @@ class WordsTest {
         )
     }
 
+    /** I nomi di un file che non hanno la risposta giusta. Una riga è "lingua: nome, nome"; "id" vuol dire entity_id. */
+    private fun misjudged(file: String, dangerous: Boolean): List<String> {
+        val rows = javaClass.getResource("/door/$file")!!.readText().lines().filter { ": " in it && !it.startsWith("#") }
+        assertTrue(rows.size > 50)
+        return rows.flatMap { row ->
+            val (language, names) = row.split(": ", limit = 2)
+            lines(names).filter { (if (language == "id") Words.dangerousId("switch.$it") else Words.dangerous(it)) != dangerous }
+        }
+    }
+
+    @Test
+    fun `i nomi trovati cercando di farli passare`() = assertEquals(emptyList<String>(), misjudged("dangerous.txt", true))
+
+    @Test
+    fun `una casa qualunque tiene i suoi tasti`() = assertEquals(emptyList<String>(), misjudged("harmless.txt", false))
+
+    @Test
+    fun `quello che sembra una parola pericolosa e non lo è`() {
+        allHarmless("Access point, Access Points piano 1, Key light, Summer mode, Drucker, Türkis, Tenda scorrevole, Volet battant")
+        allHarmless("Точка доступа, openHASP cucina, Torretta prese, Torna a casa, Turbo, Turn off everything, Torneira")
+        allDangerous("Access gate, Key, Summer, Drücker, Türklinke, Scorrevole, Vantail, Доступ, Tornello, Torlicht, Turnstile")
+        allDangerous("Access point cancello, Summer mode Haustür, Tenda scorrevole garage")
+        assertFalse(Words.dangerousId("switch.tochka_dostupa"))
+        assertTrue(Words.dangerousId("switch.turfreigabe"))
+    }
+
     @Test
     fun `i segni che non si vedono non nascondono niente`() {
         assertTrue(Words.dangerous("Can\u200Bcello"))
