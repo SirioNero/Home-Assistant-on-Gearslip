@@ -42,7 +42,10 @@ jobs:
             exit 1
           fi
 
+      # La chiave firma quello che arriva sui telefoni: la vede solo un push su main, che è anche il solo che
+      # pubblica. Gli altri rami si compilano con la chiave di debug.
       - name: Prepara la chiave di firma
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           PLANCIA_KEYSTORE: ${{ secrets.PLANCIA_KEYSTORE }}
         run: |
