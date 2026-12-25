@@ -50,9 +50,20 @@ With myCar, which has Plancia built in: to connect to the car wirelessly, myCar 
 
 It’s off until you turn it on in Plancia’s settings, where three switches appear if myGlass is on the phone:
 
-- **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again. What Home Assistant knows as a door, a gate, a garage, a lock or an alarm is in the list, but can’t be controlled from there. The same goes for blinds, plugs, scenes and everything else, except lights, fans, media players and vacuums, if the name, the device, the room or the id has a word like “gate”, “garage”, “door”, “lock” or “alarm”, in any of the nine languages.
+- **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again.
 - **Also plugs, climate, scenes, scripts and buttons.** They can do anything you have set up in Home Assistant, even open a gate or turn off the alarm: that’s why they have a switch of their own, and in myGlass they ask for a second touch.
 - **Also with the http:// address**, which is there only if none of the saved addresses starts with `https://`. With `http://` the token travels unencrypted, and on another network someone else may answer at that address: turn it on only if the address can be reached only from your home or through your VPN. Even then, Plancia never uses it for myGlass on mobile data alone. If there is an `https://` address, what myGlass asks for goes only there.
+
+What Plancia recognizes as a way into your home is in the list, but can’t be controlled from there, whatever the switches say:
+
+- what Home Assistant knows as a door, a gate, a garage, a lock or an alarm, and everything that belongs to the same device, even a light;
+- blinds, plugs, scenes and the rest, if the name, the device, the room or the id has a word like “gate”, “garage”, “door”, “lock” or “alarm”, in any of the nine languages. For lights, fans, media players and vacuums it only counts if the name says they open something or are its relay, like “Gate opener” or “Gate relay”;
+- the shutters of a shop;
+- groups and scenes, if Home Assistant says that one of these things is inside.
+
+Nobody can tell what a script or a button with an ordinary name does, though: if it opens the gate, with the second switch on it opens it from myGlass too.
+
+If you move something to another room in Home Assistant, or hide it, the list shows it within an hour, or as soon as you save the settings again. Before controlling a blind, a plug or a scene, though, Plancia checks again where it is and what it belongs to, unless it did so less than a minute ago.
 
 Below the switches you can see how the last reading and the last command went. Only myGlass gets an answer: Plancia checks its package name and its signature every time, and on Android 8 it answers no one. What you type in the search never reaches Plancia.
 
@@ -68,6 +79,7 @@ Below the switches you can see how the last reading and the last command went. O
 - Gearslip passes taps, swipes and flings, not raw touches: long presses and pinch zoom don’t reach the dashboard. Use **Dimensione** for the size.
 - The car has no keyboard for the page, so text fields (search, Assist) can’t be typed into.
 - The token stays in the app’s private preferences on the phone, and only goes to your Home Assistant pages: Plancia opens no other site. It’s the same when myGlass asks for something: the token goes to your Home Assistant, never to myGlass.
+- In myGlass a thing has one button at a time. A blind that stopped halfway is open for Home Assistant, so from there you can only close it; if Home Assistant doesn’t know its position, there’s no button.
 
 ### Building
 
@@ -136,9 +148,20 @@ Con myCar, che ha Plancia dentro di sé: per collegarsi all’auto senza fili my
 
 È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono tre interruttori:
 
-- **myGlass può trovare le cose di casa e comandare luci, ventilatori, tapparelle, lettori e aspirapolvere.** Plancia dà a myGlass un elenco con nomi, stanze e stati. Resta sul telefono, e Plancia cancella la sua copia quando spegni l’interruttore o salvi di nuovo le impostazioni. Quello che per Home Assistant è una porta, un cancello, un garage, una serratura o un allarme è nell’elenco, ma da lì non si comanda. Lo stesso vale per tapparelle, prese, scene e tutto il resto, tranne luci, ventilatori, lettori e aspirapolvere, se il nome, il dispositivo, la stanza o l’id ha una parola come “cancello”, “garage”, “porta”, “serratura” o “allarme”, in una qualsiasi delle nove lingue.
+- **myGlass può trovare le cose di casa e comandare luci, ventilatori, tapparelle, lettori e aspirapolvere.** Plancia dà a myGlass un elenco con nomi, stanze e stati. Resta sul telefono, e Plancia cancella la sua copia quando spegni l’interruttore o salvi di nuovo le impostazioni.
 - **Anche prese, clima, scene, script e pulsanti.** Possono fare qualsiasi cosa tu abbia programmato in Home Assistant, anche aprire un cancello o togliere l’allarme: per questo hanno un interruttore loro, e in myGlass chiedono un secondo tocco.
 - **Anche con l’indirizzo http://**, che c’è solo se nessuno degli indirizzi salvati comincia con `https://`. Con `http://` il token viaggia in chiaro, e su un’altra rete a quell’indirizzo può rispondere qualcun altro: accendilo solo se quell’indirizzo si raggiunge soltanto da casa tua o dalla tua VPN. Anche acceso, Plancia non lo usa mai per myGlass sulla sola rete mobile. Se c’è un indirizzo `https://`, quello che chiede myGlass passa solo da lì.
+
+Quello che Plancia riconosce come un modo di entrare in casa è nell’elenco, ma da lì non si comanda, comunque siano gli interruttori:
+
+- quello che per Home Assistant è una porta, un cancello, un garage, una serratura o un allarme, e tutto quello che fa parte dello stesso dispositivo, anche una luce;
+- tapparelle, prese, scene e il resto, se il nome, il dispositivo, la stanza o l’id ha una parola come “cancello”, “garage”, “porta”, “serratura” o “allarme”, in una qualsiasi delle nove lingue. Per luci, ventilatori, lettori e aspirapolvere conta solo se il nome dice che aprono qualcosa o che ne sono il relè, come “Apricancello” o “Relè cancello”;
+- le saracinesche di un negozio;
+- gruppi e scene, se Home Assistant dice che dentro c’è una di queste cose.
+
+Cosa fa uno script o un pulsante con un nome qualunque, però, non lo può sapere nessuno: se apre il cancello, col secondo interruttore acceso lo apre anche da myGlass.
+
+Se in Home Assistant sposti una cosa in un’altra stanza, o la nascondi, l’elenco lo sa entro un’ora, o appena salvi di nuovo le impostazioni. Prima di comandare una tapparella, una presa o una scena, però, Plancia ricontrolla dove sta e di cosa fa parte, a meno che non l’abbia fatto da meno di un minuto.
 
 Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo comando. Plancia risponde solo a myGlass, controllandone ogni volta il nome del pacchetto e la firma, e su Android 8 non risponde a nessuno. Quello che scrivi nella ricerca a Plancia non arriva.
 
@@ -154,6 +177,7 @@ Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo co
 - Gearslip passa tocchi, scorrimenti e lanci, non i tocchi grezzi: la pressione prolungata e lo zoom con due dita non arrivano alla plancia. Per la dimensione c’è **Dimensione**.
 - In auto non c’è una tastiera per la pagina, quindi nei campi di testo (ricerca, Assist) non si può scrivere.
 - Il token resta nelle preferenze private dell’app sul telefono e va solo alle pagine del tuo Home Assistant: Plancia non apre altri siti. È così anche quando chiede qualcosa myGlass: il token va al tuo Home Assistant, mai a myGlass.
+- In myGlass una cosa ha un tasto alla volta. Una tapparella ferma a metà per Home Assistant è aperta, quindi da lì si può solo chiudere; se Home Assistant non ne conosce la posizione, il tasto non c’è.
 
 ### Compilare
 
