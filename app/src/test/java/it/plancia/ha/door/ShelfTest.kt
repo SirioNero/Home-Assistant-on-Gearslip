@@ -82,6 +82,24 @@ class ShelfTest {
     }
 
     @Test
+    fun `per sapere se la copia c'è non la si legge tutta`() {
+        assertFalse(shelf().has("io"))
+        val shelf = shelf()
+        shelf.change("io", shelf.turn) { copy() }
+        assertTrue(shelf.has("io"))
+        assertFalse(shelf.has("un altro"))
+        assertTrue(shelf().has("io"))
+        assertFalse(shelf().has("un altro"))
+        val again = shelf()
+        assertTrue(again.has("io"))
+        same(again.copy("io"))
+        file.writeBytes(byteArrayOf(1, 2))
+        assertFalse(shelf().has("io"))
+        shelf.drop()
+        assertFalse(shelf.has("io"))
+    }
+
+    @Test
     fun `buttata la copia non c'è più, e chi leggeva da prima non la rimette`() {
         val shelf = shelf()
         shelf.change("io", shelf.turn) { copy() }

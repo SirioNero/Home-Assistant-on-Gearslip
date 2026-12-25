@@ -130,6 +130,26 @@ class HouseTest {
         assertEquals(1, phone.dialed.size)
     }
 
+    @Test
+    fun `la schermata sa cosa manca`() {
+        light()
+        house.setOn(true)
+        assertTrue(house.report().run { empty && !incomplete && !onlyHttp && !reading })
+        phone.addresses = emptyList()
+        assertTrue(house.report().run { incomplete && !onlyHttp })
+        phone.addresses = listOf("http://casa.example:8123")
+        assertTrue("con un indirizzo http non manca niente: c'è un interruttore", house.report().run { !incomplete && onlyHttp })
+        phone.token = " "
+        assertTrue(house.report().incomplete)
+        phone.token = FakeHome.TOKEN
+        phone.addresses = listOf("http://casa.example:8123", FakePhone.HOME)
+        assertTrue(house.report().run { !incomplete && !onlyHttp })
+        house.refresh()
+        assertFalse(house.report().empty)
+        phone.token = "un altro"
+        assertTrue("la copia è di un altro token", house.report().empty)
+    }
+
     // L'elenco.
 
     @Test
@@ -250,11 +270,13 @@ class HouseTest {
         var outcome: Outcome? = null
         val reading = thread { outcome = house.refresh() }
         waitFor { home.heard("config/area_registry/list").isNotEmpty() }
+        assertTrue(house.report().reading)
         house.setOn(false)
         home.deaf.clear()
         phone.lines.last().push(home.answer(home.heard("config/area_registry/list").first()))
         reading.join()
         assertEquals(Outcome.OFF, outcome)
+        assertFalse(house.report().reading)
         assertFalse(copyFile.exists())
         house.setOn(true)
         assertTrue(house.rows().isEmpty())
