@@ -15,6 +15,7 @@ import it.plancia.ha.PlanciaApp
 import it.plancia.ha.R
 import it.plancia.ha.data.HaException
 import it.plancia.ha.data.Settings
+import it.plancia.ha.door.DoorCard
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -26,6 +27,7 @@ class SettingsActivity : Activity() {
 
     private val scope = MainScope()
     private lateinit var status: TextView
+    private lateinit var door: DoorCard
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(Languages.wrap(newBase))
@@ -41,6 +43,7 @@ class SettingsActivity : Activity() {
         val token = findViewById<EditText>(R.id.token)
         status = findViewById(R.id.status)
         setUpLanguage(findViewById(R.id.language))
+        door = DoorCard(this, scope)
 
         // Dopo un cambio di lingua l'Activity riparte: i campi tengono ciò che era già scritto.
         if (savedInstanceState == null) {
@@ -61,9 +64,15 @@ class SettingsActivity : Activity() {
             remote.setText(config.remoteUrl)
             app.settings.save(config)
             app.repo.reconnect()
+            door.saved()
             getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(button.windowToken, 0)
             test(app, config)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        door.resume()
     }
 
     private fun setUpLanguage(spinner: Spinner) {
