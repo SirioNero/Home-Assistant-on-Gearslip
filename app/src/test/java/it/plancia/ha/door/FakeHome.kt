@@ -73,6 +73,10 @@ class FakeHome(private val token: String = TOKEN) {
             "subscribe_entities" -> {
                 @Suppress("UNCHECKED_CAST")
                 val ids = message["entity_ids"] as List<String>?
+                // Uno solo scritto male, e quello vero rifiuta tutta la domanda.
+                if (ids.orEmpty().any { !Regex("""[\da-z]+(_[\da-z]+)*\.[\da-z]+(_[\da-z]+)*""").matches(it) }) {
+                    return listOf(mapOf("id" to id, "type" to "result", "success" to false, "error" to mapOf("code" to "invalid_format")))
+                }
                 val domains = (message["include"] as Map<*, *>?)?.get("domains") as List<*>?
                 watched[id] = ids?.toSet()
                 val seen = states.values.filter { (ids == null || it.id in ids) && (domains == null || it.domain in domains) }

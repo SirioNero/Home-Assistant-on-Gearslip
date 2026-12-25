@@ -391,6 +391,24 @@ class TalkTest {
     }
 
     @Test
+    fun `quello che ha dentro può essere scritto in un altro modo`() {
+        val facts = known("switch.a", "switch.b")
+        fun act(parts: Any?, vararg others: Raw): Acting {
+            val group = Raw("switch.a", "off", mapOf("friendly_name" to "Tutte", "entity_id" to parts))
+            return Acting(FakeHome.TOKEN, thing(group.copy(attributes = group.attributes - "entity_id"), facts), Verb.ON, facts) {
+                if (it.allowed(true)) null else Outcome.NOT_ALLOWED
+            }.also { play(it, home(group, *others)) }
+        }
+        val plug = Raw("switch.b", "off")
+        for (parts in listOf("switch.b", "switch.b, switch.c", listOf("switch.b"), "all", "", null, 5, listOf(null, "B 2", "Switch.B"), mapOf("a" to 1))) {
+            assertEquals("$parts", Outcome.DONE, act(parts, plug).outcome)
+        }
+        for (parts in listOf("lock.x", "switch.b, lock.x", "switch.b,switch.cancello", listOf("switch.b lock.x"))) {
+            assertEquals("$parts", Outcome.NOT_ALLOWED, act(parts, plug).outcome)
+        }
+    }
+
+    @Test
     fun `di una cosa entrata in un gruppo dopo si chiede dove sta`() {
         val group = Raw("switch.a", "off", mapOf("friendly_name" to "Tutte", "entity_id" to listOf("switch.b")))
         val facts = known("switch.a")

@@ -123,9 +123,12 @@ data class Raw(val id: String, val state: String, val attributes: Map<String, An
 
     /** Le cose di cui è fatta, se è un gruppo, o quelle che cambia, se è una scena. Uno script non lo dice. */
     val parts: List<String>
-        get() = listOf(attributes["entity_id"], attributes["group_entities"])
-            .flatMap { it as? List<*> ?: listOf(it) }.filterIsInstance<String>().distinct() - id
+        get() = listOf(attributes["entity_id"], attributes["group_entities"]).flatMap { it as? List<*> ?: listOf(it) }
+            .filterIsInstance<String>().flatMap { text -> PART.findAll(text.lowercase()).map { it.value } }.distinct() - id
 }
+
+/** Un entity_id come lo vuole Home Assistant: per uno scritto in un altro modo rifiuta tutta la domanda. */
+private val PART = Regex("""[\da-z]+(_[\da-z]+)*\.[\da-z]+(_[\da-z]+)*""")
 
 /** Quello che serve sapere di una cosa: il resto degli attributi, che può essere lungo, non si tiene. */
 val ATTRIBUTES = setOf(
