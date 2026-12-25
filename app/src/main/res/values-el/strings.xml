@@ -28,4 +28,31 @@
         <item quantity="one">✓ %1$s: Home Assistant %2$s, %3$d οντότητα</item>
         <item quantity="other">✓ %1$s: Home Assistant %2$s, %3$d οντότητες</item>
     </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">Το myGlass μπορεί να βρίσκει τα πράγματα του σπιτιού και να ελέγχει φώτα, ανεμιστήρες, ρολά, συσκευές πολυμέσων και σκούπες</string>
+    <string name="door_find_help">Ονόματα, δωμάτια και καταστάσεις πηγαίνουν στο myGlass, που είναι σε αυτό το τηλέφωνο και δεν έχει πρόσβαση στο δίκτυο. Ό,τι για το Home Assistant είναι πόρτα, πύλη, γκαράζ, κλειδαριά ή συναγερμός φαίνεται εκεί, αλλά δεν ελέγχεται. Λειτουργεί με την επόμενη έκδοση του myGlass.</string>
+    <string name="door_more">Επίσης πρίζες, κλιματισμός, σκηνές, σενάρια και κουμπιά</string>
+    <string name="door_more_help">Μπορούν να κάνουν οτιδήποτε έχετε ρυθμίσει στο Home Assistant, ακόμη και να ανοίξουν μια πύλη ή να απενεργοποιήσουν τον συναγερμό. Στο myGlass ζητούν δεύτερο άγγιγμα.</string>
+    <string name="door_plain">Και με τη διεύθυνση http://</string>
+    <string name="door_plain_help">Με μια διεύθυνση που αρχίζει με http:// το κλειδί του σπιτιού σας ταξιδεύει χωρίς προστασία. Ενεργοποιήστε το μόνο αν αυτή η διεύθυνση είναι προσβάσιμη μόνο από το σπίτι σας ή μέσω του VPN σας.</string>
+    <string name="door_reading">Ανάγνωση των πραγμάτων του σπιτιού…</string>
+    <string name="door_empty">Η λίστα είναι τώρα κενή: για να διαβαστεί ξανά, απενεργοποιήστε και ενεργοποιήστε τον πρώτο διακόπτη.</string>
+    <string name="door_only_http">Η αποθηκευμένη διεύθυνση αρχίζει με http://: ενεργοποιήστε τον παραπάνω διακόπτη ή αποθηκεύστε μία που αρχίζει με https://.</string>
+    <string name="door_last_read">Τελευταία ανάγνωση (%1$s): %2$s</string>
+    <string name="door_never_read">Τελευταία ανάγνωση: καμία ακόμη</string>
+    <string name="door_last_act">Τελευταία εντολή (%1$s): %2$s</string>
+    <string name="door_never_act">Τελευταία εντολή: καμία ακόμη</string>
+    <string name="door_done">εκτελέστηκε</string>
+    <string name="door_sent">στάλθηκε, χωρίς επιβεβαίωση</string>
+    <string name="door_unavailable">αυτό το πράγμα δεν είναι διαθέσιμο</string>
+    <string name="door_not_allowed">δεν επιτρέπεται από εκεί</string>
+    <string name="door_changed">αυτό το πράγμα είχε αλλάξει, δεν στάλθηκε τίποτα</string>
+    <string name="door_no_network">δεν υπάρχει δίκτυο προς το σπίτι</string>
+    <string name="door_no_answer">το σπίτι δεν απαντά</string>
+    <string name="door_refused">το Home Assistant απορρίπτει το διακριτικό: δημιουργήστε νέο και αποθηκεύστε το</string>
+    <string name="door_not_from_here">δεν ελέγχεται από εδώ</string>
+    <plurals name="door_found">
+        <item quantity="one">βρέθηκε %1$d πράγμα</item>
+        <item quantity="other">βρέθηκαν %1$d πράγματα</item>
+    </plurals>
 </resources>

@@ -30,4 +30,33 @@
         <item quantity="many">✓ %1$s: Home Assistant %2$s, %3$d объектов</item>
         <item quantity="other">✓ %1$s: Home Assistant %2$s, %3$d объекта</item>
     </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">myGlass может находить устройства дома и управлять светом, вентиляторами, шторами, медиаплеерами и пылесосами</string>
+    <string name="door_find_help">Названия, комнаты и состояния получает myGlass: оно на этом телефоне и не имеет доступа к сети. То, что для Home Assistant является дверью, воротами, гаражом, замком или сигнализацией, там видно, но управлять этим оттуда нельзя. Работает со следующей версией myGlass.</string>
+    <string name="door_more">Также розетки, климат, сцены, скрипты и кнопки</string>
+    <string name="door_more_help">Они могут делать всё, что вы настроили в Home Assistant, даже открыть ворота или отключить сигнализацию. В myGlass они требуют второго нажатия.</string>
+    <string name="door_plain">Также с адресом http://</string>
+    <string name="door_plain_help">С адресом, который начинается с http://, ключ от вашего дома передаётся без защиты. Включайте это, только если к этому адресу можно подключиться лишь из вашего дома или через ваш VPN.</string>
+    <string name="door_reading">Читаю устройства дома…</string>
+    <string name="door_empty">Список сейчас пуст: чтобы прочитать его снова, выключите и включите первый переключатель.</string>
+    <string name="door_only_http">Сохранённый адрес начинается с http://: включите переключатель выше или сохраните адрес, который начинается с https://.</string>
+    <string name="door_last_read">Последнее чтение (%1$s): %2$s</string>
+    <string name="door_never_read">Последнее чтение: ещё не было</string>
+    <string name="door_last_act">Последняя команда (%1$s): %2$s</string>
+    <string name="door_never_act">Последняя команда: ещё не было</string>
+    <string name="door_done">выполнена</string>
+    <string name="door_sent">отправлена, но не подтверждена</string>
+    <string name="door_unavailable">устройство недоступно</string>
+    <string name="door_not_allowed">оттуда не разрешена</string>
+    <string name="door_changed">устройство изменилось, ничего не отправлено</string>
+    <string name="door_no_network">нет сети, чтобы связаться с домом</string>
+    <string name="door_no_answer">дом не отвечает</string>
+    <string name="door_refused">Home Assistant отклоняет токен: создайте новый и сохраните его</string>
+    <string name="door_not_from_here">отсюда не управляется</string>
+    <plurals name="door_found">
+        <item quantity="one">найдено %1$d устройство</item>
+        <item quantity="few">найдено %1$d устройства</item>
+        <item quantity="many">найдено %1$d устройств</item>
+        <item quantity="other">найдено %1$d устройства</item>
+    </plurals>
 </resources>

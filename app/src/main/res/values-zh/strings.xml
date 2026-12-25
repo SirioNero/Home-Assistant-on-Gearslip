@@ -27,4 +27,30 @@
     <plurals name="status_ok">
         <item quantity="other">✓ %1$s：Home Assistant %2$s，%3$d 个实体</item>
     </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">myGlass 可以查找家中的设备，并控制灯、风扇、窗帘、媒体播放器和扫地机</string>
+    <string name="door_find_help">名称、房间和状态会提供给 myGlass：它就在这部手机上，没有网络访问权限。Home Assistant 中的门、大门、车库、门锁和警报在那里只能查看，不能控制。需要下一个版本的 myGlass。</string>
+    <string name="door_more">还包括插座、空调、场景、脚本和按钮</string>
+    <string name="door_more_help">它们可以执行你在 Home Assistant 中设置的任何操作，甚至打开大门或解除警报。在 myGlass 中需要再点一次确认。</string>
+    <string name="door_plain">也使用 http:// 地址</string>
+    <string name="door_plain_help">使用以 http:// 开头的地址时，你家的钥匙会在没有保护的情况下传输。只有当该地址只能从你家或通过你的 VPN 访问时才打开。</string>
+    <string name="door_reading">正在读取家中的设备…</string>
+    <string name="door_empty">列表现在是空的：要重新读取，请关闭再打开第一个开关。</string>
+    <string name="door_only_http">保存的地址以 http:// 开头：请打开上面的开关，或保存一个以 https:// 开头的地址。</string>
+    <string name="door_last_read">上次读取（%1$s）：%2$s</string>
+    <string name="door_never_read">上次读取：尚无</string>
+    <string name="door_last_act">上次命令（%1$s）：%2$s</string>
+    <string name="door_never_act">上次命令：尚无</string>
+    <string name="door_done">已完成</string>
+    <string name="door_sent">已发送，未确认</string>
+    <string name="door_unavailable">该设备不可用</string>
+    <string name="door_not_allowed">不允许从那里控制</string>
+    <string name="door_changed">该设备已变化，没有发送任何内容</string>
+    <string name="door_no_network">没有可以连接到家中的网络</string>
+    <string name="door_no_answer">家中没有响应</string>
+    <string name="door_refused">Home Assistant 拒绝了令牌：请创建新的令牌并保存</string>
+    <string name="door_not_from_here">此处不可控制</string>
+    <plurals name="door_found">
+        <item quantity="other">找到 %1$d 个设备</item>
+    </plurals>
 </resources>

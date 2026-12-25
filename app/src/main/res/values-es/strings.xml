@@ -28,4 +28,31 @@
         <item quantity="one">✓ %1$s: Home Assistant %2$s, %3$d entidad</item>
         <item quantity="other">✓ %1$s: Home Assistant %2$s, %3$d entidades</item>
     </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">myGlass puede encontrar las cosas de casa y manejar luces, ventiladores, persianas, reproductores y aspiradoras</string>
+    <string name="door_find_help">Los nombres, las habitaciones y los estados van a myGlass, que está en este teléfono y no tiene acceso a la red. Lo que para Home Assistant es una puerta, una verja, un garaje, una cerradura o una alarma allí se ve, pero no se maneja. Funciona con la próxima versión de myGlass.</string>
+    <string name="door_more">También enchufes, clima, escenas, scripts y botones</string>
+    <string name="door_more_help">Pueden hacer cualquier cosa que hayas programado en Home Assistant, incluso abrir una verja o quitar la alarma. En myGlass piden un segundo toque.</string>
+    <string name="door_plain">También con la dirección http://</string>
+    <string name="door_plain_help">Con una dirección que empieza por http:// la llave de tu casa viaja sin protección. Actívalo solo si a esa dirección se llega únicamente desde tu casa o por tu VPN.</string>
+    <string name="door_reading">Leyendo las cosas de casa…</string>
+    <string name="door_empty">Ahora la lista está vacía: para leerla de nuevo, desactiva y activa el primer interruptor.</string>
+    <string name="door_only_http">La dirección guardada empieza por http://: activa el interruptor de arriba, o guarda una que empiece por https://.</string>
+    <string name="door_last_read">Última lectura (%1$s): %2$s</string>
+    <string name="door_never_read">Última lectura: ninguna todavía</string>
+    <string name="door_last_act">Última orden (%1$s): %2$s</string>
+    <string name="door_never_act">Última orden: ninguna todavía</string>
+    <string name="door_done">hecha</string>
+    <string name="door_sent">enviada, sin confirmar</string>
+    <string name="door_unavailable">esa cosa no está disponible</string>
+    <string name="door_not_allowed">desde allí no se maneja</string>
+    <string name="door_changed">esa cosa había cambiado, no se ha enviado nada</string>
+    <string name="door_no_network">no hay una red para llegar a casa</string>
+    <string name="door_no_answer">la casa no responde</string>
+    <string name="door_refused">Home Assistant rechaza el token: crea uno nuevo y guárdalo</string>
+    <string name="door_not_from_here">no se maneja desde aquí</string>
+    <plurals name="door_found">
+        <item quantity="one">%1$d cosa encontrada</item>
+        <item quantity="other">%1$d cosas encontradas</item>
+    </plurals>
 </resources>

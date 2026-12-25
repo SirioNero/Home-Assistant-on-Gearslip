@@ -3,6 +3,7 @@
     <string name="app_name" translatable="false">Plancia</string>
     <string name="hint_home" translatable="false">http://homeassistant.local:8123</string>
     <string name="status_failed" translatable="false">✗ %1$s: %2$s</string>
+    <string name="door_title" translatable="false">myGlass</string>
     <string name="tagline">Home Assistant on your car screen, through Gearslip.</string>
     <string name="label_language">Language</string>
     <string name="label_home">Home address</string>
@@ -30,5 +31,32 @@
     <plurals name="status_ok">
         <item quantity="one">✓ %1$s: Home Assistant %2$s, %3$d entity</item>
         <item quantity="other">✓ %1$s: Home Assistant %2$s, %3$d entities</item>
+    </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums</string>
+    <string name="door_find_help">Names, rooms and states go to myGlass, which is on this phone and has no network access. What Home Assistant knows as a door, a gate, a garage, a lock or an alarm can be seen there, but not controlled. It works with the next version of myGlass.</string>
+    <string name="door_more">Also plugs, climate, scenes, scripts and buttons</string>
+    <string name="door_more_help">They can do anything you have set up in Home Assistant, even open a gate or turn off the alarm. In myGlass they ask for a second touch.</string>
+    <string name="door_plain">Also with the http:// address</string>
+    <string name="door_plain_help">With an address that starts with http:// the key to your home travels unprotected. Turn this on only if that address can be reached only from your home or through your VPN.</string>
+    <string name="door_reading">Reading the things in your home…</string>
+    <string name="door_empty">The list is empty now: to read it again, turn the first switch off and on.</string>
+    <string name="door_only_http">The saved address starts with http://: turn on the switch above, or save one that starts with https://.</string>
+    <string name="door_last_read">Last reading (%1$s): %2$s</string>
+    <string name="door_never_read">Last reading: none yet</string>
+    <string name="door_last_act">Last command (%1$s): %2$s</string>
+    <string name="door_never_act">Last command: none yet</string>
+    <string name="door_done">done</string>
+    <string name="door_sent">sent, not confirmed</string>
+    <string name="door_unavailable">that thing is not available</string>
+    <string name="door_not_allowed">not allowed from there</string>
+    <string name="door_changed">that thing had changed, nothing was sent</string>
+    <string name="door_no_network">no network to reach your home</string>
+    <string name="door_no_answer">your home does not answer</string>
+    <string name="door_refused">Home Assistant refuses the token: create a new one and save it</string>
+    <string name="door_not_from_here">not controlled from here</string>
+    <plurals name="door_found">
+        <item quantity="one">%1$d thing found</item>
+        <item quantity="other">%1$d things found</item>
     </plurals>
 </resources>

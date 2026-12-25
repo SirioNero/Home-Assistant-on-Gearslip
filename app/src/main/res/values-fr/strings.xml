@@ -28,4 +28,31 @@
         <item quantity="one">✓ %1$s : Home Assistant %2$s, %3$d entité</item>
         <item quantity="other">✓ %1$s : Home Assistant %2$s, %3$d entités</item>
     </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">myGlass peut trouver les éléments de votre maison et commander lumières, ventilateurs, volets, lecteurs multimédias et aspirateurs</string>
+    <string name="door_find_help">Les noms, les pièces et les états vont à myGlass, qui est sur ce téléphone et n’a pas accès au réseau. Ce qui est pour Home Assistant une porte, un portail, un garage, une serrure ou une alarme s’y voit, mais ne s’y commande pas. Fonctionne avec la prochaine version de myGlass.</string>
+    <string name="door_more">Aussi les prises, le climat, les scènes, les scripts et les boutons</string>
+    <string name="door_more_help">Ils peuvent faire tout ce que vous avez programmé dans Home Assistant, même ouvrir un portail ou désactiver l’alarme. Dans myGlass, ils demandent un second appui.</string>
+    <string name="door_plain">Aussi avec l’adresse http://</string>
+    <string name="door_plain_help">Avec une adresse qui commence par http://, la clé de votre maison voyage sans protection. N’activez ceci que si cette adresse n’est accessible que depuis chez vous ou par votre VPN.</string>
+    <string name="door_reading">Lecture des éléments de votre maison…</string>
+    <string name="door_empty">La liste est vide pour le moment : pour la relire, désactivez puis réactivez le premier interrupteur.</string>
+    <string name="door_only_http">L’adresse enregistrée commence par http:// : activez l’interrupteur ci-dessus, ou enregistrez-en une qui commence par https://.</string>
+    <string name="door_last_read">Dernière lecture (%1$s) : %2$s</string>
+    <string name="door_never_read">Dernière lecture : aucune pour le moment</string>
+    <string name="door_last_act">Dernière commande (%1$s) : %2$s</string>
+    <string name="door_never_act">Dernière commande : aucune pour le moment</string>
+    <string name="door_done">exécutée</string>
+    <string name="door_sent">envoyée, non confirmée</string>
+    <string name="door_unavailable">cet élément n’est pas disponible</string>
+    <string name="door_not_allowed">pas permise de là-bas</string>
+    <string name="door_changed">cet élément avait changé, rien n’a été envoyé</string>
+    <string name="door_no_network">aucun réseau pour joindre la maison</string>
+    <string name="door_no_answer">la maison ne répond pas</string>
+    <string name="door_refused">Home Assistant refuse le jeton : créez-en un nouveau et enregistrez-le</string>
+    <string name="door_not_from_here">pas commandable d’ici</string>
+    <plurals name="door_found">
+        <item quantity="one">%1$d élément trouvé</item>
+        <item quantity="other">%1$d éléments trouvés</item>
+    </plurals>
 </resources>

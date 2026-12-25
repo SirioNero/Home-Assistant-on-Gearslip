@@ -28,4 +28,31 @@
         <item quantity="one">✓ %1$s: Home Assistant %2$s, %3$d Entität</item>
         <item quantity="other">✓ %1$s: Home Assistant %2$s, %3$d Entitäten</item>
     </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">myGlass darf die Dinge in deinem Zuhause finden und Lampen, Ventilatoren, Rollläden, Mediaplayer und Staubsauger steuern</string>
+    <string name="door_find_help">Namen, Räume und Zustände gehen an myGlass, das auf diesem Handy ist und keinen Netzzugang hat. Was für Home Assistant eine Tür, ein Tor, eine Garage, ein Schloss oder eine Alarmanlage ist, ist dort zu sehen, aber nicht zu bedienen. Funktioniert mit der nächsten Version von myGlass.</string>
+    <string name="door_more">Auch Steckdosen, Klima, Szenen, Skripte und Tasten</string>
+    <string name="door_more_help">Sie können alles tun, was du in Home Assistant eingerichtet hast, auch ein Tor öffnen oder den Alarm ausschalten. In myGlass verlangen sie ein zweites Tippen.</string>
+    <string name="door_plain">Auch mit der http://-Adresse</string>
+    <string name="door_plain_help">Bei einer Adresse, die mit http:// beginnt, reist der Schlüssel zu deinem Zuhause ungeschützt. Schalte das nur ein, wenn diese Adresse nur von zu Hause oder über dein VPN erreichbar ist.</string>
+    <string name="door_reading">Die Dinge in deinem Zuhause werden gelesen…</string>
+    <string name="door_empty">Die Liste ist gerade leer: Um sie neu zu lesen, schalte den ersten Schalter aus und wieder ein.</string>
+    <string name="door_only_http">Die gespeicherte Adresse beginnt mit http://: Schalte den Schalter hier darüber ein oder speichere eine, die mit https:// beginnt.</string>
+    <string name="door_last_read">Letztes Lesen (%1$s): %2$s</string>
+    <string name="door_never_read">Letztes Lesen: noch keines</string>
+    <string name="door_last_act">Letzter Befehl (%1$s): %2$s</string>
+    <string name="door_never_act">Letzter Befehl: noch keiner</string>
+    <string name="door_done">ausgeführt</string>
+    <string name="door_sent">gesendet, nicht bestätigt</string>
+    <string name="door_unavailable">das Gerät ist nicht verfügbar</string>
+    <string name="door_not_allowed">von dort nicht erlaubt</string>
+    <string name="door_changed">das Gerät hatte sich geändert, nichts wurde gesendet</string>
+    <string name="door_no_network">kein Netz, über das dein Zuhause erreichbar ist</string>
+    <string name="door_no_answer">dein Zuhause antwortet nicht</string>
+    <string name="door_refused">Home Assistant lehnt das Token ab: Erstelle ein neues und speichere es</string>
+    <string name="door_not_from_here">von hier nicht bedienbar</string>
+    <plurals name="door_found">
+        <item quantity="one">%1$d Ding gefunden</item>
+        <item quantity="other">%1$d Dinge gefunden</item>
+    </plurals>
 </resources>

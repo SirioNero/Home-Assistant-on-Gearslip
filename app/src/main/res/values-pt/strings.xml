@@ -28,4 +28,31 @@
         <item quantity="one">✓ %1$s: Home Assistant %2$s, %3$d entidade</item>
         <item quantity="other">✓ %1$s: Home Assistant %2$s, %3$d entidades</item>
     </plurals>
+    <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
+    <string name="door_find">O myGlass pode encontrar as coisas da casa e controlar luzes, ventiladores, persianas, reprodutores de mídia e aspiradores</string>
+    <string name="door_find_help">Nomes, cômodos e estados vão para o myGlass, que está neste celular e não tem acesso à rede. O que para o Home Assistant é uma porta, um portão, uma garagem, uma fechadura ou um alarme aparece lá, mas não é controlado de lá. Funciona com a próxima versão do myGlass.</string>
+    <string name="door_more">Também tomadas, clima, cenas, scripts e botões</string>
+    <string name="door_more_help">Eles podem fazer qualquer coisa que você tenha programado no Home Assistant, até abrir um portão ou desligar o alarme. No myGlass pedem um segundo toque.</string>
+    <string name="door_plain">Também com o endereço http://</string>
+    <string name="door_plain_help">Com um endereço que começa com http:// a chave da sua casa viaja sem proteção. Ative só se esse endereço puder ser acessado apenas da sua casa ou pela sua VPN.</string>
+    <string name="door_reading">Lendo as coisas da casa…</string>
+    <string name="door_empty">A lista está vazia agora: para ler de novo, desligue e ligue o primeiro interruptor.</string>
+    <string name="door_only_http">O endereço salvo começa com http://: ligue o interruptor acima ou salve um que comece com https://.</string>
+    <string name="door_last_read">Última leitura (%1$s): %2$s</string>
+    <string name="door_never_read">Última leitura: nenhuma ainda</string>
+    <string name="door_last_act">Último comando (%1$s): %2$s</string>
+    <string name="door_never_act">Último comando: nenhum ainda</string>
+    <string name="door_done">feito</string>
+    <string name="door_sent">enviado, mas não confirmado</string>
+    <string name="door_unavailable">essa coisa não está disponível</string>
+    <string name="door_not_allowed">de lá não é permitido</string>
+    <string name="door_changed">essa coisa tinha mudado, nada foi enviado</string>
+    <string name="door_no_network">não há uma rede para chegar em casa</string>
+    <string name="door_no_answer">a casa não responde</string>
+    <string name="door_refused">o Home Assistant recusa o token: crie um novo e salve-o</string>
+    <string name="door_not_from_here">não se controla daqui</string>
+    <plurals name="door_found">
+        <item quantity="one">%1$d coisa encontrada</item>
+        <item quantity="other">%1$d coisas encontradas</item>
+    </plurals>
 </resources>
