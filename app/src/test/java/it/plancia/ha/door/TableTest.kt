@@ -191,7 +191,8 @@ class TableTest {
     @Test
     fun `lo stato è un codice del patto, o le parole di Home Assistant`() {
         val codes = setOf("on", "off", "open", "closed", "opening", "closing", "locked", "unlocked", "locking", "unlocking", "jammed",
-            "playing", "paused", "idle", "home", "away", "cleaning", "docked", "returning", "unavailable")
+            "playing", "paused", "idle", "home", "away", "cleaning", "docked", "returning", "disarmed", "arming", "armed", "armed_home",
+            "armed_away", "armed_night", "pending", "disarming", "triggered", "unavailable")
         fun check(id: String, deviceClass: String?, vararg states: Pair<String, String?>) {
             for ((state, code) in states) {
                 val now = now(raw(id, state, deviceClass))
@@ -212,7 +213,8 @@ class TableTest {
         check("vacuum.x", null, "cleaning" to "cleaning", "docked" to "docked", "returning" to "returning", "idle" to "idle",
             "paused" to "paused", "error" to null)
         check("climate.x", null, "off" to "off", "heat" to "on", "cool" to "on", "auto" to "on")
-        check("alarm_control_panel.x", null, "disarmed" to null, "armed_away" to null, "triggered" to null)
+        check("alarm_control_panel.x", null, "disarmed" to "disarmed", "armed_away" to "armed_away", "armed_vacation" to "armed",
+            "triggered" to "triggered", "boh" to null)
         for (it in listOf("door", "window", "opening", "garage_door")) check("binary_sensor.x", it, "on" to "open", "off" to "closed")
         // Una serratura aperta per il suo sensore è "on": detto così sembrerebbe chiusa.
         check("binary_sensor.x", "lock", "on" to "unlocked", "off" to "locked")
@@ -228,6 +230,22 @@ class TableTest {
         for (state in listOf("locked", "unlocked", "locking", "unlocking", "jammed", "open", "opening")) {
             val row = row(raw("lock.x", state))
             assertEquals(state, state, row["state"])
+            assertNull(state, row["value"])
+            assertNull(state, row["verb"])
+        }
+    }
+
+    @Test
+    fun `un allarme dice com'è coi codici del patto, mai con le parole di Home Assistant`() {
+        // Tutti gli stati di un allarme in Home Assistant (AlarmControlPanelState): un modo che il patto non ha è solo inserito.
+        val states = mapOf(
+            "disarmed" to "disarmed", "arming" to "arming", "armed_home" to "armed_home", "armed_away" to "armed_away",
+            "armed_night" to "armed_night", "armed_vacation" to "armed", "armed_custom_bypass" to "armed", "pending" to "pending",
+            "disarming" to "disarming", "triggered" to "triggered",
+        )
+        for ((state, code) in states) {
+            val row = row(raw("alarm_control_panel.x", state))
+            assertEquals(state, code, row["state"])
             assertNull(state, row["value"])
             assertNull(state, row["verb"])
         }

@@ -225,7 +225,7 @@ fun nowOf(kind: Kind, raw: Raw): Now {
         Kind.MEDIA -> if (raw.state == "buffering") "playing" else raw.state.takeIf { it in setOf("playing", "paused", "idle", "on", "off") }
         Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused") }
         Kind.SENSOR -> sensorCode(raw)
-        Kind.ALARM -> null
+        Kind.ALARM -> alarmCode(raw.state)
         // Lo stato è l'ora dell'ultima volta: non dice com'è la cosa.
         Kind.SCENE, Kind.BUTTON -> return Now()
     }
@@ -234,6 +234,18 @@ fun nowOf(kind: Kind, raw: Raw): Now {
     if (number != null) return Now(number = number, unit = tidy(raw.attributes["unit_of_measurement"] as? String, UNIT))
     return Now(value = tidy(raw.state, VALUE))
 }
+
+/**
+ * Gli stati di un allarme in Home Assistant hanno tutti un codice del patto: un modo che il patto non ha (in vacanza,
+ * personalizzato) è solo inserito.
+ */
+private fun alarmCode(state: String): String? = when {
+    state in ALARM -> state
+    state.startsWith("armed_") -> "armed"
+    else -> null
+}
+
+private val ALARM = setOf("disarmed", "arming", "armed_home", "armed_away", "armed_night", "pending", "disarming", "triggered")
 
 /** Per un sensore acceso vuol dire una cosa diversa per ogni classe: per una serratura, che non è chiusa. */
 private fun sensorCode(raw: Raw): String? {
