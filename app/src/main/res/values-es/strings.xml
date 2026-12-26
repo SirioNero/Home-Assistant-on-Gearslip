@@ -30,7 +30,7 @@
     </plurals>
     <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
     <string name="door_find">myGlass puede encontrar las cosas de casa y manejar luces, ventiladores, persianas, reproductores y aspiradoras</string>
-    <string name="door_find_help">Los nombres, las habitaciones y los estados van a myGlass, que está en este teléfono y no llega a tu casa por la red. Lo que para Home Assistant es una puerta, una verja, un garaje, una cerradura o una alarma allí se ve, pero no se maneja. Funciona con myGlass 0.6 o posterior. Las habitaciones, con sus luces y su música, y las personas de tu casa llegan con myGlass 0.8.</string>
+    <string name="door_find_help">Los nombres, las habitaciones y los estados van a myGlass, que está en este teléfono y no llega a tu casa por la red. Lo que para Home Assistant es una puerta, una verja, un garaje, una cerradura o una alarma allí se ve, pero no se maneja. Funciona con myGlass 0.6 o posterior. Las habitaciones, con sus luces y su música, y las personas de tu casa llegan con myGlass 0.7.</string>
     <string name="door_more">También enchufes, clima, escenas, scripts y botones</string>
     <string name="door_more_help">Pueden hacer cualquier cosa que hayas programado en Home Assistant, incluso abrir una verja o quitar la alarma. En myGlass piden un segundo toque.</string>
     <string name="door_plain">También con la dirección http://</string>

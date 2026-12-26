@@ -34,7 +34,7 @@
     </plurals>
     <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
     <string name="door_find">myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums</string>
-    <string name="door_find_help">Names, rooms and states go to myGlass, which is on this phone and does not reach your home over the network. What Home Assistant knows as a door, a gate, a garage, a lock or an alarm can be seen there, but not controlled. It works with myGlass 0.6 or later. Rooms, with their lights and music, and the people in your home come with myGlass 0.8.</string>
+    <string name="door_find_help">Names, rooms and states go to myGlass, which is on this phone and does not reach your home over the network. What Home Assistant knows as a door, a gate, a garage, a lock or an alarm can be seen there, but not controlled. It works with myGlass 0.6 or later. Rooms, with their lights and music, and the people in your home come with myGlass 0.7.</string>
     <string name="door_more">Also plugs, climate, scenes, scripts and buttons</string>
     <string name="door_more_help">They can do anything you have set up in Home Assistant, even open a gate or turn off the alarm. In myGlass they ask for a second touch.</string>
     <string name="door_plain">Also with the http:// address</string>
