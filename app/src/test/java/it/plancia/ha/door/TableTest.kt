@@ -161,8 +161,8 @@ class TableTest {
         check("cover.x", Verb.OPEN, "open opening", "closed closing")
         check("cover.x", Verb.CLOSE, "closed closing", "open opening")
         check("cover.x", Verb.STOP, "open closed", "opening closing")
-        check("media_player.x", Verb.PLAY, "playing buffering", "paused idle off on")
-        check("media_player.x", Verb.PAUSE, "paused idle off", "playing buffering on")
+        check("media_player.x", Verb.PLAY, "playing buffering", "paused idle off on standby")
+        check("media_player.x", Verb.PAUSE, "paused idle off standby", "playing buffering on")
         check("vacuum.x", Verb.START, "cleaning", "docked idle paused returning error")
         check("vacuum.x", Verb.DOCK, "docked returning", "cleaning idle paused error")
         check("climate.x", Verb.ON, "heat cool auto", "off")
@@ -209,7 +209,7 @@ class TableTest {
         check("lock.x", null, "locked" to "locked", "unlocked" to "unlocked", "locking" to "locking", "unlocking" to "unlocking",
             "jammed" to "jammed", "open" to "open", "opening" to "opening", "boh" to null)
         check("media_player.x", null, "playing" to "playing", "buffering" to "playing", "paused" to "paused", "idle" to "idle",
-            "off" to "off", "on" to "on", "standby" to null)
+            "off" to "off", "on" to "on", "standby" to "off", "boh" to null)
         check("vacuum.x", null, "cleaning" to "cleaning", "docked" to "docked", "returning" to "returning", "idle" to "idle",
             "paused" to "paused", "error" to "error", "boh" to null)
         check("climate.x", null, "off" to "off", "heat" to "on", "cool" to "on", "auto" to "on")
@@ -259,6 +259,16 @@ class TableTest {
             assertEquals(state, state, row["state"])
             assertNull(state, row["value"])
         }
+    }
+
+    @Test
+    fun `un lettore in standby per chi guarda è spento`() {
+        val standby = raw("media_player.x", "standby")
+        assertEquals(Now(state = "off"), now(standby))
+        assertNull(offer(standby))
+        // Come uno spento, è già dove lo porterebbe una pausa: non si manda niente.
+        assertTrue(arrived(Kind.MEDIA, Verb.PAUSE, standby))
+        assertFalse(arrived(Kind.MEDIA, Verb.PLAY, standby))
     }
 
     @Test

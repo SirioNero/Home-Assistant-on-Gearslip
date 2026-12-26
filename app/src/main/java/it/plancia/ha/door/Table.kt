@@ -196,7 +196,7 @@ fun arrived(kind: Kind, verb: Verb, raw: Raw): Boolean {
         Verb.CLOSE -> raw.state == "closed" || raw.state == "closing"
         Verb.STOP -> raw.state == "open" || raw.state == "closed"
         Verb.PLAY -> raw.state == "playing" || raw.state == "buffering"
-        Verb.PAUSE -> raw.state == "paused" || raw.state == "idle" || raw.state == "off"
+        Verb.PAUSE -> raw.state == "paused" || raw.state == "idle" || raw.state == "off" || raw.state == "standby"
         Verb.START -> raw.state == "cleaning"
         Verb.DOCK -> raw.state == "returning" || raw.state == "docked"
         Verb.RUN, Verb.PRESS -> false
@@ -222,7 +222,12 @@ fun nowOf(kind: Kind, raw: Raw): Now {
         Kind.BLIND, Kind.GARAGE, Kind.GATE, Kind.DOOR -> raw.state.takeIf { it in setOf("open", "closed", "opening", "closing") }
         // Tutti gli stati di una serratura in Home Assistant: aperta e in apertura solo per quelle che aprono anche la porta.
         Kind.LOCK -> raw.state.takeIf { it in setOf("locked", "unlocked", "locking", "unlocking", "jammed", "open", "opening") }
-        Kind.MEDIA -> if (raw.state == "buffering") "playing" else raw.state.takeIf { it in setOf("playing", "paused", "idle", "on", "off") }
+        // Per chi guarda, un lettore che si carica suona già, e uno in standby è spento.
+        Kind.MEDIA -> when (raw.state) {
+            "buffering" -> "playing"
+            "standby" -> "off"
+            else -> raw.state.takeIf { it in setOf("playing", "paused", "idle", "on", "off") }
+        }
         // Tutti gli stati di un aspirapolvere in Home Assistant: error è fermo, e aspetta qualcuno.
         Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused", "error") }
         Kind.SENSOR -> sensorCode(raw)
