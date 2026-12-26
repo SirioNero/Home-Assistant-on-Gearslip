@@ -221,6 +221,18 @@ class Reading(token: String, private val known: Facts?) : Talk(token) {
     private var everything = false
 }
 
+/** Un comando: com'è andato, e se è partito. */
+abstract class Command(token: String) : Talk(token) {
+    /** Com'è andata; null finché non si sa. */
+    var outcome: Outcome? = null
+        protected set
+
+    /** Il comando è partito. */
+    abstract val sent: Boolean
+
+    override val finished: Boolean get() = outcome != null
+}
+
 /** Il servizio che porta una cosa di [kind] dove dice [verb], con [level] per una barra, e i suoi dati. */
 private fun serviceOf(kind: Kind, verb: Verb, level: Int?): Pair<String, Map<String, Any>> = when {
     verb != Verb.LEVEL || level == null -> verb.service to emptyMap()
@@ -241,17 +253,13 @@ class Acting(
     private val known: Facts,
     private val level: Int? = null,
     private val may: (Thing) -> Outcome?,
-) : Talk(token) {
+) : Command(token) {
     private var live = Live()
     private val registries = Registries { ask(it) }
     private var subscription = 0
     private var asked = emptySet<String>()
     private var command = 0
     private var before: Raw? = null
-
-    /** Com'è andata; null finché non si sa. */
-    var outcome: Outcome? = null
-        private set
 
     /** La riga della cosa com'è adesso; null se non va più nell'elenco. */
     var fresh: Thing? = thing
@@ -261,10 +269,7 @@ class Acting(
     var facts: Facts = known
         private set
 
-    /** Il comando è partito. */
-    val sent: Boolean get() = command != 0
-
-    override val finished: Boolean get() = outcome != null
+    override val sent: Boolean get() = command != 0
 
     /**
      * Quanto possono avere i registri. Chi in Home Assistant sposta un relè nella stanza "Cancello" lo fa perché da qui non si
@@ -365,3 +370,132 @@ class Acting(
     }
 }
 
+/**
+ * Le luci della stanza [room], con un comando solo. [lights] sono quelle che la copia ha in quella stanza: prima si
+ * rileggono, con quello che hanno accanto e dentro, e restano quelle che sono ancora luci di quella stanza e che myGlass
+ * potrebbe comandare una per una ([may] dice null, e hanno un tasto o una barra). Poi a quelle che non sono già dove il
+ * verbo le porta va un servizio per ogni cosa da fare, con tutte insieme, e si guardano arrivare. Per una barra una luce
+ * che si abbassa va a quel punto, una che non si abbassa si accende; a 0 si spengono.
+ */
+class Lighting(
+    token: String,
+    private val room: String,
+    private val lights: List<Thing>,
+    private val verb: Verb,
+    private val level: Int?,
+    private val known: Facts,
+    private val may: (Thing) -> Outcome?,
+) : Command(token) {
+    private var live = Live()
+    private val registries = Registries { ask(it) }
+    private var subscription = 0
+    private var asked = emptySet<String>()
+    private val commands = HashSet<Int>()
+
+    /** Dove deve arrivare ognuna di quelle a cui si è mandato qualcosa. */
+    private var going = emptyMap<String, Verb>()
+
+    /** Le righe delle luci com'erano nella copia e come sono adesso; null per una che non va più nell'elenco. */
+    var fresh: Map<String, Thing?> = emptyMap()
+        private set
+
+    var facts: Facts = known
+        private set
+
+    override val sent: Boolean get() = commands.isNotEmpty()
+
+    private val ids = lights.map { it.id }
+
+    /**
+     * Quali luci sono nella stanza lo dicono i registri: chi in Home Assistant ne sposta una in un'altra stanza vuole che
+     * valga subito. Come per le cose che non sono luci, si rileggono se hanno più di un minuto.
+     */
+    override fun start(now: Long): List<Message> =
+        if (known.cover(ids, now, Facts.MINUTE)) listOf(subscribe()) else registries.questions()
+
+    private fun needed(): Set<String> = ids.flatMapTo(LinkedHashSet()) { id ->
+        everyPart(id) { live[it]?.parts.orEmpty() }.flatMap { listOf(it) + facts.coversBeside(it) }
+    }
+
+    private fun subscribe(): Message {
+        asked = asked + needed()
+        live = Live()
+        return ask("subscribe_entities", "entity_ids" to asked.toList()).also { subscription = it["id"] as Int }
+    }
+
+    override fun answer(id: Int, result: Any?, now: Long): List<Message> {
+        if (!registries.owns(id)) return emptyList()
+        registries.hear(id, result)
+        if (!registries.complete) return emptyList()
+        facts = registries.facts(known.loose + needed(), now)
+        return listOf(subscribe())
+    }
+
+    override fun event(id: Int, event: Message, now: Long): List<Message> {
+        if (id != subscription) return emptyList()
+        live.hear(event)
+        if (!live.ready) return emptyList()
+        if (!sent) return settle(now)
+        fresh = rows(now)
+        if (going.all { (id, verb) -> live[id]?.let { arrived(Kind.LIGHT, verb, it, level) } == true }) outcome = Outcome.DONE
+        return emptyList()
+    }
+
+    private fun settle(now: Long): List<Message> {
+        val needed = needed()
+        return when {
+            asked.containsAll(needed) -> decide(now)
+            registries.idle && !facts.cover(needed, now, Facts.MINUTE) -> registries.questions()
+            registries.idle || registries.complete -> listOf(subscribe())
+            else -> emptyList()
+        }
+    }
+
+    private fun rows(now: Long): Map<String, Thing?> {
+        val around = Around(facts, live::get)
+        return ids.associateWith { id -> live[id]?.let { thingOf(it, facts, around, now) } }
+    }
+
+    /** Dove deve andare questa luce, per quello che ha chiesto chi tocca. */
+    private fun goal(raw: Raw): Verb = when {
+        verb != Verb.LEVEL -> verb
+        level == 0 -> Verb.OFF
+        dims(raw) -> Verb.LEVEL
+        else -> Verb.ON
+    }
+
+    private fun decide(now: Long): List<Message> {
+        fresh = rows(now)
+        val here = fresh.values.filterNotNull().filter { it.kind == Kind.LIGHT && it.room == room }
+        val refusals = here.map(may)
+        val mine = here.filterIndexed { i, light -> refusals[i] == null && (light.offer != null || light.level != null) }
+        val away = mine.mapNotNull { light -> live[light.id]?.takeUnless { arrived(Kind.LIGHT, goal(it), it, level) } }
+        outcome = when {
+            Outcome.OFF in refusals -> Outcome.OFF
+            here.isEmpty() -> Outcome.CHANGED
+            mine.isEmpty() -> Outcome.NOT_ALLOWED
+            away.isEmpty() -> Outcome.DONE
+            else -> null
+        }
+        if (outcome != null) return emptyList()
+        going = away.associate { it.id to goal(it) }
+        return away.groupBy { goal(it) }.map { (goal, raws) ->
+            val (service, data) = serviceOf(Kind.LIGHT, goal, level.takeIf { goal == Verb.LEVEL })
+            val target = "target" to mapOf("entity_id" to raws.map { it.id })
+            val call = if (data.isEmpty()) ask("call_service", "domain" to "light", "service" to service, target)
+            else ask("call_service", "domain" to "light", "service" to service, "service_data" to data, target)
+            call.also { commands += it["id"] as Int }
+        }
+    }
+
+    override fun refusal(id: Int, code: String?, now: Long): List<Message> {
+        when {
+            id in commands -> outcome = when (code) {
+                "unauthorized", "service_validation_error", "invalid_format" -> Outcome.NOT_ALLOWED
+                else -> Outcome.UNAVAILABLE
+            }
+            id == subscription || registries.owns(id) -> broken = true
+        }
+        return emptyList()
+    }
+}

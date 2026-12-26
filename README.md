@@ -50,7 +50,7 @@ With myCar, which has Plancia built in: to connect to the car wirelessly, myCar 
 
 It’s off until you turn it on in Plancia’s settings, where three switches appear if myGlass is on the phone:
 
-- **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again. A light that dims has a bar, and so does the volume of a media player.
+- **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again. A light that dims has a bar, and so does the volume of a media player; the lights of a room go on, off or to a level together, with one command.
 - **Also plugs, climate, scenes, scripts and buttons.** They can do anything you have set up in Home Assistant, even open a gate or turn off the alarm: that’s why they have a switch of their own, and in myGlass they ask for a second touch.
 - **Also with the http:// address**, which is there only if none of the saved addresses starts with `https://`. With `http://` the token travels unencrypted, and on another network someone else may answer at that address: turn it on only if the address can be reached only from your home or through your VPN. Even then, Plancia never uses it for myGlass on mobile data alone. If there is an `https://` address, what myGlass asks for goes only there.
 
@@ -63,7 +63,7 @@ What Plancia recognizes as a way into your home is in the list, but can’t be c
 
 Nobody can tell what a script or a button with an ordinary name does, though: if it opens the gate, with the second switch on it opens it from myGlass too.
 
-If you move something to another room in Home Assistant, or hide it, the list shows it within an hour, or as soon as you save the settings again. Before controlling a blind, a plug or a scene, though, Plancia checks again where it is and what it belongs to, unless it did so less than a minute ago.
+If you move something to another room in Home Assistant, or hide it, the list shows it within an hour, or as soon as you save the settings again. Before controlling a blind, a plug or a scene, though, Plancia checks again where it is and what it belongs to, and before the lights of a room, which lights are in it, unless it did so less than a minute ago.
 
 Below the switches you can see how the last reading and the last command went. Only myGlass gets an answer: Plancia checks its package name and its signature every time, and on Android 8 it answers no one. What you type in the search never reaches Plancia.
 
@@ -148,7 +148,7 @@ Con myCar, che ha Plancia dentro di sé: per collegarsi all’auto senza fili my
 
 È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono tre interruttori:
 
-- **myGlass può trovare le cose di casa e comandare luci, ventilatori, tapparelle, lettori e aspirapolvere.** Plancia dà a myGlass un elenco con nomi, stanze e stati. Resta sul telefono, e Plancia cancella la sua copia quando spegni l’interruttore o salvi di nuovo le impostazioni. Una luce che si abbassa ha una barra, e così il volume di un lettore.
+- **myGlass può trovare le cose di casa e comandare luci, ventilatori, tapparelle, lettori e aspirapolvere.** Plancia dà a myGlass un elenco con nomi, stanze e stati. Resta sul telefono, e Plancia cancella la sua copia quando spegni l’interruttore o salvi di nuovo le impostazioni. Una luce che si abbassa ha una barra, e così il volume di un lettore; le luci di una stanza si accendono, si spengono o si regolano insieme, con un comando solo.
 - **Anche prese, clima, scene, script e pulsanti.** Possono fare qualsiasi cosa tu abbia programmato in Home Assistant, anche aprire un cancello o togliere l’allarme: per questo hanno un interruttore loro, e in myGlass chiedono un secondo tocco.
 - **Anche con l’indirizzo http://**, che c’è solo se nessuno degli indirizzi salvati comincia con `https://`. Con `http://` il token viaggia in chiaro, e su un’altra rete a quell’indirizzo può rispondere qualcun altro: accendilo solo se quell’indirizzo si raggiunge soltanto da casa tua o dalla tua VPN. Anche acceso, Plancia non lo usa mai per myGlass sulla sola rete mobile. Se c’è un indirizzo `https://`, quello che chiede myGlass passa solo da lì.
 
@@ -161,7 +161,7 @@ Quello che Plancia riconosce come un modo di entrare in casa è nell’elenco, m
 
 Cosa fa uno script o un pulsante con un nome qualunque, però, non lo può sapere nessuno: se apre il cancello, col secondo interruttore acceso lo apre anche da myGlass.
 
-Se in Home Assistant sposti una cosa in un’altra stanza, o la nascondi, l’elenco lo sa entro un’ora, o appena salvi di nuovo le impostazioni. Prima di comandare una tapparella, una presa o una scena, però, Plancia ricontrolla dove sta e di cosa fa parte, a meno che non l’abbia fatto da meno di un minuto.
+Se in Home Assistant sposti una cosa in un’altra stanza, o la nascondi, l’elenco lo sa entro un’ora, o appena salvi di nuovo le impostazioni. Prima di comandare una tapparella, una presa o una scena, però, Plancia ricontrolla dove sta e di cosa fa parte, e prima delle luci di una stanza quali ci sono, a meno che non l’abbia fatto da meno di un minuto.
 
 Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo comando. Plancia risponde solo a myGlass, controllandone ogni volta il nome del pacchetto e la firma, e su Android 8 non risponde a nessuno. Quello che scrivi nella ricerca a Plancia non arriva.
 

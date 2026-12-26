@@ -18,11 +18,15 @@ class FakeHome(private val token: String = TOKEN) {
     val heard: MutableList<Message> = Collections.synchronizedList(ArrayList())
     fun heard(type: String): List<Message> = synchronized(heard) { heard.filter { it["type"] == type } }
 
-    /** I servizi chiesti, come "light.turn_on light.cucina", con i dati dopo ("light.turn_on light.a brightness_pct=40"). */
+    /**
+     * I servizi chiesti, come "light.turn_on light.cucina", con le cose in fila se sono più d'una ("light.turn_off
+     * light.a,light.b") e i dati dopo ("light.turn_on light.a brightness_pct=40").
+     */
     val services: List<String>
         get() = heard("call_service").map { call ->
+            val target = (call["target"] as Map<*, *>)["entity_id"].let { if (it is List<*>) it.joinToString(",") else it }
             val data = (call["service_data"] as Map<*, *>?).orEmpty().entries.joinToString("") { " ${it.key}=${it.value}" }
-            "${call["domain"]}.${call["service"]} ${(call["target"] as Map<*, *>)["entity_id"]}$data"
+            "${call["domain"]}.${call["service"]} $target$data"
         }
 
     /** Non risponde a questi messaggi. */
@@ -89,10 +93,10 @@ class FakeHome(private val token: String = TOKEN) {
             "config/device_registry/list" -> listOf(result(id, devices.toList()))
             "config/area_registry/list" -> listOf(result(id, areas.toList()))
             "call_service" -> {
-                val target = (message["target"] as Map<*, *>)["entity_id"] as String
+                val targets = (message["target"] as Map<*, *>)["entity_id"].let { if (it is List<*>) it.map { one -> one as String } else listOf(it as String) }
                 val data = (message["service_data"] as Map<*, *>?).orEmpty()
                 // Anche per una cosa che non c'è dice di sì.
-                val next = states[target]?.let { service(it, message["service"] as String, data) }.orEmpty()
+                val next = targets.flatMap { target -> states[target]?.let { service(it, message["service"] as String, data) }.orEmpty() }
                 next.flatMap(::become) + result(id, mapOf("context" to mapOf("id" to "x")))
             }
             else -> listOf(mapOf("id" to id, "type" to "result", "success" to false, "error" to mapOf("code" to "unknown_command")))

@@ -39,6 +39,7 @@ class Door : ContentProvider() {
             "hello" -> bundle(house.hello())
             "refresh" -> bundle(mapOf("result" to house.refresh().code))
             "act" -> bundle(house.act(arg, extras?.getString("verb"), extras?.level))
+            "lights" -> bundle(house.lights(arg, extras?.getString("verb"), extras?.level))
             else -> Bundle()
         }
     }

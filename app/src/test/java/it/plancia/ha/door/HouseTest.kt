@@ -58,6 +58,7 @@ class HouseTest {
         assertEquals(mapOf("version" to 1, "what" to "home", "state" to "off", "count" to 0, "stamp" to 0L), house.hello())
         assertEquals(Outcome.OFF, house.refresh())
         assertEquals(mapOf("result" to "off"), house.act("light.cucina", "on"))
+        assertEquals("off", house.lights("a", "on")["result"])
         assertTrue(house.rows().isEmpty())
         house.setMore(true)
         house.setPlain(true)
@@ -946,6 +947,79 @@ class HouseTest {
     }
 
     @Test
+    fun `le luci di una stanza, con un comando solo`() {
+        home.area("a", "Cucina")
+        home.area("b", "Sala")
+        home.add("light.isola", "Isola", "off", area = "a", attributes = mapOf("supported_color_modes" to listOf("brightness")))
+        home.add("light.pensile", "Pensile", "on", area = "a", attributes = mapOf("supported_color_modes" to listOf("onoff")))
+        home.add("light.rotta", "Rotta", "unavailable", area = "a")
+        home.add("light.sala", "Sala", "off", area = "b")
+        home.add("switch.cucina", "Presa cucina", "off", area = "a")
+        // Sul dispositivo che apre il garage, anche se è nella stessa stanza: mai.
+        home.device("g", "Apriporta", area = "a")
+        home.add("cover.garage", "Garage", "closed", "garage", device = "g")
+        home.add("light.apriporta", "Luce apriporta", "off", device = "g")
+        house.setOn(true)
+        house.setMore(true)
+        house.refresh()
+        assertEquals(listOf("Cucina", "a"), row("light.isola").run { listOf(get("room"), get("room_id")) })
+        fun targets() = home.heard("call_service").last().let { call -> ((call["target"] as Map<*, *>)["entity_id"] as List<*>).toSet() }
+        val on = house.lights("a", "on")
+        assertEquals("done", on["result"])
+        assertTrue(on["at"] as Long in phone.time() - 1_000..phone.time())
+        assertEquals("una chiamata sola, per quella che non era già accesa", listOf("light.turn_on light.isola"), home.services)
+        phone.ahead += 1_000
+        assertEquals("done", house.lights("a", "level", 30)["result"])
+        assertEquals("quella che si abbassa va a quel punto, quella che non si abbassa è già accesa", "light.turn_on light.isola brightness_pct=30", home.services.last())
+        phone.ahead += 1_000
+        assertEquals("done", house.lights("a", "off")["result"])
+        assertEquals(setOf("light.isola", "light.pensile"), targets())
+        assertEquals(3, home.services.size)
+        assertEquals("la copia lo sa", listOf("off", "off", 0), listOf(row("light.isola")["state"], row("light.pensile")["state"], row("light.isola")["level"]))
+        assertEquals(listOf("off", "off", "off"), listOf(row("light.sala")["state"], row("switch.cucina")["state"], row("light.apriporta")["state"]))
+        phone.ahead += 1_000
+        assertEquals("già spente: niente da mandare", "done", house.lights("a", "off")["result"])
+        phone.ahead += 1_000
+        assertEquals("done", house.lights("a", "level", 0)["result"])
+        assertEquals(3, home.services.size)
+        // Una stanza senza luci, una le cui luci non si comandano, verbi e numeri che non vanno.
+        home.area("c", "Cantina")
+        home.add("light.cantina", "Cantina", "unavailable", area = "c")
+        house.refresh(now = true)
+        phone.ahead += 1_000
+        assertEquals("changed", house.lights("z", "on")["result"])
+        assertEquals("not_allowed", house.lights("c", "on")["result"])
+        for ((verb, level) in listOf("play" to null, "level" to null, "level" to 101, "on" to 30, "toggle" to null, null to null)) {
+            phone.ahead += 1_000
+            assertEquals("$verb $level", "not_allowed", house.lights("a", verb, level)["result"])
+        }
+        assertEquals(3, home.services.size)
+        house.setOn(false)
+        assertEquals("off", house.lights("a", "on")["result"])
+    }
+
+    @Test
+    fun `una luce spostata in un'altra stanza non si accende con quella di prima`() {
+        home.area("a", "Cucina")
+        home.area("b", "Sala")
+        home.add("light.isola", "Isola", "off", area = "a")
+        home.add("light.pensile", "Pensile", "off", area = "a")
+        house.setOn(true)
+        house.refresh()
+        home.entities.replaceAll { if (it["ei"] == "light.pensile") it + ("ai" to "b") else it }
+        // Dopo un minuto i registri si rileggono: la luce è già nell'altra stanza.
+        phone.ahead += 61_000
+        assertEquals("done", house.lights("a", "on")["result"])
+        assertEquals(listOf("light.turn_on light.isola"), home.services)
+        assertEquals("b", row("light.pensile")["room_id"])
+        assertEquals("la copia lo sa", "Sala", row("light.pensile")["room"])
+        // Un comando dopo l'altro non li rilegge ogni volta.
+        phone.ahead += 1_000
+        house.lights("a", "off")
+        assertEquals(2, home.heard("config/area_registry/list").size)
+    }
+
+    @Test
     fun `chi vive in casa si vede, e non si comanda`() {
         home.area("a", "Cucina")
         home.add("person.ginevra", "Ginevra", "Palestra", area = "a")
@@ -975,6 +1049,8 @@ class HouseTest {
         house.setOn(true)
         house.setMore(true)
         house.refresh()
+        assertEquals("done", house.lights("a", "level", 30)["result"])
+        phone.ahead += 1_000
         assertEquals("done", act("light.ornitorinco", "on"))
         house.act("switch.ornitorinco_cancello", "on")
         house.act("light.mai_vista_ornitorinco", "on")

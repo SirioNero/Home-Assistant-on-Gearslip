@@ -259,29 +259,70 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     /** Un numero solo con una barra, e solo intero da 0 a 100: da una myGlass più vecchia non arriva mai. */
     private fun fits(verb: Verb, level: Any?): Boolean = if (verb == Verb.LEVEL) level is Int && level in 0..100 else level == null
 
+    /** Gli interruttori si guardano quando si decide: possono essere cambiati mentre ci si collegava. */
+    private val may = { seen: Thing ->
+        when {
+            !on -> Outcome.OFF
+            !seen.allowed(more) -> Outcome.NOT_ALLOWED
+            else -> null
+        }
+    }
+
     private suspend fun command(account: Account, turn: Int, facts: Facts, thing: Thing, verb: Verb, level: Int?): Reply {
         val until = phone.uptime() + times.act
         val reach = if (silent()) phone.uptime() + times.short else until
-        // Gli interruttori si guardano quando si decide: possono essere cambiati mentre ci si collegava.
-        val may = { seen: Thing ->
-            when {
-                !on -> Outcome.OFF
-                !seen.allowed(more) -> Outcome.NOT_ALLOWED
-                else -> null
-            }
-        }
         var fresh: Thing? = thing
         val outcome = through(account, reach, { Acting(account.token, thing, verb, facts, level, may) }) { talk, line ->
             watch(talk, line, until, if (thing.kind == Kind.BLIND) times.watchBlind else times.watch).also {
                 fresh = talk.fresh
-                keep(owner(account), turn, thing.id, talk)
+                keep(owner(account), turn, mapOf(thing.id to talk.fresh), talk.facts)
             }
         }
         return Reply(outcome, fresh)
     }
 
+    /**
+     * Fa il comando [code] su tutte le luci della stanza [room], quelle che myGlass può comandare una per una: un comando solo,
+     * che occupa la porta come gli altri. L'esito, e l'ora.
+     */
+    fun lights(room: String?, code: String?, level: Any? = null): Map<String, Any?> {
+        val turn = shelf.turn
+        val account = phone.account()
+        val shut = shut(account)
+        val outcome = shut ?: lights(account, turn, room, Verb.of(code), level)
+        if (shut == null && outcome != Outcome.BUSY && turn == shelf.turn) {
+            shelf.note { it.copy(act = Mark(phone.time(), outcome)) }
+            phone.log("myGlass, luci di una stanza: ${outcome.code}")
+        }
+        return mapOf("result" to outcome.code, "at" to phone.time())
+    }
+
+    private fun lights(account: Account, turn: Int, room: String?, verb: Verb?, level: Any?): Outcome {
+        if (verb !in setOf(Verb.ON, Verb.OFF, Verb.LEVEL) || !fits(verb!!, level)) return Outcome.NOT_ALLOWED
+        val copy = shelf.copy(owner(account))
+        val lights = copy?.things.orEmpty().filter { it.kind == Kind.LIGHT && it.room == room && room != null }
+        if (copy == null || lights.isEmpty()) return Outcome.CHANGED
+        if (!acting.compareAndSet(false, true)) return Outcome.BUSY
+        return try {
+            if (!pace.take("stanza $room", phone.uptime())) Outcome.BUSY
+            else runBlocking { lighting(account, turn, copy.facts, room!!, lights, verb, level as Int?) }
+        } finally {
+            acting.set(false)
+        }
+    }
+
+    private suspend fun lighting(
+        account: Account, turn: Int, facts: Facts, room: String, lights: List<Thing>, verb: Verb, level: Int?,
+    ): Outcome {
+        val until = phone.uptime() + times.act
+        val reach = if (silent()) phone.uptime() + times.short else until
+        return through(account, reach, { Lighting(account.token, room, lights, verb, level, facts, may) }) { talk, line ->
+            watch(talk, line, until, times.watch).also { keep(owner(account), turn, talk.fresh, talk.facts) }
+        }
+    }
+
     /** Lascia parlare fino a un esito; dal momento in cui il comando è partito aspetta al più [patience]. */
-    private suspend fun watch(talk: Acting, line: Line, until: Long, patience: Long): Outcome {
+    private suspend fun watch(talk: Command, line: Line, until: Long, patience: Long): Outcome {
         var end = until
         var sent = false
         while (!talk.over) {
@@ -296,12 +337,13 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         return talk.outcome ?: if (talk.sent) Outcome.SENT else Outcome.NO_ANSWER
     }
 
-    /** La copia sa quello che il comando ha visto: com'è la cosa, o che non va più nell'elenco. */
-    private fun keep(owner: String, turn: Int, id: String, talk: Acting) {
+    /** La copia sa quello che il comando ha visto: com'è ogni cosa di [fresh], o che non va più nell'elenco (null). */
+    private fun keep(owner: String, turn: Int, fresh: Map<String, Thing?>, facts: Facts) {
+        if (fresh.isEmpty()) return
         shelf.change(owner, turn) { old ->
             if (old == null) return@change null
-            val things = old.things.mapNotNull { if (it.id == id) talk.fresh else it }
-            Copy(owner, stamp(old), old.count - (old.things.size - things.size), things, talk.facts)
+            val things = old.things.mapNotNull { if (it.id in fresh) fresh[it.id] else it }
+            Copy(owner, stamp(old), old.count - (old.things.size - things.size), things, facts)
         }
     }
 
