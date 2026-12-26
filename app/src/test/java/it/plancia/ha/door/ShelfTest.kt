@@ -34,7 +34,7 @@ class ShelfTest {
             now = if (i % 2 == 0) Now(state = "on") else Now(number = i / 3.0, unit = "°C", value = "v$i"),
             offer = kind.verbs.firstOrNull(), guarded = i % 2 == 1, at = 1_766_000_000_000 + i,
             room = "a".takeIf { i % 2 == 0 }, level = (i * 7).takeIf { i % 3 != 2 }, detail = "Maree · Banda 灯".takeIf { i % 4 == 1 },
-            since = (1_765_000_000_000 + i).takeIf { i % 5 == 0 },
+            since = (1_765_000_000_000 + i).takeIf { kind == Kind.PERSON },
         )
     }
     private val facts = Facts(
@@ -45,13 +45,17 @@ class ShelfTest {
         at = 1_766_000_000_000,
     )
 
+    /** Le cose come tornano dal disco: di una persona solo se è a casa o fuori. */
+    private val kept = things.map { if (it.kind == Kind.PERSON) it.copy(now = it.now.copy(value = null), since = null) else it }
+
     private fun copy(owner: String = "io", stamp: Long = 7) = Copy(owner, stamp, 3000, things, facts)
 
-    private fun same(copy: Copy?) {
+    /** [expected]: le cose come sono sul disco, o [things] per la copia che Plancia ha ancora in memoria. */
+    private fun same(copy: Copy?, expected: List<Thing> = kept) {
         assertNotNull(copy)
         assertEquals(7L, copy!!.stamp)
         assertEquals(3000, copy.count)
-        assertEquals(things, copy.things)
+        assertEquals(expected, copy.things)
         assertEquals(facts.entries, copy.facts.entries)
         assertEquals(facts.devices, copy.facts.devices)
         assertEquals(facts.areas, copy.facts.areas)
@@ -64,12 +68,29 @@ class ShelfTest {
         val shelf = shelf()
         assertNull(shelf.copy("io"))
         shelf.change("io", shelf.turn) { old -> copy().also { assertNull(old) } }
-        same(shelf.copy("io"))
+        same(shelf.copy("io"), things)
         same(shelf().copy("io"))
         assertEquals(listOf(file.name), cache.list()!!.toList())
         // Lasciarla com'è non la tocca.
         shelf.change("io", shelf.turn) { null }
-        same(shelf.copy("io"))
+        same(shelf.copy("io"), things)
+    }
+
+    @Test
+    fun `di una persona sul disco c'è solo se è a casa o fuori`() {
+        val ginevra = Thing(
+            id = "person.ginevra", title = "Ginevra", place = null, words = null, kind = Kind.PERSON, now = Now(state = "away", value = "Palestra"),
+            offer = null, guarded = false, at = 1_766_000_000_000, since = 1_765_000_000_000,
+        )
+        val sensor = Thing(
+            id = "sensor.mare", title = "Mare", place = null, words = null, kind = Kind.SENSOR, now = Now(value = "Mosso"),
+            offer = null, guarded = false, at = 1_766_000_000_000,
+        )
+        val shelf = shelf()
+        shelf.change("io", shelf.turn) { Copy("io", 7, 2, listOf(ginevra, sensor), facts) }
+        assertEquals("Plancia accesa la sa ancora", listOf(ginevra, sensor), shelf.copy("io")!!.things)
+        assertFalse(String(file.readBytes()).contains("Palestra"))
+        assertEquals(listOf(ginevra.copy(now = Now(state = "away"), since = null), sensor), shelf().copy("io")!!.things)
     }
 
     @Test
@@ -113,7 +134,7 @@ class ShelfTest {
         shelf.change("io", turn) { throw AssertionError("non va nemmeno preparata") }
         assertNull(shelf.copy("io"))
         shelf.change("io", shelf.turn) { copy() }
-        same(shelf.copy("io"))
+        same(shelf.copy("io"), things)
     }
 
     @Test
@@ -133,10 +154,12 @@ class ShelfTest {
         }
         file.writeBytes(good)
         same(shelf().copy("io"))
-        // Una copia della versione di prima non sa delle stanze: si rilegge da capo.
-        file.writeBytes(good.copyOf().also { it[3] = 1 })
-        assertNull(shelf().copy("io"))
-        assertFalse(shelf().has("io"))
+        // Una copia di una versione di prima non sa delle stanze, o sa troppo delle persone: si rilegge da capo.
+        for (old in 1..2) {
+            file.writeBytes(good.copyOf().also { it[3] = old.toByte() })
+            assertNull(shelf().copy("io"))
+            assertFalse(shelf().has("io"))
+        }
     }
 
     @Test

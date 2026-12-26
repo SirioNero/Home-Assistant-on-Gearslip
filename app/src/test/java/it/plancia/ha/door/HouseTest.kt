@@ -1039,6 +1039,12 @@ class HouseTest {
         phone.ahead += 1_000
         assertEquals("not_allowed", house.act("person.ginevra", "level", 10)["result"])
         assertTrue(home.services.isEmpty())
+        // Sul disco solo se è a casa o fuori: una Plancia riaperta non sa la zona né da quando, finché non rilegge.
+        assertFalse(String(copyFile.readBytes()).contains("Palestra"))
+        house = open()
+        assertEquals(listOf("away", null, null), row("person.ginevra").run { listOf(get("state"), get("value"), get("since")) })
+        house.refresh(now = true)
+        assertEquals(listOf("away", "Palestra", 1_500L), row("person.ginevra").run { listOf(get("state"), get("value"), get("since")) })
     }
 
     @Test
