@@ -223,7 +223,8 @@ fun nowOf(kind: Kind, raw: Raw): Now {
         // Tutti gli stati di una serratura in Home Assistant: aperta e in apertura solo per quelle che aprono anche la porta.
         Kind.LOCK -> raw.state.takeIf { it in setOf("locked", "unlocked", "locking", "unlocking", "jammed", "open", "opening") }
         Kind.MEDIA -> if (raw.state == "buffering") "playing" else raw.state.takeIf { it in setOf("playing", "paused", "idle", "on", "off") }
-        Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused") }
+        // Tutti gli stati di un aspirapolvere in Home Assistant: error è fermo, e aspetta qualcuno.
+        Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused", "error") }
         Kind.SENSOR -> sensorCode(raw)
         Kind.ALARM -> alarmCode(raw.state)
         // Lo stato è l'ora dell'ultima volta: non dice com'è la cosa.

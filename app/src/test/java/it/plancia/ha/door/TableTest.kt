@@ -192,7 +192,7 @@ class TableTest {
     fun `lo stato è un codice del patto, o le parole di Home Assistant`() {
         val codes = setOf("on", "off", "open", "closed", "opening", "closing", "locked", "unlocked", "locking", "unlocking", "jammed",
             "playing", "paused", "idle", "home", "away", "cleaning", "docked", "returning", "disarmed", "arming", "armed", "armed_home",
-            "armed_away", "armed_night", "pending", "disarming", "triggered", "unavailable")
+            "armed_away", "armed_night", "pending", "disarming", "triggered", "error", "unavailable")
         fun check(id: String, deviceClass: String?, vararg states: Pair<String, String?>) {
             for ((state, code) in states) {
                 val now = now(raw(id, state, deviceClass))
@@ -211,7 +211,7 @@ class TableTest {
         check("media_player.x", null, "playing" to "playing", "buffering" to "playing", "paused" to "paused", "idle" to "idle",
             "off" to "off", "on" to "on", "standby" to null)
         check("vacuum.x", null, "cleaning" to "cleaning", "docked" to "docked", "returning" to "returning", "idle" to "idle",
-            "paused" to "paused", "error" to null)
+            "paused" to "paused", "error" to "error", "boh" to null)
         check("climate.x", null, "off" to "off", "heat" to "on", "cool" to "on", "auto" to "on")
         check("alarm_control_panel.x", null, "disarmed" to "disarmed", "armed_away" to "armed_away", "armed_vacation" to "armed",
             "triggered" to "triggered", "boh" to null)
@@ -248,6 +248,16 @@ class TableTest {
             assertEquals(state, code, row["state"])
             assertNull(state, row["value"])
             assertNull(state, row["verb"])
+        }
+    }
+
+    @Test
+    fun `un aspirapolvere bloccato dice error, non le parole di Home Assistant`() {
+        // Tutti gli stati di un aspirapolvere in Home Assistant (VacuumActivity).
+        for (state in listOf("cleaning", "docked", "idle", "paused", "returning", "error")) {
+            val row = row(raw("vacuum.x", state))
+            assertEquals(state, state, row["state"])
+            assertNull(state, row["value"])
         }
     }
 
