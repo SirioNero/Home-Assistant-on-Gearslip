@@ -542,4 +542,21 @@ class TalkTest {
         assertTrue(still.sent)
         assertNull("lo stesso stato di prima non dice niente", still.outcome)
     }
+
+    @Test
+    fun `una scena o un pulsante mai usati partono, e sono partiti quando compare l'ora`() {
+        for ((id, verb) in listOf("scene.sera" to Verb.RUN, "button.riavvia" to Verb.PRESS, "input_button.campanello" to Verb.PRESS)) {
+            val never = Raw(id, "unknown", mapOf("friendly_name" to "Cosa"))
+            val facts = facts(id to Entry(null, null, false))
+            assertEquals(id, verb, thing(never, facts).offer)
+            val home = home(never)
+            val talk = acting(never, verb, facts, more = true).also { play(it, home) }
+            assertEquals(id, Outcome.DONE, talk.outcome)
+            assertEquals(id, listOf("${id.substringBefore('.')}.${verb.service} $id"), home.services)
+            assertEquals(id, Now(), talk.fresh!!.now)
+            val still = acting(never, verb, facts, more = true).also { play(it, home(never).apply { service = { raw, _ -> listOf(raw) } }) }
+            assertTrue(id, still.sent)
+            assertNull("ancora senza ora non dice niente", still.outcome)
+        }
+    }
 }

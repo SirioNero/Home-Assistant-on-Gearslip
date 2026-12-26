@@ -113,13 +113,22 @@ data class Raw(val id: String, val state: String, val attributes: Map<String, An
     val name: String? get() = attributes["friendly_name"] as? String
     val deviceClass: String? get() = attributes["device_class"] as? String
 
-    /** Non risponde, o Home Assistant non sa com'è: non si comanda. */
-    val lost: Boolean get() = state == "unavailable" || state == "unknown"
+    /**
+     * Non risponde, o Home Assistant non sa com'è: non si comanda. Una scena o un pulsante mai usati sono unknown perché
+     * non hanno ancora un'ora dell'ultima volta: per loro non vuol dire niente, si comandano.
+     */
+    val lost: Boolean get() = state == "unavailable" || state == "unknown" && !timed
+
+    /** Lo stato è l'ora dell'ultima volta, non com'è la cosa. */
+    private val timed: Boolean get() = domain == "scene" || domain == "button" || domain == "input_button"
 
     fun can(feature: Int): Boolean = ((attributes["supported_features"] as? Number)?.toInt() ?: 0) and feature != 0
 
-    /** L'ultima volta di uno script, che la dice a parte, o di una scena e di un pulsante, che l'hanno come stato. */
-    val lastTime: String? get() = if (domain == "script") attributes["last_triggered"] as? String else state
+    /**
+     * L'ultima volta di uno script, che la dice a parte, o di una scena e di un pulsante, che l'hanno come stato: null se
+     * non sono mai partiti.
+     */
+    val lastTime: String? get() = if (domain == "script") attributes["last_triggered"] as? String else state.takeIf { it != "unknown" }
 
     /** Le cose di cui è fatta, se è un gruppo, o quelle che cambia, se è una scena. Uno script non lo dice. */
     val parts: List<String>

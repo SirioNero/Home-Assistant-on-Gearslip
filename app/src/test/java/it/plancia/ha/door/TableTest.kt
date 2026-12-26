@@ -140,6 +140,8 @@ class TableTest {
     @Test
     fun `quello che non risponde non si comanda`() {
         for (domain in DOMAINS) for (state in listOf("unavailable", "unknown")) {
+            // Una scena o un pulsante mai usati non hanno ancora un'ora, e restano da comandare: vedi sotto.
+            if (state == "unknown" && domain in listOf("scene", "button", "input_button")) continue
             val raw = raw("$domain.x", state, "shutter")
             assertNull(domain, offer(raw))
             assertEquals(domain, Now(state = "unavailable"), now(raw))
@@ -222,6 +224,27 @@ class TableTest {
         check("sensor.x", null, "sunny" to null, "on" to null, "007" to null)
         // Per una scena e un pulsante lo stato è un'ora: non dice niente a chi guarda.
         for (id in listOf("scene.x", "button.x", "input_button.x")) assertEquals(Now(), now(raw(id, "2026-12-24T20:00:00+00:00")))
+    }
+
+    @Test
+    fun `una scena o un pulsante mai usati si comandano, e sono partiti quando compare l'ora`() {
+        // Per Home Assistant lo stato di una scena e di un pulsante è None, cioè unknown, finché non sono mai partiti.
+        for ((id, verb) in listOf("scene.x" to Verb.RUN, "button.x" to Verb.PRESS, "input_button.x" to Verb.PRESS)) {
+            val never = raw(id, "unknown")
+            assertFalse(id, never.lost)
+            assertEquals(id, verb, offer(never))
+            assertEquals(id, Now(), now(never))
+            assertFalse(id, arrived(kindOf(never.domain, null)!!, verb, never))
+            assertTrue(id, ranSince(never, raw(id, "2026-12-24T20:00:00+00:00")))
+            assertFalse(id, ranSince(never, never))
+            assertFalse(id, ranSince(never, raw(id, "unavailable")))
+            // Una che non risponde resta non disponibile.
+            assertNull(id, offer(raw(id, "unavailable")))
+            assertEquals(id, Now(state = "unavailable"), now(raw(id, "unavailable")))
+        }
+        // Per uno script unknown vuol dire che non si sa se sta girando: non si comanda.
+        assertNull(offer(raw("script.x", "unknown")))
+        assertEquals(Now(state = "unavailable"), now(raw("script.x", "unknown")))
     }
 
     @Test

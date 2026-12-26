@@ -597,6 +597,22 @@ class HouseTest {
     }
 
     @Test
+    fun `una scena e un pulsante mai usati hanno il loro tasto, e sono partiti quando compare l'ora`() {
+        home.add("scene.sera", "Sera", "unknown")
+        home.add("input_button.buonanotte", "Buonanotte", "unknown")
+        house.setOn(true)
+        house.setMore(true)
+        house.refresh()
+        fun cells(id: String) = row(id).run { COLUMNS.dropLast(2).map(::get) }
+        assertEquals(listOf("scene.sera", "Sera", null, null, "scene", null, null, null, null, "run"), cells("scene.sera"))
+        assertEquals(listOf("input_button.buonanotte", "Buonanotte", null, null, "button", null, null, null, null, "press"), cells("input_button.buonanotte"))
+        assertEquals("done", act("scene.sera", "run"))
+        phone.ahead += 61_000
+        assertEquals("done", act("input_button.buonanotte", "press"))
+        assertEquals(listOf("scene.turn_on scene.sera", "input_button.press input_button.buonanotte"), home.services)
+    }
+
+    @Test
     fun `se la linea cade`() {
         light()
         house.setOn(true)
