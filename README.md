@@ -46,7 +46,7 @@ With myCar, which has Plancia built in: to connect to the car wirelessly, myCar 
 
 ### Searching from myGlass
 
-[myGlass](https://github.com/SirioNero/myGlass) is a Home screen by the same author, and it has no Internet access. With its next version, its search can find the things in your home and control some of them. Plancia is the one that talks to Home Assistant: myGlass never sees your addresses or your token.
+[myGlass](https://github.com/SirioNero/myGlass) is a Home screen by the same author, and it never reaches your home over the network. With its next version, its search can find the things in your home and control some of them. Plancia is the one that talks to Home Assistant: myGlass never sees your addresses or your token.
 
 It’s off until you turn it on in Plancia’s settings, where four switches appear if myGlass is on the phone:
 
@@ -145,7 +145,7 @@ Con myCar, che ha Plancia dentro di sé: per collegarsi all’auto senza fili my
 
 ### Cercare da myGlass
 
-[myGlass](https://github.com/SirioNero/myGlass) è una schermata Home dello stesso autore, e non può andare su Internet. Con la sua prossima versione, la sua ricerca può trovare le cose di casa e comandarne alcune. A parlare con Home Assistant è Plancia: myGlass non vede né gli indirizzi né il token.
+[myGlass](https://github.com/SirioNero/myGlass) è una schermata Home dello stesso autore, e non arriva a casa dalla rete. Con la sua prossima versione, la sua ricerca può trovare le cose di casa e comandarne alcune. A parlare con Home Assistant è Plancia: myGlass non vede né gli indirizzi né il token.
 
 È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono quattro interruttori:
 

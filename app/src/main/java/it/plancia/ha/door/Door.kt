@@ -14,9 +14,9 @@ import it.plancia.ha.PlanciaApp
 import it.plancia.ha.R
 
 /**
- * La porta per la ricerca di myGlass, la schermata Home dello stesso autore, che non ha rete: le dà l'elenco delle cose di
- * casa e fa per lei un comando alla volta. Il patto tra le due app è docs/SOURCES.md, nel repository di myGlass; cosa si
- * può comandare è in Table.kt, cosa succede in House.kt.
+ * La porta per la ricerca di myGlass, la schermata Home dello stesso autore, che non arriva a casa dalla rete: le dà
+ * l'elenco delle cose di casa e fa per lei un comando alla volta. Il patto tra le due app è docs/SOURCES.md, nel
+ * repository di myGlass; cosa si può comandare è in Table.kt, cosa succede in House.kt.
  *
  * È esportata e senza un permesso nel manifest, perché le due app hanno firme diverse: chi può chiamare lo dice
  * myglass_allowlist, e si guarda qui, a ogni chiamata. Chiunque altro riceve una SecurityException e niente altro. Vale

@@ -30,7 +30,7 @@
     </plurals>
     <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
     <string name="door_find">myGlass darf die Dinge in deinem Zuhause finden und Lampen, Ventilatoren, Rollläden, Mediaplayer und Staubsauger steuern</string>
-    <string name="door_find_help">Namen, Räume und Zustände gehen an myGlass, das auf diesem Handy ist und keinen Netzzugang hat. Was für Home Assistant eine Tür, ein Tor, eine Garage, ein Schloss oder eine Alarmanlage ist, ist dort zu sehen, aber nicht zu bedienen. Funktioniert mit der nächsten Version von myGlass.</string>
+    <string name="door_find_help">Namen, Räume und Zustände gehen an myGlass, das auf diesem Handy ist und dein Zuhause nicht über das Netz erreicht. Was für Home Assistant eine Tür, ein Tor, eine Garage, ein Schloss oder eine Alarmanlage ist, ist dort zu sehen, aber nicht zu bedienen. Funktioniert mit der nächsten Version von myGlass.</string>
     <string name="door_more">Auch Steckdosen, Klima, Szenen, Skripte und Tasten</string>
     <string name="door_more_help">Diese Dinge können alles tun, was du in Home Assistant eingerichtet hast, auch ein Tor öffnen oder den Alarm ausschalten. In myGlass verlangen sie ein zweites Tippen.</string>
     <string name="door_plain">Auch mit der http://-Adresse</string>
