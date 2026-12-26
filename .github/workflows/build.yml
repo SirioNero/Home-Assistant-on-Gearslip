@@ -10,11 +10,51 @@ permissions:
   contents: write
 
 jobs:
+  # Senza segreti e senza poter scrivere nel repository: se è rosso, "build" non parte e non esce nessuna versione.
+  # Qui va anche il passo dei test, che sono già in app/src/test, quando JUnit sarà approvato: Java e Gradle come in
+  # "build", poi "gradle :app:testDebugUnitTest --no-daemon --stacktrace".
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # Come in "build", o si controllerebbero file diversi da quelli che si compilano.
+      - name: Estrai Plancia.zip, se presente
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -f Plancia.zip ]; then
+            unzip -q -o Plancia.zip -d /tmp/plancia
+            cp -r /tmp/plancia/Plancia/. .
+          fi
+
+      # L'APK che si installa sui telefoni è quello di debug: nella porta che dà le cose di casa a myGlass una
+      # scorciatoia per il debug sarebbe una porta aperta. La porta sta tutta in una cartella, e il manifest usa quella.
+      - name: Controlla la porta per myGlass
+        run: |
+          door=app/src/main/java/it/plancia/ha/door/Door.kt
+          manifest=app/src/main/AndroidManifest.xml
+          if ! grep -q "io.github.sirionero.myglass.SOURCE" "$manifest"; then
+            echo "Il manifest non dichiara la porta per myGlass."
+          elif [ ! -f "$door" ] || ! grep -q 'android:name=".door.Door"' "$manifest"; then
+            echo "::error title=Porta per myGlass::La porta dichiarata nel manifest non è $door: questo controllo non saprebbe dove guardare."
+            exit 1
+          fi
+          if grep -rn "BuildConfig" app/src | grep "/ha/door/"; then
+            echo "::error title=Porta per myGlass::Nei file della porta compare BuildConfig: lì una build di debug non può fare niente di diverso."
+            exit 1
+          fi
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Scarica il repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # Dal telefono non si possono caricare cartelle: si carica Plancia.zip
       # e questo passaggio lo scompatta nel repository, al posto dello zip.
@@ -42,7 +82,10 @@ jobs:
             exit 1
           fi
 
+      # La chiave firma quello che arriva sui telefoni: la vede solo un push su main, che è anche il solo che
+      # pubblica. Gli altri rami si compilano con la chiave di debug.
       - name: Prepara la chiave di firma
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           PLANCIA_KEYSTORE: ${{ secrets.PLANCIA_KEYSTORE }}
         run: |
@@ -54,13 +97,13 @@ jobs:
           fi
 
       - name: Prepara Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 17
 
       - name: Prepara Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           gradle-version: "8.9"
 
@@ -84,9 +127,26 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk apk/Plancia-debug.apk
           cp app/build/outputs/apk/release/app-release.apk apk/Plancia-release.apk
 
+      # myGlass, e chi ha già Plancia, la riconoscono da questo certificato: firmata con un altro non si pubblica.
+      - name: Controlla il certificato degli APK
+        if: env.SIGNED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -o pipefail
+          expected=18ef3fc3c712aaed5748015693adad3c273af4b333c31bd511ae57e31cb2c836
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          for apk in apk/*.apk; do
+            # Si stampa solo lo SHA-256, che è pubblico: il nome che apksigner gli mette davanti cambia con la versione.
+            found=$("$apksigner" verify --print-certs "$apk" | sed -nE 's/.*certificate SHA-256 digest: ([0-9a-f]{64})$/\1/p' | sort -u)
+            echo "$apk: ${found:-nessun certificato}"
+            if [ "$found" != "$expected" ]; then
+              echo "::error title=Certificato sbagliato::$apk non è firmato con la chiave di Plancia: non si pubblica niente."
+              exit 1
+            fi
+          done
+
       - name: Pubblica la release
         if: env.SIGNED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           # Il tag è la versione dell'app (versionName in app/build.gradle.kts): Obtainium li confronta.
           tag_name: v0.1.${{ github.run_number }}

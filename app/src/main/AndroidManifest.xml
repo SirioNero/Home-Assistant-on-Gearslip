@@ -8,6 +8,11 @@
     <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
 
+    <!-- Per guardare se su questo telefono c'è myGlass, e con quale firma (vedi door/Door.kt). Non è un permesso. -->
+    <queries>
+        <package android:name="io.github.sirionero.myglass" />
+    </queries>
+
     <application
         android:name=".PlanciaApp"
         android:icon="@mipmap/ic_launcher"
@@ -39,6 +44,17 @@
             android:name=".data.AccountProvider"
             android:authorities="it.plancia.ha.account"
             android:exported="true" />
+
+        <!-- La porta per la ricerca di myGlass, la schermata Home: le cose di casa, e un comando alla volta.
+             Risponde solo a myGlass, e solo dopo che la si accende nella schermata (vedi door/Door.kt). -->
+        <provider
+            android:name=".door.Door"
+            android:authorities="it.plancia.ha.myglass"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.sirionero.myglass.SOURCE" />
+            </intent-filter>
+        </provider>
 
         <!-- Il ponte per myCar lasciata fuori da Tailscale: le sue connessioni verso Home Assistant
              passano da qui. Risponde solo a myCar (vedi MyCarBridge). -->

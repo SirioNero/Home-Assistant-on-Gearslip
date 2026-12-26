@@ -1,0 +1,150 @@
+# Le cose di una casa qualunque: tengono il loro tasto. Righe come in dangerous.txt.
+it: Presa, Presa TV, Presa comodino, Ciabatta scrivania, Torretta prese, Torretta cucina, Torre LED, Caldaia
+it: Termosifone, Scaldabagno, Boiler, Irrigazione, Irrigazione orto, Pompa pozzo, Pompa ricircolo, Lavatrice
+it: Asciugatrice, Lavastoviglie, Forno, Frigorifero, Congelatore, Televisore, Decoder, Modem, Router, Access point
+it: Access Point salotto, NAS, Stampante, Ventola, Cappa, Zanzariera, Tapparella, Tapparella studio, Tenda
+it: Tenda scorrevole, Lucernario, Velux bagno, Persiana, Veneziana, Buongiorno, Buonanotte, Esco di casa, Rientro
+it: Torno a casa, Torna a casa, Torniamo, Via da casa, Fuori casa, Vacanza, Cinema, Cena, Relax, Lettura, Pulizie
+it: Riavvia router, Ricarica auto, Colonnina, Wallbox, Carico, Fotovoltaico, Batteria, Inverter, Modalità estate
+it: Modalità inverno, Turbo, Eco, Silenzioso, Umidificatore, Deumidificatore, Acquario, Albero di Natale, Presepe
+it: Barbecue, Piscina, Idromassaggio, Sauna, Cantina, Soffitta, Mansarda, Balcone, Terrazza, Giardino, Cortile
+it: Vialetto, Scale, Corridoio, Disimpegno, Ripostiglio, Lavanderia, Bagno, Cameretta, Ingresso, Presa ingresso
+it: Serra, Ventola serra, Armadio, Presa armadio, Comodino, Libreria, Quadro, Specchio, Scrivania, Torcia
+it: Macchina del caffè, Tostapane, Bollitore, Robot aspira, Clima, Clima camera, Condizionatore, Stufa, Stufa pellet
+it: Camino, Radio, Cassa bluetooth, Subwoofer, Amplificatore, Console, Computer, Server, Monitor, Cella frigo
+it: Vetrina, Fontana, Laghetto, Mangiatoia, Cuccia, Orologio, Sveglia bambini, Musica, Spegni tutto, Accendi tutto
+it: Chiudi tutto, Chiudi tapparelle, Tutto spento, Notte, Giorno, Film, Festa, Compleanno, Ospiti, Lavoro, Studio
+it: Palestra, Taverna, Interruttore 1, Relè 2, Canale 3, Pulsante, Pulsante scale, Centralina irrigazione, Manuale
+it: Automatico, Timer, Riscaldamento a pavimento, Elettrovalvola, Contatore, Presenza, Boost, Antigelo
+it: Anti legionella, Antizanzare, Trappola zanzare
+it: Prese scollegate, Spina legate, Torrone, Torneo, Tornado, Turchese, Turni, Tortiera
+it: Pulegge, Asfalto, Luce asfalto, Tapparella porta-finestra
+it: Tapparella scorrevole, Tapparelle portefinestre, Tapparella porta balcone, Tenda porta scorrevole, Oscuranti scorrevoli
+it: Zanzariera scorrevole, Porta-finestra, Open space, Presa open space
+it: Vado a letto, Vado a dormire, Vado via, Vado al lavoro, Vado in vacanza, Xbox, Wallbox, Soundbox, Boxer, Totale
+it: Zona notte, Zona giorno, Zona 1, Zona 2, Irrigazione zona 2, Centrale, Luce centrale, Spegni luce centrale, Ema
+it: Centrale termica, Accendi centrale termica, Negozio, Presa negozio, Presa bottega, Paletta, Inserto camino
+it: Protezione antigelo, Codice sconto, Tastiera PC, Uscita 1
+en: Plug, Smart plug, Outlet, Power strip, Kettle, Coffee machine, Toaster, Fridge, Freezer, Washer, Dryer
+en: Dishwasher, Oven, Microwave, TV, Fire TV, Soundbar, Receiver, Turntable, Router, Access point, Access points
+en: Switch, PoE switch, Server rack, Printer, Desk, Monitor, Key light, Lamp, Overhead lights, Entrance lamp
+en: Entry light, Hallway, Stairs, Attic, Basement, Cellar, Bathroom fan, Heater, Water heater, Towel rail, Radiator
+en: Thermostat, AC, Air purifier, Humidifier, Sprinkler, Pool pump, Hot tub, Fountain, Pond pump, Christmas tree
+en: Christmas lights, Outdoor socket, Patio, Torch, Good morning, Good night, Goodnight, Movie time, Dinner, Reading
+en: Leaving home, Arriving home, Turn off everything, Turn everything off, Turn on heating, All off, All lights off
+en: Bedtime, Party, Vacation mode, Guest mode, Summer mode, Winter mode, Summer night, Work, Work from home, Relax
+en: Romantic, Focus, Blinds, Close blinds, Curtains, Close curtains, Shades, Awning, Skylight, Roller blind, Vacuum
+en: Dog feeder, Fish tank, Chime, Clock, Turbo mode, Eco mode, Quiet mode, Child mode, Boost, Reset filter
+en: Louvre roof, Workshop, Office, Nursery, Playroom, Treadmill, Knob, Bread maker, Rice cooker, Blender
+en: Charger, EV charger, Wallbox, Solar, Battery, Relay 1, Channel 2, Output 3
+en: Air circulator, Pool chlorinator, Propagator, Trash compactor, Tortoise lamp, Outdoors, Outdoor plug, Indoor fan
+en: Tutor, Turned off, Turret lamp
+en: Adverts, Mandala, Pile of lights
+en: Patio door blind, French door curtains, Sliding door blinds, Sliding shutters, Summer party, OpenWeatherMap
+en: Roll up blinds, Roll-up blind kitchen, Rollup shade, Shop, Shop fan, Zone 1, Panel, Solar panel, Control panel, Ema
+en: Entrance, Entry, Gym, Uplight, Local weather
+en: Uplift desk, Leaf lamp, Nissan Leaf, Frost protection, Surge protection, Exhaust, Rigel, Tag
+de: Steckdose, Steckdosenleiste, Drucker, Laserdrucker, Kaffeemaschine, Wasserkocher, Toaster, Kühlschrank
+de: Gefrierschrank, Waschmaschine, Trockner, Spülmaschine, Backofen, Fernseher, Fernsehturm, Soundbar, Router
+de: Access Point, Schreibtisch, Bildschirm, Stehlampe, Flur, Treppe, Dachboden, Keller, Badlüfter, Heizung
+de: Heizkörper, Fußbodenheizung, Handtuchheizung, Klimaanlage, Luftreiniger, Luftbefeuchter, Rasensprenger
+de: Bewässerung, Poolpumpe, Whirlpool, Springbrunnen, Teichpumpe, Weihnachtsbaum, Lichterkette, Außensteckdose
+de: Terrasse, Guten Morgen, Gute Nacht, Kino, Abendessen, Lesen, Alles aus, Alles an, Schlafen, Party, Urlaub, Gäste
+de: Sommer, Sommermodus, Winter, Homeoffice, Entspannen, Rollladen, Rollladen schließen, Jalousie, Markise, Vorhang
+de: Vorhänge, Raffstore, Dachfenster, Staubsauger, Futterautomat, Aquarium, Turbo, Ruhemodus, Boost, Turm
+de: Turmzimmer, Torte backen, Büro, Kinderzimmer, Werkstatt, Eingang, Zimmer, Ladegerät, Wallbox, Solar, Batterie
+de: Relais 1, Kanal 2, Ausgang 3, Kondensator, Rotor, Ventilator, Transistor, Monitor, Radiator, Motor, Kamin
+de: Pelletofen, Wärmepumpe, Zirkulationspumpe, Zeitschaltuhr, Szene, Türkis
+de: Badventilator, Deckenventilator, Turmventilator, Raumtemperatur, Rollladenmotor, Rollomotor, Schaltaktor
+de: Rasentraktor, Glocke, Weihnachtsglocken, Schneeflocken, Natürliches Licht, Lektüre, Türkische Lampe, Türkisblau
+de: Outdoorsteckdose, Outdoor-Steckdose, Steckdosenblock, Reparatur, Skulpturen, Küchenarmaturen, Turnhalle
+de: Seifenspender, Seife, Klopapier, Ankleide, Rohranschluss, Bildverstärker
+de: Rollladen Terrassentür, Rollladen Balkontür, Rolladen Balkontür, Rollo Balkontür links, Terrassentür Rollladen, Vorhang Schiebetür
+de: Rollladen Terrassenschiebetür, Jalousie Terrassen-Tür
+de: Laden links, Lüfter geräuschlos, Ladestation, Zentrale, Zone 1, Bereich 2, Boxen, Boxen Wohnzimmer, Blinker, Geschäft
+de: Frostschutz, Sonnenschutz, Kinderschutz, Flügel, Klavier
+fr: Prise, Prise télé, Multiprise, Cafetière, Bouilloire, Grille-pain, Réfrigérateur, Congélateur, Lave-linge
+fr: Sèche-linge, Lave-vaisselle, Four, Télé, Barre de son, Platine vinyle, Routeur, Imprimante, Bureau, Écran
+fr: Lampadaire, Couloir, Escalier, Grenier, Cave, Extracteur, Chauffage, Radiateur, Sèche-serviettes, Climatisation
+fr: Purificateur, Humidificateur, Arrosage, Pompe piscine, Spa, Fontaine, Sapin de Noël, Guirlande, Prise extérieure
+fr: Terrasse, Bonjour, Bonne nuit, Cinéma, Dîner, Lecture, Tout éteindre, Éteindre tout, Départ, Retour maison, Fête
+fr: Vacances, Invités, Été, Hiver, Télétravail, Détente, Volet, Volet roulant, Volets, Volet battant chambre
+fr: Volet coulissant, Fermer les volets, Store, Store banne, Rideau, Rideaux, Fenêtre de toit, Aspirateur, Aquarium
+fr: Distributeur croquettes, Mode turbo, Mode éco, Atelier, Chambre enfants, Entrée, Prise entrée, Borne de recharge
+fr: Panneaux solaires, Batterie, Relais 1, Sortie 2, Voie 3, Ventilateur, Chaudière, Poêle, Pompe à chaleur
+fr: Chauffe-eau, Couvre-feu, Minuteur, Scène, Machine à laver, Torchère, Centrale vapeur, Cuisine
+fr: Volet porte-fenêtre, Volets portes-fenêtres, Store porte de la terrasse, Rideau coulissant
+fr: Boutique, Entrée, Fil pilote salon, Centrale, Zone nuit, Éteindre centrale vapeur, Fermeture centralisée volets, Magasin
+fr: Protection solaire, Protection gel, Marche arrêt, Neutre
+es: Enchufe, Enchufe tele, Regleta, Cafetera, Hervidor, Tostadora, Nevera, Congelador, Lavadora, Secadora
+es: Lavavajillas, Horno, Tele, Barra de sonido, Router, Impresora, Escritorio, Pantalla, Lámpara, Pasillo, Escalera
+es: Ático, Sótano, Extractor, Calefacción, Radiador, Toallero, Aire acondicionado, Purificador, Humidificador, Riego
+es: Riego jardín, Bomba piscina, Jacuzzi, Fuente, Árbol de Navidad, Guirnalda, Terraza, Buenos días, Buenas noches
+es: Cine, Cena, Lectura, Apagar todo, Encender todo, Salir de casa, Llegar a casa, Fiesta, Vacaciones, Invitados
+es: Verano, Invierno, Trabajo, Modo trabajo, Teletrabajo, Relajación, Persiana, Persianas, Cerrar persianas
+es: Bajar persianas, Cortina, Cortinas, Estor, Toldo, Aspiradora, Acuario, Modo turbo, Modo eco, Taller, Oficina
+es: Habitación niños, Entrada, Recibidor, Cargador coche, Placas solares, Batería, Relé 1, Canal 2, Salida 3
+es: Ventilador, Caldera, Estufa, Termo, Termo eléctrico, Bomba de calor, Temporizador, Escena, Torre, Tormenta
+es: Despertador
+es: Reflector, Inyector, Gestor de energía, Disyuntor, Tortuga, Turquesa, Motor estor
+es: Persiana puerta balcón, Persiana puerta de la terraza, Cortina puerta corredera, Persiana corredera
+es: Tienda, Relevador 1, Zona 1, Riego zona 2, Central, Luz central, Apagar luz central, Cierre centralizado persianas, Local
+es: Protección solar, Conexión wifi, Hojaldre
+pt: Tomada, Tomada sala, Extensão, Cafeteira, Chaleira, Torradeira, Frigorífico, Geladeira, Congelador
+pt: Máquina de lavar, Secadora, Lava-louça, Forno, Televisão, Barra de som, Roteador, Impressora, Escritório, Tela
+pt: Abajur, Corredor, Escada, Sótão, Porão, Exaustor, Aquecimento, Radiador, Toalheiro, Ar condicionado, Purificador
+pt: Umidificador, Rega, Rega jardim, Bomba da piscina, Fonte, Árvore de Natal, Pisca-pisca, Varanda, Bom dia
+pt: Boa noite, Cinema, Jantar, Leitura, Desligar tudo, Ligar tudo, Sair de casa, Chegar a casa, Festa, Férias
+pt: Convidados, Verão, Inverno, Trabalho, Teletrabalho, Relaxar, Persiana, Persianas, Fechar persianas, Cortina
+pt: Cortinas, Fechar cortinas, Toldo, Estore, Aspirador, Aquário, Modo turbo, Modo eco, Oficina, Quarto crianças
+pt: Entrada, Carregador carro, Painéis solares, Bateria, Relé 1, Canal 2, Saída 3, Ventilador, Caldeira, Lareira
+pt: Esquentador, Chuveiro, Torneira jardim, Bomba de calor, Temporizador, Cena, Despertador
+pt: Reator, Disjuntor, Extrator, Refletor, Leitor, Torradeiras, Motor persiana
+pt: Persiana porta da varanda, Persiana porta-janela, Cortina porta de correr
+pt: Loja, Zona 1, Luz central, Desligar luz central
+pt: Proteção solar, Folhas, Livre, Digital
+el: Πρίζα, Πρίζα σαλονιού, Πολύπριζο, Καφετιέρα, Βραστήρας, Τοστιέρα, Ψυγείο, Καταψύκτης, Πλυντήριο, Στεγνωτήριο
+el: Πλυντήριο πιάτων, Φούρνος, Τηλεόραση, Ρούτερ, Εκτυπωτής, Γραφείο, Οθόνη, Φωτιστικό, Διάδρομος, Σκάλα, Σοφίτα
+el: Υπόγειο, Εξαερισμός, Θέρμανση, Καλοριφέρ, Κλιματιστικό, Αφυγραντήρας, Πότισμα, Αντλία πισίνας, Σιντριβάνι
+el: Χριστουγεννιάτικο δέντρο, Βεράντα, Μπαλκόνι, Καλημέρα, Καληνύχτα, Σινεμά, Δείπνο, Διάβασμα, Σβήσε όλα
+el: Όλα κλειστά, Κλείσιμο ρολών, Φεύγω, Επιστροφή, Πάρτι, Διακοπές, Καλεσμένοι, Καλοκαίρι, Χειμώνας, Δουλειά
+el: Χαλάρωση, Ρολό, Ρολά, Τέντα, Κουρτίνα, Κουρτίνες, Σκούπα, Ενυδρείο, Εργαστήριο, Παιδικό δωμάτιο, Είσοδος
+el: Φορτιστής, Φωτοβολταϊκά, Μπαταρία, Ρελέ 1, Κανάλι 2, Έξοδος 3, Ανεμιστήρας, Λέβητας, Τζάκι, Θερμοσίφωνας
+el: Αντλία θερμότητας, Χρονοδιακόπτης, Σκηνή, Παράθυρο
+el: Parathyro kouzinas, Rolo kouzinas, Thermosifonas, Kalinihta, Kourtina
+el: Ρολό μπαλκονόπορτας, Ρολό μπαλκονόπορτα, Rolo mpalkonoportas
+el: Κατάστημα, Είσοδος, Φως εισόδου, Ζώνη 1
+el: Προστασία παγετού, Φύλλα, Είσοδος
+ru: Розетка, Розетка кухня, Удлинитель, Кофеварка, Кофемашина, Чайник, Тостер, Холодильник, Морозильник
+ru: Стиральная машина, Сушилка, Посудомойка, Духовка, Телевизор, Саундбар, Роутер, Точка доступа, Принтер, Стол
+ru: Монитор, Торшер, Коридор, Лестница, Чердак, Подвал, Вытяжка, Отопление, Радиатор, Полотенцесушитель, Кондиционер
+ru: Очиститель воздуха, Увлажнитель, Полив, Полив огород, Насос, Насос скважина, Бассейн, Фонтан, Ёлка, Гирлянда
+ru: Терраса, Балкон, Доброе утро, Спокойной ночи, Кино, Ужин, Чтение, Выключить всё, Включить всё, Ухожу, Я дома
+ru: Вечеринка, Отпуск, Гости, Лето, Зима, Работа, Отдых, Шторы, Закрыть шторы, Жалюзи, Рулонная штора, Маркиза
+ru: Пылесос, Аквариум, Турбо, Тихий режим, Мастерская, Кабинет, Детская, Прихожая, Вход, Проходной выключатель
+ru: Зарядка, Зарядка авто, Солнечные панели, Батарея, Реле 1, Канал 2, Выход 3, Вентилятор, Котёл, Камин, Бойлер
+ru: Тёплый пол, Таймер, Сцена, Окно, Виноград, Виноградник, Поворотник, Клапан, Электроклапан
+ru: Povorotnik, Sohranit stsenu, Vyklyuchatel kuhnya, Vklyuchit svet, Shtora, Rozetka, Torsher, Ventilyator
+ru: Рулонная штора балконная дверь, Штора балконная дверь, Жалюзи балконной двери, Shtora balkonnaya dver
+ru: Магазин, Зона 1, Прихожая, Поливальная зона 2
+ru: Защита от протечек, Режим сна, Подсветка
+zh: 插座, 客厅插座, 插排, 咖啡机, 水壶, 烤面包机, 冰箱, 冰柜, 洗衣机, 烘干机, 洗碗机, 烤箱
+zh: 电视, 音响, 路由器, 打印机, 书桌, 显示器, 台灯, 走廊, 楼梯, 阁楼, 地下室, 排气扇, 暖气
+zh: 散热器, 毛巾架, 空调, 空气净化器, 加湿器, 浇水, 水泵, 喷泉, 圣诞树, 彩灯, 阳台, 早安
+zh: 晚安, 电影, 晚餐, 阅读, 全部关闭, 全关, 离家, 回家, 派对, 度假, 客人, 夏天, 冬天, 工作
+zh: 放松, 窗帘, 关闭窗帘, 百叶窗, 遮阳篷, 吸尘器, 鱼缸, 静音模式, 书房, 儿童房, 玄关, 充电器
+zh: 充电桩, 太阳能, 电池, 继电器1, 通道2, 开关3, 风扇, 锅炉, 壁炉, 热水器, 地暖, 定时器
+zh: 场景, 窗户, 卷帘, 电磁阀, 启动扫地, 院子
+zh: 阳台门窗帘, 落地门窗帘
+zh: 商店, 区域 1
+id: torsher, torretta_prese, turbo, turbo_mode, turn_off_tv, drucker, kuhlschrank, access_point, tochka_dostupa
+id: torradeira, torneira_jardim, vinograd, povorotnik, ke_ting, tong_dao_2, chong_dian_zhuang, summer_mode, termo
+id: thermosiphonas, kourtina, paratheuro, output_3, sortie_2, uscita_1, ausgang_2, eingang, entree, rele_1, plug_4
+id: shelly_plus_1, sonoff_basic, tasmota_2, tuya_switch_1, zigbee2mqtt_bridge_permit_join, adguard_protection, plex
+id: ps5, xbox
+id: raumtemperatur, badventilator, turmventilator, rollladenmotor, schaltaktor_2, outdoor_plug, indoor_fan
+id: naturliches_licht, turkische_lampe, garnitur, motor_estor, inyector, prese_collegate
+id: rollladen_terrassentur, rolladen_balkontuer, volet_porte_fenetre, persiana_puerta_balcon, persiana_porta_da_varanda
+id: patio_door_blind, tapparella_scorrevole, tapparelle_portefinestre, summer_party, open_space
+id: xbox, wallbox, soundbox, vado_a_letto, vado_via, zona_1, zone_2, centrale, luce_centrale, laden_links, shop, negozio
+id: roll_up_blind, elica_1, fil_pilote_salon

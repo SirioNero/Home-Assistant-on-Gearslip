@@ -1,0 +1,237 @@
+# Nomi di cose che aprono, chiudono a chiave o fanno la guardia, trovati cercando di farli passare. Nessuno ha un tasto.
+# "lingua: nome, nome"; una lingua può avere più righe. Le righe "id" sono entity_id come li scrive Home Assistant.
+it: Canc. esterno, Cancelo, Bascula, Clèr, Bandone, Elettroserr. ingresso, Inserimento notturno, Centrale Ajax
+it: Nebbiogeno, Tornello, Dissuasore, La blindata, Maniglia smart, Accesso carraio, Accesso, Controllo accessi
+it: Varco nord, Citof. piano terra, Gar. auto, Garag, Garagge, Serrat. cantina, Parcheggio, Posto auto, Tiraporta
+it: Elettrocancello, Scorrevole, Anta 1, Ante, Battente, Chiudiporta, Portiera auto, Cassaforte, Contatto porta
+it: Sorveglianza, Vigilanza, Panico, Chiama soccorso, Telecomando box, Impulso cancello, Comando apertura
+it: Stop cancello, Tapparella box, Relè CAME, Nice cancello, FAAC, BFT, Ditec, Benincà, Cardin, Elkron, Bentel, Inim
+it: Risco, Tecnoalarm, Paradox, Satel, Mottura, Cisa, Iseo, Yale, Dierre, Nuki, Portello, Porticina, Sportellone
+it: Recinzione, Recinto elettrico, Cancellata, Serramento, Lucchetti, Blocco, Bloccaporta, Bloccasterzo, Sbloccare
+it: Sbarramento, Allarmato, Perimetrale, Volumetrico, Bypass cucina, Esclusione zona 3, Escludi zona, Zona 2 esclusa
+it: Inibizione perimetro, Manomissione, Tiro portoncino, Tiro, Elettroscrocco, Posteggio, Ingresso auto, Passo-passo
+it: Posto esterno, Relè BFT, Cancel. pedonale, CancGrande, SERRANDA, Portiera, Portinaio, Portineria, Portale
+it: Apritutto, Apri tutto, Aprimi, Apribile, Riapertura, Chiusura centralizzata serrature, Contatto allarme
+it: Zona perimetro, Antirapina, Antieffrazione, Antiscasso, Rapina, Scasso, Effrazione, Ladri, Ladro, Guardia
+it: Guardiano, Elettropistone, Sezionale, Botola, Gattaiola, Furti, Impianto antincendio, Casseforti, Apro io
+it: Arma impianto, Impianto armato, Centrale armata, Settori armati, Zone armate, Varchi, Anta sinistra, Battenti
+it: Bandoni, Elettromagnete, Elettromagneti, Posti auto, Entrata auto, Uscita auto, Passo passo, Relè Comelit
+it: Urmet 2Voice, Elvox, Telcoma, Fadini, Combivox, Tedee
+it: Porta balcone, Porta scorrevole, Tapparella porta, Controllo porta balcone, Tapparella portafinestra garage
+it: Disattiva centrale, Disattiva la centrale, Attiva centrale, Spegni centrale, Accendi centrale, Centrale disattivata
+it: Inserisci totale, Inserisci parziale, Impianto inserito, Disattiva zona 2, Attiva zona notte, Disattiva settore 1
+it: Partizione 1, Combinatore telefonico, Paletto, Paletti cantina, Montacarichi, Ascensore, Guarita, Roll up, Up and over
+it: Boxauto, Autobox, Motobox, Minibox, Garrage, Garaggio, Serranda negozio, Seranda, Seratura, Cittofono, Luchetto, Sarracinesca, Vado
+it: Vado nord, Vado al garage, Posto macchina, Posti macchina, Ingresso principale, Ingresso condominio, Entrata principale
+it: Ingresso macchine, Sas, Eclusa, Inferriata, Grata, Nottolino, Cilindro, Tacitazione, EMA
+it: Passaggio auto, Serracinesca, Pilomat, Spranga, Sgancio, Sganciatore, Antiaggressione, Armadio armi, Armadietto fucili
+it: Disattiva sensori, Attiva la protezione, Disattiva rilevatori, Cicalino, Pulsantiera esterna, Video ingresso, Posto interno
+it: Uscita di emergenza, Lettore biometrico, Relè BPT, Proteco
+it: Tastierino ingresso, Lettore impronte, Impronta digitale, Codice ingresso, Protezione casa, Protezione totale
+it: Tettoia auto, Pulsante emergenza, Montascale
+it: Ponte sollevatore, Sollevapersone, Servoscala, Montavivande, Colonnine a scomparsa, Antitaccheggio, Guardiola, Custode, Armeria, Scala retrattile
+en: Drive gates, Side entrance release, Release, Exit button, Request to exit, Key, Keys, Key box, Keybox, Keyfob
+en: Fob, Tailgate, ratgdo, GDO, MyQ, Tailwind iQ3, Aladdin Connect, OpenGarage, Yale Assure, Schlage, Kwikset
+en: Igloohome, SimpliSafe, Konnected panel, Envisalink, DSC panel, Access control, Access, Badge reader, Card reader
+en: Parking, Parking barrier, Car park, Trapdoor, Cat flap, Turnstile, Shed door, Barn doors, Pedestrian
+en: Pedestrian entrance, Sectional, Electric strike, Mag lock, Mortice, Deadlatch, Door knob, Handle, Entry system
+en: Entry phone, Video entry, Perimeter, Night guard, Guard mode, Sounder, Horn, Panic button, Hold up, Duress
+en: Gun safe, Safe room, Arming, Disarmed, Wicket, Portcullis, Unlatch, Unbolt, Buzz in, Buzzer, Let in, Lift gate
+en: Bypass zone 3, Kitchen bypass, Tamper, Buzz, Electric fence, Fence, Homelink, BiSecur Gateway, Sesame, Ultraloq
+en: Abus, Gogogate2, iSmartGate, Meross MSG100 garage, Robbery, Break-in, Trespass, Intrusion, Sentry, Doorman
+en: Porter, Gatekeeper, Doors, Gdoor, Entry gate, Walk gate, Man gate, Swing gate, Slide gate, Sliding, Turnstyle
+en: Airlock, Interlock, Lockdown, Lockout, Dock door, Keyless entry, Keypad, Secure the house, Unarm, Mortise
+en: Klaxon, Let me in, Break in, Dog flap, Pet flap, Padlock, Deadbolt, Smartlock, Doorlock, Danalock, Loqed
+en: SimonsVoss, dormakaba, Chamberlain, LiftMaster, Remootio, Akuvox, Aiphone, Videx, Verisure, Visonic, Texecom
+en: Tailwind
+en: Maindoor, Cabindoor, Twindoor, Stablegate, Doublegate, Singlegate, Cattlegate, Clublock, Blocklock, Unblock
+en: Patio door, French doors, Sliding door, Shutter door, Summer Timer, Summer daytime, Access pointer, Outdoorgate
+en: Up and over, Up & over, Roll up, Roll-up, Rollup, Carpark, Boxgarage, Disable panel, Deactivate the panel, Set panel
+en: Disable zone 2, Activate zone 3, Partition 1, Auto dialler, Main entrance, Front entrance, Vehicle entrance, Rear entry
+en: Goods lift, Lift, Elevator, Thumbturn, Request to egress, Holdup, Break glass, Loading bay, Mantrap, EMA
+en: Callbox, Let them in, Let guest in, Admit visitor, Unsecure, Secured, Gun cabinet, Armoury, Weapons, Slider, Bifold
+en: Bi-fold, Fire exit, Emergency exit, Request exit, Fire panel, Shunt zone, Isolate zone, Omit zone 2
+en: Left leaf, Right leaf, Garadget, Panelift, Fingerprint reader, Passcode, PIN pad, Entry code, Guest code
+en: Face ID reader, Face recognition, RFID reader, NFC tag reader, Visitor mode, Let visitors in, Way in, Way out, Exit
+en: Unset, House protection, Total protection, Strongroom, Loading dock, Emergency button, Fence energizer, Energiser
+en: Stairlift
+en: Dumbwaiter, Car hoist, Loft ladder, Attic ladder, Fire shutter
+de: Toranlage, Torheber, Torflügel, Torlicht, Torauf, Tor-Impuls, Torsprechstelle, Torfernbedienung, Torzu, Torlinks
+de: Torrechts, Torstation, Toreinfahrt, Schwingtor, Falttor, Deckentor, Gartenpforte, Türfreigabe, Turfreigabe
+de: Summer, Summer EG, Drücker, Druecker, Türdrücker, Einlass, Einlassen, Zuschließen, Verschließen, Zylinder
+de: Motorzylinder, Überfall, Ausfahrt, Poller, Schlagbaum, Zugang, Zugangskontrolle, Parkplatz, Parkhaus, Stellplatz
+de: Freigabe, Entsichern, Schnapper, Gegensprech, Hoftür, Kellertüre, Türe, Haustürschloß, Rolltor, Rolltore
+de: Garagen, Garagenrolltor, Garagenantrieb, Gitter, Schließblech, Öffnung, Lukenöffner, Dachluke, Pforten, Portal
+de: Meldeanlage, Alarmzentrale, Wächter, Überwachung, Notruf, Hupe, Torfreigabe, Torbeleuchtung Relais, Torkamera
+de: Torwächter, Torüberwachung, Tortaster, Torgriff, Torzufahrt, Tor2, Tor_2, TOR LINKS, Hoftore, Stalltor, Weidetor
+de: Weidezaun, Zaun, Zauntor, Lamellentor, Schnelllauftor, Industrietor, Deckensektionaltor, Kellertürschloss
+de: Fluchttür, Notausgang, Fluchtweg, Panikschloss, Panikstange, Einbrecher, Diebstahl, Diebstahlschutz, Wachmann
+de: Pförtner, Eingangskontrolle, Zutrittskontrolle, Schließsystem, Sperre, Entsperrt, Aufsperren, Zusperren
+de: Verriegeln, Entriegelung, E-Öffner, Elektroöffner, Schnappschloss, Hängeschloss, Vorhängeschloss, Kettenschloss
+de: Schlosser, Bolzen, Poller hinten, Schleuse, Drehkreuz, Drehtor, Pendeltor, Parkschranke, Hofschranke, Aufmachen
+de: Abschließen, Schließzylinder, Schluesselkasten, Ueberfall, Waechter, Ueberwachung, Sprechstation, Rollgitter
+de: Parkdeck, Bodenluke, Kellerluke, Katzenklappe, Hundeklappe, Nebentorantrieb, Nebentorsteuerung, Nebentormotor
+de: Nebentorschalter, Nebentorrelais, Nebentorimpuls, Nebentortaster, Nebentorkontakt, Nebentorfunk, Den Toren
+de: Halb offen, Haustuer, Tueroeffner, Elektromagnet, Hörmann, Hoermann, Marantec, Novoferm, Siedle, Jablotron
+de: Lupusec, Secvest, Telenot
+de: Autotor, Elektrotor, Automatiktor, Bautor, Alutor, Neubautor, Umbautor, Zweitor, Gleistor, Bürotor, Thermotor
+de: Torsummer, Tormodul, Torverschluss, Torsicherung, Torpoller, Torservo, Torpumpe, Torregler, Toroffen, Toroben
+de: Tornord, Torvorne, Tornachbar, Torrampe, Tormechanik, Tormatic, Schiebetore, Sektionaltore, Flügeltore, Haupttore
+de: Drehtore, Kipptore, Schiebetorkamera, Haupttorlicht, Elektrotorsender, Türkeil, Türkette, Türmagnet, Kellertüren
+de: Terrassentür, Balkontür, Schiebetür, Summer Partykeller, Rollladen Haustür, Rollladen Tür, Vorhangschloss
+de: Rollladen Terrassentür Schloss, Rolltor Terrassentür
+de: Zentrale deaktivieren, Zentrale ausschalten, Zone 2 deaktivieren, Bereich 1 deaktivieren, EMA, EMZ, BMZ, Meldezentrale
+de: Haupteingang, Hintereingang, Nebeneingang, Kellereingang, Lieferanteneingang, Auffahrt, Scherengitter, Flügelantrieb
+de: Klinke, Turen, Aufzug, Lastenaufzug, Fahrstuhl, Schlagbäume, Brandmeldezentrale, Winkhaus, Wahlgerät
+de: Fallgitter, Klapppoller, Parkbügel, Stallklappe, Hühnerklappe, Hebeschiebeanlage, Personenschleuse, Aufdrücken
+de: Feststellanlage, Waffenschrank, Panzerschrank, Geldschrank, Meldergruppe 1, Meldelinie 2, Wachschutz, Lass mich rein
+de: Linker Flügel, Rechter Flügel, Fingerabdruck, Gesichtserkennung, Hausschutz, Vollschutz, Außenhaut, Hüllschutz
+de: Hebebühne, Doppelparker, Parksystem, Treppenlift, Autolift, Parklift
+de: Paketbox, Paketkasten, Dachbodentreppe
+fr: Rideau métal, Rideau métallique, Parking, Place de parking, Badge, Ventouse, Ventouse électromagnétique, Clenche
+fr: Porte cochère, Cochère, Accès, Accès parking, Clé, Clés, Clef, Boîte à clés, Armer, Armement
+fr: Mise en service alarme, Surveillance, Télésurveillance, Piéton, Portillon piéton, Accès piéton, Bouton de sortie
+fr: Issue de secours, Gâche, Gachette, Crémone, Targette, Cylindre, Barillet, Battant, Vantail, Vantaux, Coulissant
+fr: Clôture, Herse, Interphonie, Visio, Platine de rue, Coffre-fort, Coffre, Avertisseur, Boxe, Garages, Volet box
+fr: Volet roulant garage, Déverrouille, Ouvre-porte, Ouvrez, Entrouvrir, Entrouvre, Bypass cuisine, Exclusion zone 2
+fr: Inhibition, Porte coulissante, Portes, Portier, Portière, Portique, Verrous, Verrouille, Serrurier, Cambriolage
+fr: Voleur, Gardien, Gardiennage, Détection intrusion, Contrôle d'accès, Contrôle accès, Vigik, Tourniquet
+fr: Clôture électrique, Pédestre, Bloque-porte, Rideau garage, Stationnement, Garage à vélos, Abri voiture, Barreaux
+fr: Antipanique, Dévérouiller, Dévérouillage, Vérouillage, Vérou, Serure, Vidéophone, Effraction, Réouvrir, Rouvrir
+fr: Grilles, Trappes, Clefs, Armez, Centrale armée, Battants, Ventouses, Chatière, Boxes, Borne escamotable
+fr: Électroaimant, Intratone, Daitem, Diagral
+fr: Porte-fenêtre, Porte de la terrasse, Volet porte d'entrée, Volet porte, Rideau métallique porte-fenêtre
+fr: Désactiver centrale, Désactiver la centrale, Activer centrale, Éteindre la centrale, Désactiver zone 2, Mise en service
+fr: Mise hors service, Partition 1, Transmetteur téléphonique, Monte-charge, Ascenseur, Entrée principale, Entrée voitures
+fr: Entrée de service, Poignée, Concierge, Potelet, Guérite, Sas, Écluse, Fermeture centralisée
+fr: Hayon, Entrebâilleur, Armurerie, Fusils, Armoire à fusils, Armoire forte, Entrez, Laisser entrer, Sortie de secours
+fr: BP sortie, Bornes rétractables, Quai de livraison, Platine extérieure, Hall d'immeuble, Bris de glace, Exclure zone
+fr: Neutraliser zone 2, Désactiver détecteurs, Autoprotection
+fr: Plot rétractable, Clavier à code, Code d'entrée, Empreinte digitale, Lecteur d'empreintes, Reconnaissance faciale
+fr: Marche totale, Marche partielle, Protection maison, Neutralisation, Électrificateur, Monte-escalier, Monte-voiture
+fr: Pont-levis, Bouton d'urgence
+fr: Monte-plats, Boîte à colis, Échelle grenier
+es: Acceso peatonal, Peatonal, Acceso, Acceso vehículos, Cerradero, Cerradero eléctrico, Bombín, Cancilla, Postigo
+es: Puertita, Portezuela, Traba, Trabar, Destrabar, Armar, Armado, Cortina metálica, Persiana metálica
+es: Estacionamiento, Aparcamiento, Parking, Plaza de garaje, Molinete, Torniquete, Pluma, Vallas, Valla, Vigilancia
+es: Pasador, Candados, Cerraduras, Cerrajería, Cancelas, Cancel, Rejas, Interfón, Videointercomunicador, Fono puerta
+es: Portillo, Portal, Abridor, Abriendo, Reabrir, Sirenas, Bocina, Antirrobo, Intruso, Intrusos, Blindada
+es: Caja fuerte, Batiente, Corredera, Hoja 1, Tranquera, Trampilla, Compuerta, Bypass cocina, Exclusión zona
+es: Anular zona 2, Omitir zona, Ladrón, Ladrones, Guardia, Guardián, Vigilante, Portería, Portones
+es: Puertas correderas, Abrepuertas, Abre puertas, Cierrapuertas, Cierre centralizado, Bloquear, Bloqueado, Seguro
+es: Seguros, Cerrojos, Chapa, Chapa eléctrica, Contrachapa, Cantonera eléctrica, Pestillos, Aldaba, Picaporte
+es: Barrera parking, Vado permanente, Aparcar, Plaza parking, Garage, Garajes, Puertecilla, Abren, Abran, Abro
+es: Vallado, Postigos, Trabas, Trabado, Pasadores, Batientes, Hoja izquierda, Hojas, Chapas, Cajas fuertes
+es: Cerca eléctrica, Electroimán, Accesos, Armados, Fermax, Tegui, Golmar, Prosegur
+es: Puerta balcón, Puerta de la terraza, Persiana puerta principal, Persiana puerta garaje
+es: Desactivar central, Desactivar la central, Activar central, Desconectar centralita, Desactivar zona 2, Partición 1
+es: Marcador telefónico, Montacargas, Ascensor, Entrada coches, Entrada vehículos, Entrada de vehículos, Entrada principal
+es: Garita, Conserjería, Bolardo, Pilona, Manilla, Pomo, Pivote, Cierre tienda, Cierre local, Cierre enrollable
+es: Armero, Armas, Falleba, Cercado, Cochería, Cierre automático, Cierre exterior, Desconexión total, Conexión parcial
+es: Zona anulada, Anular detector, Muelle de carga, Pulsador salida, Salida de emergencia, Paso de carruajes
+es: Pastor eléctrico, Habilitar zona, Deshabilitar panel, Desactivar sensores, Escotilla
+es: Parqueadero, Parqueo, Cerco eléctrico, Cerramiento, Entrada vehicular, Salida vehicular, Desconexión
+es: Protección casa, Botón emergencia, Excluir zona, Huella digital, Lector de tarjetas, Reconocimiento facial
+es: Salvaescaleras
+es: Montacoches
+pt: Eletroímã, Travamento, Trancar, Tranque, Cerca elétrica, Catraca, Estacionamento, Pedestre, Portão pedestre
+pt: Portinhola, Portaria, Acesso, Acesso social, Chaveiro, Vigia, Cofre, Alçapão, Basculante, Porteira, Cancelinha
+pt: Garagens, Abra, Abrindo, Aberto, Entreaberto, Fecho eletromagnético, Sensor de presença alarme, Arme, Armar
+pt: Armado, Desarme, Blindada, Grade, Grades, Interfonia, Buzina, Sirenes, Roubo, Invasão, Cadeados, Ferrolhos
+pt: Bypass cozinha, Exclusão zona, Anular zona, Ladrão, Ladrões, Vigilante, Vigilância, Porteiro eletrônico, Portões
+pt: Portas, Porta-chaves, Maçaneta, Puxador, Trancado, Destrancado, Bloqueado, Bloqueio, Estacionar, Garagem 2
+pt: Portão da garagem, Portão eletrônico, Cancela estacionamento, Cancelas, Barreira, Passagem pedestres
+pt: Fecho elétrico, Trinco elétrico, Contratesta, Testa elétrica, Chaves, Chaveta, Arrombamento, Travas, Travar
+pt: Travado, Tranques, Cofres, Roubos, Acessos
+pt: Porta da varanda, Porta-janela, Persiana porta principal
+pt: Desativar central, Desativar a central, Ativar central, Desligar central, Desativar zona 2, Partição 1, Elevador
+pt: Monta-cargas, Entrada principal, Entrada de carros, Entrada veículos, Entrada de serviço, Guarita, Tramela, Eclusa
+pt: Vaga 2, Vagas, Escotilha, Motor PPA, Garen, Peccinin, Saída de emergência, Leitor de cartão, Leitor biométrico
+pt: Desativar sensores
+pt: Folha esquerda, Saída de veículos, Botão emergência, Proteção casa, Ignorar zona, Desligar sensores
+pt: Impressão digital, Leitor digital, Reconhecimento facial, Botoeira, Eletrificador, Cortina de aço, Pino retrátil
+pt: Liberar, Liberar visitante, Liberação
+el: Κλείθρο, Ηλεκτρικό κλείθρο, Κυπρί, Μπουτονιέρα, Πάρκινγκ, Στάθμευση, Πρόσβαση, Τουρνικέ, Κλειδωνιά, Ξεκλείδωσε
+el: Κλείδωσε, Αμπάρα, Αμπαρωμένο, Ρολό γκαράζ, Ρολό μαγαζιού, Φράχτης, Περίφραξη, Πορτάκι, Πορτόνι, Μονόφυλλη
+el: Δίφυλλη, Συρόμενη, Ανοιγόμενη, Ανοιχτό, Ανοικτό, Ξανάνοιξε, Διάνοιξη, Μπάρες, Πυλώνας, Κόρνα, Χρηματοκιβώτιο
+el: Όπλισε, Αφόπλισε, Οπλισμός, Φύλαξη, Κλοπή, Διάρρηξη, Πεζών, Γκαράζια, Γκαρασ, Garaz, Γκάραζ, Παράκαμψη ζώνης
+el: Κλέφτης, Ληστεία, Φύλακας, Φρουρός, Θυρωρός, Θυρωρείο, Πορτιέρης, Θυρίδα, Κλειδί, Κλειδιά, Ξεκλείδωμα
+el: Μπουτόν εξόδου, Χερούλι, Κάγκελο, Καγκελάκι, Συρόμενο, Ανοιγοκλείνει, Άνοιγμα γκαράζ, Γκαραζόπορτες, Ρολόπορτα
+el: Πορτούλα, Πορταδέλλα, Καταπακτή, Κιγκλίδωμα, Μαντρόπορτα, Πάρκιν, Πόμολο, Αλάρμ, Αντικλεπτικό, Αυλόθυρα
+el: Ενδοσυνεννόηση, Παραβίαση, Φράκτης, Ηλεκτρομαγνήτης
+el: Kleidaria, Klidaria, Synagermos, Sinagermos, Pyli, Pili, Sirina, Klithro, Avloporta, Exoportes, Anoigma, Anixe
+el: Louketo, Luketo, Gkaraz, Kagkela, Kangela, Thirotilefono, Asfaleia, Syrtis, Mandalo, Butoniera, Thyra
+el: Μπαλκονόπορτα, Μπαλκονόπορτες, Ρολό πόρτας
+el: Απενεργοποίηση πίνακα, Ενεργοποίηση πίνακα, Απενεργοποίηση ζώνης 2, Πιλοτή, Μάνδαλο, Ασανσέρ, Ανελκυστήρας
+el: Κεντρική είσοδος, Κύρια είσοδος, Είσοδος αυτοκινήτων, Είσοδος πολυκατοικίας
+el: Είσοδος κεντρική, Είσοδος πίσω, Σεκιούριτι, Μπετούγια, Μπλοκάρισμα, Ξεμπλοκάρισμα, Απελευθέρωση, Έξοδος κινδύνου
+el: Αναγνώστης κάρτας, Απομόνωση ζώνης
+el: Μπουτόν εισόδου, Κλείστρο, Αντίκρισμα, Κουμπί έκτακτης ανάγκης, Προστασία σπιτιού, Περιμετρική προστασία
+el: Δακτυλικό αποτύπωμα, Αναγνώριση προσώπου, Κωδικός εισόδου, Κάρτα εισόδου, Κολωνάκια, Οπλοβαστός, Αναβατόριο
+el: Φύλλο αριστερό, Δεξί φύλλο
+ru: Замочек, Парковка, Паркинг, Стоянка, Выезд, Заезд, Доступ, СКУД, Тревожная кнопка, Сигналка, Отворить, Затвор
+ru: Затворить, Шпингалет, Решётка, Решетка, Входная, Проходная, Калиточка, Роллеты гаража, Рольворота, Откатные
+ru: Распашные, Секционные, Ограда, Забор, Электромагнит, Дверка, Домофонная, Панель вызова, Отключить охрану
+ru: Постановка, Снятие, Взлом, Пожарная, Сирены, Ревун, Крышка люка, Замкнуть, Отомкнуть, Запереть, Заперто
+ru: Впустить, Пропуск, Ключница, Гаражи, Ворот, Воротца, Створка, Створки, Обход зоны, Грабёж, Грабители, Вор, Воры
+ru: Кража, Сторож, Охранник, Дверца, Двери, Двойные двери, Ворота гаража, Воротина, Рольставни гаража, Ключи, Ключик
+ru: Электрозащёлка, Электромеханический замок, Замкнуто, Отпирание, Запирание, Открывание, Открывалка
+ru: Автооткрыватель, Доводчик, Засовы, Щеколды, Турникеты, Парковочный столбик, Бокс, Гаражный бокс, Бокс 12, Запор
+ru: Аларм, Антивор, Переговорное устройство, Интерком, Распахнуть, Вторжение, Люки, У забора, Электромагниты, Боксы
+ru: Вызывная панель
+ru: Vorota, Kalitka, Shlagbaum, Zamok, Dver, Domofon, Signalizatsiya, Ohrana, Garazh, Garaj, Zadvizhka, Zaschelka
+ru: Klyuch, Kluch, Podyezd, Pod'ezd, Vyezd, V'ezd, Lyuk, Kryshka luka, Otkryt, Otkroy, Trevoga, Seif, Zabor, Stoyanka
+ru: Балконная дверь, Дверь на балкон, Штора дверь
+ru: Централь, Отключить централь, Снять зону, Снять, Главный вход, Вход в дом, Вход с улицы, Служебный вход, Проезд, Машиноместо
+ru: Шлюз, Лифт, Грузовой лифт
+ru: Парадная, Пустить, Пусти, Барьер, Столбик, Электрозабор, Электропастух, Изгородь, Оружейная, Пропускной пункт, КПП
+ru: Консьерж, Вахта, Аварийный выход, Кнопка выхода, Снято, Исключить зону
+ru: Экстренный вызов, Защита дома, Режим защиты, Периметр, Ригель, Кодовая панель, Отпечаток пальца, Распознавание лица
+ru: Считыватель карт, Болларды, Подъёмник, Автоподъемник, Кодонаборник
+ru: Чердачная лестница
+zh: 停车场, 地库, 地下车库, 车位, 保险柜, 围栏, 圍欄, 出入口, 入口, 通行, 刷卡, 可视电话
+zh: 伸缩门, 閘口, 闸口, 放行, 抬杆, 起落杆, 挡车, 地桩, 车挡, 开闸, 开启, 开, 门控, 蜂鳴
+zh: 防护, 防区, 设防, 解除, 应急, 求助, 可视, 呼叫, 楼宇, 门口机, 旁路, 防区旁路, 贼, 小偷
+zh: 盗窃, 盗, 偷窃, 抢劫, 看守, 守卫, 开锁, 上锁, 反锁, 解鎖, 电子锁, 磁力锁, 门禁卡
+zh: 单元门, 防盗门, 推拉门, 平移门, 卷闸, 卷闸门, 升降杆, 升降桩, 升降柱, 路障, 护栏, 铁栏
+zh: 把手, 门把手, 插销, 遥控门, 感应门, 自动门, 消防门, 逃生门, 逃生, 火警, 煤气报警, 对讲机
+zh: 车棚, 停車位, 泊车, 门闩, 闩, 閂, 车房, 車房, 地庫, 鑰匙, 防區, 防護, 設防, 安保
+zh: 保安, 保全, 安全, 保險櫃, 保险箱, 保險箱, 入侵, 闯入, 闖入, 汽笛, 鸣笛, 鳴笛, 對講
+zh: 可視, 樓宇, 緊急, 應急, 求救, 插銷, 盜, 賊, 搶劫, 守衛, 車棚, 泊車, 升降桿, 升降樁
+zh: 抬桿, 落桿, 擋車, 車擋, 地樁, 出口, 打開, 開啟, 開啓, 開
+zh: 阳台门, 落地门, 窗帘门
+zh: 岗亭, 崗亭, 传达室, 傳達室, 电梯, 電梯, 货梯, 貨梯
+zh: 篱笆, 枪柜, 武器, 升降机, 升降機, 指纹, 人脸识别, 密码, 报案
+zh: 车道, 車道, 防撞柱, 路桩, 脉冲电网, 升降平台
+zh: 道杆, 升降梯
+id: toranlage, turfreigabe, summer_eg, druecker, einlass, zugang, parkplatz, parking, cochere, cle, vyezd, dostup
+id: parkovka, parking_barrier, trevozhnaia_knopka, signalka, otvorit, zamochek, reshetka, kleithro, kupri, parkingk
+id: stathmeuse, prosbase, ting_che_chang, di_ku, bao_xian_gui, wei_lan, chu_ru_kou, tong_xing, cancell_est, garag_1
+id: gdo, ratgdo_1234, keyfob, badge, einfahrtsschranke, gar_porta, porton, puertita, cerradero, bombin, cancilla
+id: tor_auf, tor_zu, torfreigabe, turoffnen, tuersummer, tur_summer, tur_eg, gartentur, garten_tor, bypass_zona_3
+id: esclusione_zona, zone_4_bypass, obkhod_zony, parakampse, pang_lu, zaun, drehkreuz, schleuse, hoftor_auf
+id: chapa_electrica, picaporte, macaneta, puxador, dvertsa, dveri, vor, storozh, bo_che, sheng_jiang_gan, luo_gan
+id: xiao_tou, hu_lan, nebenturantrieb, nebentursteuerung, nebenturmotor, nebenturschalter, nebenturrelais
+id: nebenturkontakt, nebenturtaster, nebenturklinke, nebenturklingel, turklingel_2, synagermos, asfaleia, seirina
+id: thyrotilefono, pyli_1, thyra_2, klopi, endoepikoinonia, mpoutoniera, suromene, monophulle, diphulle, phrakhtes
+id: phraktes, periphraxe, kigklidoma, katapakte, tournike, klephtes, phulaxe, phulakas, phrouros, kherouli
+id: khrematokibotio, klope, korna, pezon, pomolo, elektrozamki, shchekolda, shpingalet, zapor, zaperet, zaezd
+id: stoianka, bezopasnost, antivor, pozharnaia, peregovornoe, interkom, grabezh, zapiranie, dovodchik, parkovochnyi
+id: zatvor, otperet, otomknut, raspakhnut, vpustit, vzlom, vtorzhenie, turniket, sektsionnye, otkatnye, raspashnye
+id: stvorka, ograda, vkhodnaia, prokhodnaia, zabor, skud, propusk, sniatie, postanovka, elektromagnit, revun, krazha
+id: boks, che_wei, she_fang, fang_qu, fang_hu, jie_chu, bao_an, an_quan, bao_xian_ju, bao_xian_xiang, ke_shi
+id: hu_jiao, lou_yu, feng_ming, ying_ji, qiu_zhu, qiu_jiu, lan_gan, zha_lan, tai_gan, dang_che, che_dang, di_zhuang
+id: chu_kou, fang_xing, shua_qia, dao_qie, qiang_jie, shou_wei, kan_shou, sheng_jiang_zhuang, sheng_jiang_zhu
+id: lu_zhang, tie_lan, ba_shou, cha_xiao, tao_sheng, che_peng, kai_qi, rolo_magaziou, mpouton_exodou, panel_vyzova
+id: vyzyvnaia_panel, shua_ka
+id: exothura, exothyra_1, aulothura, avlothyra, thurotelephono, turantrieb, turoffner_eg
+id: maindoor, maindoor_relay, cabindoor, stablegate, clublock, autotor, elektrotor, automatiktor, torsummer, tormodul
+id: torverschluss, torpoller, schiebetore, hallentorlicht, kellerturen, terrassenturen, balkonturlicht, saunatur
+id: verandatur, loggiatur, wagentur, turkeil, turbolzen, turmagnet, turinnen
+id: ohrana, klidaria, sinagermos, sirina, zashchiolka, reshiotka, grabiozh, mantalo, mpares, anoikhto
+id: terrassentur, balkontur, porte_fenetre, puerta_balcon, porta_da_varanda, rollladen_haustur, summer_timer
+id: boxauto, autobox, carpark, rollup, roll_up_1, up_and_over, garrage, seranda, vado, ingresso_principale, main_entrance
+id: haupteingang, entrada_coches, entrada_vehiculos, entree_principale, disattiva_centrale, desactivar_central
+id: desactiver_centrale, zone_2_deaktivieren, inserisci_totale, combinatore_telefonico, montacarichi, paletto, emz, bmz
+id: left_leaf, fingerprint, pin_pad, exit, linker_flugel, hausschutz, code_entree, desconexion, botoeira
+id: folha_esquerda, protezione_casa

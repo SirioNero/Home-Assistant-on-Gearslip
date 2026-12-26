@@ -10,4 +10,10 @@
         <item>e477a4794b984927360e9ae4a31e87cb08a26c54e0e27e4334116d1c7cdccc31,io.github.sirionero.mycar</item>
         <item>e477a4794b984927360e9ae4a31e87cb08a26c54e0e27e4334116d1c7cdccc31,io.github.sirionero.mycar.dev</item>
     </string-array>
+    <!-- Chi può chiedere le cose di casa alla porta (door/Door.kt): solo myGlass, la schermata Home, con la sua firma.
+         Una riga come quelle qui sopra, ma questa lista è solo della porta, e lì vale anche nella build debug.
+         Mai quella che finisce in .dev: la sua chiave è di tutti. -->
+    <string-array name="myglass_allowlist">
+        <item>e477a4794b984927360e9ae4a31e87cb08a26c54e0e27e4334116d1c7cdccc31,io.github.sirionero.myglass</item>
+    </string-array>
 </resources>

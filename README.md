@@ -44,6 +44,29 @@ Avoid a plain `http://` remote address without a VPN: your token would travel un
 
 With myCar, which has Plancia built in: to connect to the car wirelessly, myCar has to be left out of Tailscale (inside a VPN, Android keeps it off the car’s Wi-Fi), and then it can’t reach a Home Assistant on your tailnet by itself. Plancia, inside Tailscale, opens those connections for myCar: only for myCar, checked by its signature, and only to the Home Assistant set up here. Use the same address in both.
 
+### Searching from myGlass
+
+[myGlass](https://github.com/SirioNero/myGlass) is a Home screen by the same author, and it has no Internet access. With its next version, its search can find the things in your home and control some of them. Plancia is the one that talks to Home Assistant: myGlass never sees your addresses or your token.
+
+It’s off until you turn it on in Plancia’s settings, where three switches appear if myGlass is on the phone:
+
+- **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again.
+- **Also plugs, climate, scenes, scripts and buttons.** They can do anything you have set up in Home Assistant, even open a gate or turn off the alarm: that’s why they have a switch of their own, and in myGlass they ask for a second touch.
+- **Also with the http:// address**, which is there only if none of the saved addresses starts with `https://`. With `http://` the token travels unencrypted, and on another network someone else may answer at that address: turn it on only if the address can be reached only from your home or through your VPN. Even then, Plancia never uses it for myGlass on mobile data alone. If there is an `https://` address, what myGlass asks for goes only there.
+
+What Plancia recognizes as a way into your home is in the list, but can’t be controlled from there, whatever the switches say:
+
+- what Home Assistant knows as a door, a gate, a garage, a lock or an alarm, and everything that belongs to the same device, even a light;
+- blinds, plugs, scenes and the rest, if the name, the device, the room or the id has a word like “gate”, “garage”, “door”, “lock” or “alarm”, in any of the nine languages. For lights, fans, media players and vacuums it only counts if the name says they open something or are its relay, like “Gate opener” or “Gate relay”;
+- the shutters of a shop;
+- groups and scenes, if Home Assistant says that one of these things is inside.
+
+Nobody can tell what a script or a button with an ordinary name does, though: if it opens the gate, with the second switch on it opens it from myGlass too.
+
+If you move something to another room in Home Assistant, or hide it, the list shows it within an hour, or as soon as you save the settings again. Before controlling a blind, a plug or a scene, though, Plancia checks again where it is and what it belongs to, unless it did so less than a minute ago.
+
+Below the switches you can see how the last reading and the last command went. Only myGlass gets an answer: Plancia checks its package name and its signature every time, and on Android 8 it answers no one. What you type in the search never reaches Plancia.
+
 ### Troubleshooting
 
 - **The screen stays dark or the page doesn’t load.** The dashboard runs in Android System WebView: update it from the Play Store (or your phone’s app store). If Home Assistant answers with an error, the message shows on the car screen; tap it to try again.
@@ -55,13 +78,14 @@ With myCar, which has Plancia built in: to connect to the car wirelessly, myCar 
 - It works on Gearslip. Official Android Auto doesn’t let a smart home app draw its own view: there, templates with a surface are reserved for navigation apps.
 - Gearslip passes taps, swipes and flings, not raw touches: long presses and pinch zoom don’t reach the dashboard. Use **Dimensione** for the size.
 - The car has no keyboard for the page, so text fields (search, Assist) can’t be typed into.
-- The token stays in the app’s private preferences on the phone, and only goes to your Home Assistant pages: Plancia opens no other site.
+- The token stays in the app’s private preferences on the phone, and only goes to your Home Assistant pages: Plancia opens no other site. It’s the same when myGlass asks for something: the token goes to your Home Assistant, never to myGlass.
+- In myGlass a thing has one button at a time. A blind that stopped halfway is open for Home Assistant, so from there you can only close it; if Home Assistant doesn’t know its position, there’s no button.
 
 ### Building
 
-Every push builds the app on GitHub Actions. On the `main` branch, if the `PLANCIA_KEYSTORE` secret (the signing key, base64-encoded) is set, it also publishes a release with both APKs; other branches and pull requests are built only as a check.
+Every push builds the app on GitHub Actions. On the `main` branch, if the `PLANCIA_KEYSTORE` secret (the signing key, base64-encoded) is set, it also publishes a release with both APKs, after checking their certificate; other branches and pull requests are built only as a check, without that key.
 
-Locally: open the folder in Android Studio and press Run. Without `app/plancia.keystore`, the app is signed with your computer’s debug key.
+Locally: open the folder in Android Studio and press Run. Without `app/plancia.keystore`, the app is signed with your computer’s debug key. The tests of the `door` package (`app/src/test`) need JUnit 4, which is not among the project’s dependencies yet: the workflow doesn’t run them.
 
 ### Contributing
 
@@ -75,6 +99,7 @@ Bug reports and pull requests are welcome, especially from people trying Plancia
 | `car/web/DashboardDisplay.kt` | The Home Assistant frontend on the car surface: virtual display, WebView, sign-in, taps and scrolling |
 | `car/web/PageScripts.kt` | The JavaScript added to the page: hidden sidebar, ☰ button, scrolling |
 | `car/screens/` | The in-car screens: full-screen dashboard, menu, default dashboard, size |
+| `door/` | What myGlass can ask: who it is (`Door.kt`), what can be controlled (`Table.kt`, `Listing.kt`), the words that take a button away (`Words.kt`), the conversation with Home Assistant (`House.kt`, `Talk.kt`) |
 | `phone/SettingsActivity.kt` | The settings screen on the phone |
 
 ## Italiano
@@ -117,6 +142,29 @@ Evita un indirizzo remoto in `http://` senza VPN: il token viaggerebbe in chiaro
 
 Con myCar, che ha Plancia dentro di sé: per collegarsi all’auto senza fili myCar va lasciata fuori da Tailscale (dentro una VPN Android non le dà il Wi-Fi dell’auto), e allora da sola non raggiunge un Home Assistant sulla tua tailnet. Plancia, dentro Tailscale, apre quelle connessioni per myCar: solo per myCar, controllandone la firma, e solo verso l’Home Assistant configurato qui. Usa lo stesso indirizzo in tutte e due.
 
+### Cercare da myGlass
+
+[myGlass](https://github.com/SirioNero/myGlass) è una schermata Home dello stesso autore, e non può andare su Internet. Con la sua prossima versione, la sua ricerca può trovare le cose di casa e comandarne alcune. A parlare con Home Assistant è Plancia: myGlass non vede né gli indirizzi né il token.
+
+È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono tre interruttori:
+
+- **myGlass può trovare le cose di casa e comandare luci, ventilatori, tapparelle, lettori e aspirapolvere.** Plancia dà a myGlass un elenco con nomi, stanze e stati. Resta sul telefono, e Plancia cancella la sua copia quando spegni l’interruttore o salvi di nuovo le impostazioni.
+- **Anche prese, clima, scene, script e pulsanti.** Possono fare qualsiasi cosa tu abbia programmato in Home Assistant, anche aprire un cancello o togliere l’allarme: per questo hanno un interruttore loro, e in myGlass chiedono un secondo tocco.
+- **Anche con l’indirizzo http://**, che c’è solo se nessuno degli indirizzi salvati comincia con `https://`. Con `http://` il token viaggia in chiaro, e su un’altra rete a quell’indirizzo può rispondere qualcun altro: accendilo solo se quell’indirizzo si raggiunge soltanto da casa tua o dalla tua VPN. Anche acceso, Plancia non lo usa mai per myGlass sulla sola rete mobile. Se c’è un indirizzo `https://`, quello che chiede myGlass passa solo da lì.
+
+Quello che Plancia riconosce come un modo di entrare in casa è nell’elenco, ma da lì non si comanda, comunque siano gli interruttori:
+
+- quello che per Home Assistant è una porta, un cancello, un garage, una serratura o un allarme, e tutto quello che fa parte dello stesso dispositivo, anche una luce;
+- tapparelle, prese, scene e il resto, se il nome, il dispositivo, la stanza o l’id ha una parola come “cancello”, “garage”, “porta”, “serratura” o “allarme”, in una qualsiasi delle nove lingue. Per luci, ventilatori, lettori e aspirapolvere conta solo se il nome dice che aprono qualcosa o che ne sono il relè, come “Apricancello” o “Relè cancello”;
+- le saracinesche di un negozio;
+- gruppi e scene, se Home Assistant dice che dentro c’è una di queste cose.
+
+Cosa fa uno script o un pulsante con un nome qualunque, però, non lo può sapere nessuno: se apre il cancello, col secondo interruttore acceso lo apre anche da myGlass.
+
+Se in Home Assistant sposti una cosa in un’altra stanza, o la nascondi, l’elenco lo sa entro un’ora, o appena salvi di nuovo le impostazioni. Prima di comandare una tapparella, una presa o una scena, però, Plancia ricontrolla dove sta e di cosa fa parte, a meno che non l’abbia fatto da meno di un minuto.
+
+Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo comando. Plancia risponde solo a myGlass, controllandone ogni volta il nome del pacchetto e la firma, e su Android 8 non risponde a nessuno. Quello che scrivi nella ricerca a Plancia non arriva.
+
 ### Se qualcosa non va
 
 - **Lo schermo resta scuro o la pagina non si carica.** La plancia gira in Android System WebView: aggiornala dal Play Store (o dallo store del tuo telefono). Se Home Assistant risponde con un errore, il messaggio compare sullo schermo dell’auto; toccalo per riprovare.
@@ -128,13 +176,14 @@ Con myCar, che ha Plancia dentro di sé: per collegarsi all’auto senza fili my
 - Funziona su Gearslip. Android Auto ufficiale non permette a un’app domotica di disegnare la propria vista: lì i template con superficie sono riservati alle app di navigazione.
 - Gearslip passa tocchi, scorrimenti e lanci, non i tocchi grezzi: la pressione prolungata e lo zoom con due dita non arrivano alla plancia. Per la dimensione c’è **Dimensione**.
 - In auto non c’è una tastiera per la pagina, quindi nei campi di testo (ricerca, Assist) non si può scrivere.
-- Il token resta nelle preferenze private dell’app sul telefono e va solo alle pagine del tuo Home Assistant: Plancia non apre altri siti.
+- Il token resta nelle preferenze private dell’app sul telefono e va solo alle pagine del tuo Home Assistant: Plancia non apre altri siti. È così anche quando chiede qualcosa myGlass: il token va al tuo Home Assistant, mai a myGlass.
+- In myGlass una cosa ha un tasto alla volta. Una tapparella ferma a metà per Home Assistant è aperta, quindi da lì si può solo chiudere; se Home Assistant non ne conosce la posizione, il tasto non c’è.
 
 ### Compilare
 
-Ogni push compila l’app su GitHub Actions. Sul ramo `main`, se è configurato il secret `PLANCIA_KEYSTORE` (la chiave di firma in base64), pubblica anche una release con i due APK; gli altri rami e le pull request vengono compilati solo per controllo.
+Ogni push compila l’app su GitHub Actions. Sul ramo `main`, se è configurato il secret `PLANCIA_KEYSTORE` (la chiave di firma in base64), pubblica anche una release con i due APK, dopo averne controllato il certificato; gli altri rami e le pull request vengono compilati solo per controllo, senza quella chiave.
 
-In locale: apri la cartella in Android Studio e premi Run. Senza `app/plancia.keystore` l’app viene firmata con la chiave di debug del proprio computer.
+In locale: apri la cartella in Android Studio e premi Run. Senza `app/plancia.keystore` l’app viene firmata con la chiave di debug del proprio computer. I test del pacchetto `door` (`app/src/test`) hanno bisogno di JUnit 4, che non è ancora tra le dipendenze del progetto: il workflow non li fa girare.
 
 ### Contribuire
 
@@ -148,4 +197,5 @@ Segnalazioni e pull request sono benvenute, soprattutto da chi prova Plancia in 
 | `car/web/DashboardDisplay.kt` | Il frontend di Home Assistant sulla superficie dell’auto: display virtuale, WebView, accesso, tocchi e scorrimento |
 | `car/web/PageScripts.kt` | Il JavaScript aggiunto alla pagina: barra laterale nascosta, pulsante ☰, scorrimento |
 | `car/screens/` | Le schermate in auto: plancia a tutto schermo, menu, plancia predefinita, dimensione |
+| `door/` | Quello che può chiedere myGlass: chi è (`Door.kt`), cosa si comanda (`Table.kt`, `Listing.kt`), le parole che tolgono il tasto (`Words.kt`), il dialogo con Home Assistant (`House.kt`, `Talk.kt`) |
 | `phone/SettingsActivity.kt` | La schermata di configurazione sul telefono |

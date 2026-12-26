@@ -1,0 +1,376 @@
+package it.plancia.ha.door
+
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicBoolean
+
+/** Quello che alla porta serve dal telefono: il resto è Kotlin puro, e si prova sul computer. */
+interface Phone {
+    fun account(): Account
+
+    /** La rete che il telefono sta usando; null se non c'è, o se in questo momento Android non la dà a Plancia. */
+    fun net(): Net?
+
+    /** L'ora, in millisecondi dal 1970. */
+    fun time(): Long
+
+    /** Un orologio che va solo avanti, per contare quanto passa. */
+    fun uptime(): Long
+
+    /** Comincia a collegarsi. Con [net] passa solo da quella rete; senza, da dove dice Android. */
+    fun dial(address: String, net: Net?): Line
+
+    /** "Non si comanda da qui", nella lingua scelta in Plancia. */
+    fun notFromHere(): String
+
+    fun log(line: String)
+}
+
+/** Una connessione a Home Assistant, coi messaggi già in tipi di Kotlin. */
+interface Line {
+    /** Il prossimo messaggio, aspettandolo; null se la connessione è finita. */
+    suspend fun next(): Message?
+
+    /** Falso se il messaggio di certo non è partito. */
+    fun say(message: Message): Boolean
+
+    /** È finita prima di cominciare: indirizzo non trovato, rete assente o negata. */
+    val lost: Boolean
+
+    /** La classe dell'errore che l'ha chiusa, per il log: mai il suo messaggio, che ha dentro l'indirizzo. */
+    val error: String?
+
+    suspend fun hangUp()
+}
+
+/** Quanto può durare ogni cosa, in millisecondi. I test ne hanno di più corti. */
+class Times(
+    /** Una lettura: il patto le dà 6 secondi, e quello che si è letto va ancora messo in fila. */
+    val read: Long = 5_200,
+    /** Un comando: il patto gli dà 10 secondi. */
+    val act: Long = 9_500,
+    /** Un indirizzo, se ce n'è un altro da provare. */
+    val address: Long = 3_000,
+    /** Tutto il tentativo, se casa non rispondeva già meno di [silence] fa. */
+    val short: Long = 3_000,
+    val silence: Long = 2 * 60_000,
+    /** Un tentativo fallito in meno di così può essere la rete appena sveglia: si riprova una volta, dopo [again]. */
+    val quick: Long = 500,
+    val again: Long = 400,
+    /** Quanto si guarda una cosa dopo un comando; una tapparella ci mette di più. */
+    val watch: Long = 5_000,
+    val watchBlind: Long = 10_000,
+    /** Tra una lettura e la prossima. */
+    val apart: Long = 20_000,
+)
+
+/** Come sta la porta, per la schermata. */
+class Report(
+    /** I tre interruttori. */
+    val on: Boolean,
+    val more: Boolean,
+    val plain: Boolean,
+    /** Manca un indirizzo, o il token. */
+    val incomplete: Boolean,
+    /** Tra gli indirizzi non ce n'è uno https. */
+    val onlyHttp: Boolean,
+    /** Non c'è una copia dell'elenco. */
+    val empty: Boolean,
+    /** Una lettura è in corso. */
+    val reading: Boolean,
+    /** L'ultima lettura e l'ultimo comando. */
+    val read: Mark?,
+    val act: Mark?,
+)
+
+/**
+ * La porta per myGlass, senza Android: dà l'elenco delle cose di casa dalla copia, la aggiorna, fa un comando. Ogni
+ * lavoro finisce dentro la chiamata che lo chiede: appena risponde, Android può fermare Plancia.
+ */
+class House(private val phone: Phone, private val shelf: Shelf, private val times: Times = Times()) {
+
+    private val pace = Pace()
+    private val acting = AtomicBoolean(false)
+    private val oneReading = Any()
+
+    @Volatile
+    private var reading = false
+
+    // Gli interruttori. Il terzo vale per gli indirizzi per cui è stato acceso: con altri è spento.
+
+    private val on: Boolean get() = shelf.switch(ON) != null
+    private val more: Boolean get() = shelf.switch(MORE) != null
+    private fun plain(account: Account): Boolean = shelf.switch(PLAIN) == mark(*account.addresses.toTypedArray())
+
+    fun setOn(on: Boolean) {
+        shelf.switch(ON, if (on) "" else null)
+        if (!on) shelf.drop()
+    }
+
+    fun setMore(on: Boolean) = shelf.switch(MORE, if (on) "" else null)
+
+    fun setPlain(on: Boolean) = shelf.switch(PLAIN, if (on) mark(*phone.account().addresses.toTypedArray()) else null)
+
+    /** Indirizzi o token sono stati salvati: quello che si sapeva di prima non vale più. */
+    fun forget() {
+        shelf.drop()
+        shelf.note { Notes() }
+    }
+
+    fun report(): Report {
+        val account = phone.account()
+        val notes = shelf.notes
+        return Report(
+            on = on,
+            more = more,
+            plain = plain(account),
+            incomplete = missing(account, plain = true),
+            onlyHttp = account.addresses.isNotEmpty() && account.addresses.none(::secure),
+            empty = !shelf.has(owner(account)),
+            reading = reading,
+            read = notes.read,
+            act = notes.act,
+        )
+    }
+
+    /** Perché la porta non ha niente da dare; null se è pronta. */
+    private fun shut(account: Account): Outcome? = when {
+        !on -> Outcome.OFF
+        missing(account, plain(account)) -> Outcome.NOT_SET_UP
+        else -> null
+    }
+
+    private fun owner(account: Account): String = mark(*account.addresses.toTypedArray(), account.token)
+
+    // Quello che si sa senza rete.
+
+    fun hello(): Map<String, Any?> {
+        val account = phone.account()
+        val shut = shut(account)
+        val copy = if (shut == null) shelf.copy(owner(account)) else null
+        return mapOf(
+            "version" to VERSION,
+            "what" to "home",
+            "state" to (shut?.code ?: "ready"),
+            "count" to (copy?.count ?: 0),
+            // Cambia anche col secondo interruttore, che dà o toglie il tasto a molte righe.
+            "stamp" to if (copy == null) 0L else copy.stamp * 2 + if (more) 1 else 0,
+        )
+    }
+
+    /** Le righe dell'elenco, dalla copia: nessuna se la porta non è pronta. */
+    fun rows(): List<Map<String, Any?>> {
+        val account = phone.account()
+        if (shut(account) != null) return emptyList()
+        val more = more
+        val notFromHere = phone.notFromHere()
+        return shelf.copy(owner(account))?.things.orEmpty().map { it.row(more, notFromHere) }
+    }
+
+    // La lettura.
+
+    /**
+     * Legge le cose di casa e rifà la copia. Chi chiede mentre un'altra lettura è in corso la aspetta e ha lo stesso
+     * esito, e così chi chiede troppo presto; [now]: subito lo stesso, perché l'ha chiesto una mano sulla schermata.
+     */
+    fun refresh(now: Boolean = false): Outcome = synchronized(oneReading) {
+        // Si guarda per primo: se da qui in poi la porta si spegne, o si preme Salva, quello che si legge non vale più.
+        val turn = shelf.turn
+        val account = phone.account()
+        shut(account)?.let { return it }
+        val last = shelf.notes.read
+        if (!now && last != null && phone.time() - last.at in 0 until times.apart) return last.outcome
+        reading = true
+        try {
+            runBlocking { read(account, turn) }
+        } finally {
+            reading = false
+        }
+    }
+
+    private suspend fun read(account: Account, turn: Int): Outcome {
+        val owner = owner(account)
+        val until = phone.uptime() + if (silent()) times.short else times.read
+        val known = shelf.copy(owner)?.facts
+        var count = 0
+        val outcome = through(account, until, { Reading(account.token, known) }) { talk, line ->
+            withTimeoutOrNull(until - phone.uptime()) { listen(talk, line) { talk.over } }
+            val states = talk.states
+            val facts = talk.facts
+            if (states == null || facts == null) return@through Outcome.NO_ANSWER
+            val things = listing(states, facts, talk.at)
+            count = things.size
+            shelf.change(owner, turn) { old ->
+                // Quello che un comando ha visto nel frattempo è più nuovo di quello che si è letto. Una riga più nuova di
+                // adesso no: è di quando l'orologio del telefono era avanti.
+                val newer = old?.things.orEmpty().filter { it.at > talk.at && it.at <= phone.time() }.associateBy { it.id }
+                Copy(owner, stamp(old), things.size, things.take(ROWS).map { newer[it.id] ?: it }, facts)
+            }
+            Outcome.OK
+        }
+        // Nel frattempo l'interruttore è stato spento, o indirizzi e token sono altri: quello che si è letto non vale più.
+        if (turn != shelf.turn) return shut(phone.account()) ?: Outcome.NO_ANSWER
+        shelf.note { it.copy(read = Mark(phone.time(), outcome, count)) }
+        phone.log("myGlass, lettura: ${outcome.code}, $count cose")
+        return outcome
+    }
+
+    private fun stamp(old: Copy?): Long = maxOf(phone.time(), (old?.stamp ?: 0) + 1)
+
+    // Il comando.
+
+    /** Un esito, e com'è la cosa adesso, se si sa. */
+    private class Reply(val outcome: Outcome, thing: Thing? = null) {
+        // Spenta la porta, da qui non esce più niente.
+        val thing = thing.takeUnless { outcome == Outcome.OFF }
+    }
+
+    /** Fa il comando [code] sulla cosa [id]: l'esito, e com'è la cosa dopo. */
+    fun act(id: String?, code: String?): Map<String, Any?> {
+        val turn = shelf.turn
+        val account = phone.account()
+        val shut = shut(account)
+        val reply = if (shut != null) Reply(shut) else act(account, turn, id, Verb.of(code))
+        // Chi trova occupato non copre l'esito di chi sta lavorando, e dopo un Salva quello di prima non dice più niente.
+        if (shut == null && reply.outcome != Outcome.BUSY && turn == shelf.turn) {
+            shelf.note { it.copy(act = Mark(phone.time(), reply.outcome)) }
+            phone.log("myGlass, comando: ${reply.outcome.code}")
+        }
+        return mapOf("result" to reply.outcome.code) + reply.thing?.now(more, phone.notFromHere()).orEmpty()
+    }
+
+    private fun act(account: Account, turn: Int, id: String?, verb: Verb?): Reply {
+        val copy = shelf.copy(owner(account))
+        val thing = copy?.things?.find { it.id == id }
+        if (thing == null || verb == null) return Reply(Outcome.NOT_ALLOWED, thing)
+        if (!acting.compareAndSet(false, true)) return Reply(Outcome.BUSY, thing)
+        return try {
+            if (pace.take(thing.id, phone.uptime())) runBlocking { command(account, turn, copy.facts, thing, verb) }
+            else Reply(Outcome.BUSY, thing)
+        } finally {
+            acting.set(false)
+        }
+    }
+
+    private suspend fun command(account: Account, turn: Int, facts: Facts, thing: Thing, verb: Verb): Reply {
+        val until = phone.uptime() + times.act
+        val reach = if (silent()) phone.uptime() + times.short else until
+        // Gli interruttori si guardano quando si decide: possono essere cambiati mentre ci si collegava.
+        val may = { seen: Thing ->
+            when {
+                !on -> Outcome.OFF
+                !seen.allowed(more) -> Outcome.NOT_ALLOWED
+                else -> null
+            }
+        }
+        var fresh: Thing? = thing
+        val outcome = through(account, reach, { Acting(account.token, thing, verb, facts, may) }) { talk, line ->
+            watch(talk, line, until, if (thing.kind == Kind.BLIND) times.watchBlind else times.watch).also {
+                fresh = talk.fresh
+                keep(owner(account), turn, thing.id, talk)
+            }
+        }
+        return Reply(outcome, fresh)
+    }
+
+    /** Lascia parlare fino a un esito; dal momento in cui il comando è partito aspetta al più [patience]. */
+    private suspend fun watch(talk: Acting, line: Line, until: Long, patience: Long): Outcome {
+        var end = until
+        var sent = false
+        while (!talk.over) {
+            val message = withTimeoutOrNull(end - phone.uptime()) { line.next() } ?: break
+            // Se il comando non è partito la connessione era già chiusa: casa non risponde, e niente è successo.
+            if (!talk.hear(message, phone.time()).all(line::say)) return Outcome.NO_ANSWER
+            if (talk.sent && !sent) {
+                sent = true
+                end = minOf(until, phone.uptime() + patience)
+            }
+        }
+        return talk.outcome ?: if (talk.sent) Outcome.SENT else Outcome.NO_ANSWER
+    }
+
+    /** La copia sa quello che il comando ha visto: com'è la cosa, o che non va più nell'elenco. */
+    private fun keep(owner: String, turn: Int, id: String, talk: Acting) {
+        shelf.change(owner, turn) { old ->
+            if (old == null) return@change null
+            val things = old.things.mapNotNull { if (it.id == id) talk.fresh else it }
+            Copy(owner, stamp(old), old.count - (old.things.size - things.size), things, talk.facts)
+        }
+    }
+
+    // La strada fino a Home Assistant.
+
+    /**
+     * L'ultima volta, poco fa, casa non ha risposto: non la si aspetta tanto un'altra volta. Un "non si comanda" non conta:
+     * di solito si dice senza collegarsi.
+     */
+    private fun silent(): Boolean {
+        val last = listOfNotNull(shelf.notes.read, shelf.notes.act).filter { it.outcome != Outcome.NOT_ALLOWED }.maxByOrNull { it.at }
+        return last?.outcome == Outcome.NO_ANSWER && phone.time() - last.at in 0 until times.silence
+    }
+
+    /**
+     * Prova gli indirizzi, uno alla volta e non oltre [until], finché uno accetta il token; poi [use] parla. Se nessuno ha
+     * nemmeno trovato la strada, e subito, può essere che Android stia ancora dando la rete a Plancia: riprova una volta.
+     */
+    private suspend fun <T : Talk> through(account: Account, until: Long, make: () -> T, use: suspend (T, Line) -> Outcome): Outcome {
+        var again = false
+        while (true) {
+            val net = phone.net()
+            val notes = shelf.notes
+            val roads = roads(account, plain(account), net, notes.refusals, notes.good, phone.time())
+            // Senza rete si riprova; sulla sola rete cellulare con un indirizzo http no.
+            if (roads.no != null && (net != null || again)) return roads.no
+            var reachable = false
+            roads.addresses.forEachIndexed { index, address ->
+                val start = phone.uptime()
+                val others = roads.addresses.size - index - 1
+                val left = until - start
+                val share = if (others == 0) left else minOf(times.address, left / (others + 1))
+                val talk = make()
+                val line = phone.dial(address, net.takeUnless { secure(address) })
+                try {
+                    withTimeoutOrNull(share) { listen(talk, line) { talk.open || talk.over } }
+                    when {
+                        talk.open -> {
+                            shelf.note { it.copy(good = mark(address)) }
+                            return use(talk, line)
+                        }
+                        // Un rifiuto si crede solo a un https: a un indirizzo http, su un'altra rete, può rispondere un altro.
+                        talk.refused && secure(address) && net != null -> {
+                            val refusal = Refusal(mark(address, account.token), net.id, phone.time())
+                            shelf.note { it.copy(refusals = it.refusals.filter { old -> old.fresh(refusal.at) } + refusal) }
+                            return Outcome.REFUSED
+                        }
+                        !line.lost || phone.uptime() - start >= times.quick -> reachable = true
+                    }
+                    phone.log("myGlass, un indirizzo non va: " + (line.error ?: if (talk.refused) "token rifiutato" else "tempo scaduto"))
+                } catch (e: RuntimeException) {
+                    // Uno sbaglio che non si è previsto: del messaggio non ci si fida, può avere dentro un nome.
+                    phone.log("myGlass, errore: ${e.javaClass.simpleName}")
+                    return Outcome.NO_ANSWER
+                } finally {
+                    line.hangUp()
+                }
+            }
+            if (reachable) return Outcome.NO_ANSWER
+            if (again) return Outcome.NO_NETWORK
+            again = true
+            delay(times.again)
+        }
+    }
+
+    private suspend fun listen(talk: Talk, line: Line, enough: () -> Boolean) {
+        while (!enough()) {
+            val message = line.next() ?: return
+            if (!talk.hear(message, phone.time()).all(line::say)) return
+        }
+    }
+
+    private companion object {
+        const val ON = "on"
+        const val MORE = "more"
+        const val PLAIN = "plain"
+    }
+}
