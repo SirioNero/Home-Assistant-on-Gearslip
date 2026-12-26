@@ -148,7 +148,8 @@ class ListingTest {
         assertEquals("off", gate.now.state)
         assertNull(one(raw("switch.x", "Presa")).value("non si comanda da qui"))
         // Una serratura e un sensore non hanno mai un tasto: non c'è niente da spiegare.
-        assertEquals("jammed", one(raw("lock.x", "Porta", "jammed")).value("non si comanda da qui"))
+        assertNull(one(raw("lock.x", "Porta", "jammed")).value("non si comanda da qui"))
+        assertEquals("boh", one(raw("lock.x", "Porta", "boh")).value("non si comanda da qui"))
         assertNull(one(raw("binary_sensor.x", "Porta", "on", "door")).value("non si comanda da qui"))
     }
 

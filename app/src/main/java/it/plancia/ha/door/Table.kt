@@ -220,7 +220,8 @@ fun nowOf(kind: Kind, raw: Raw): Now {
         Kind.LIGHT, Kind.FAN, Kind.SWITCH, Kind.SCRIPT -> raw.state.takeIf { it == "on" || it == "off" }
         Kind.CLIMATE -> if (raw.state == "off") "off" else "on"
         Kind.BLIND, Kind.GARAGE, Kind.GATE, Kind.DOOR -> raw.state.takeIf { it in setOf("open", "closed", "opening", "closing") }
-        Kind.LOCK -> raw.state.takeIf { it == "locked" || it == "unlocked" }
+        // Tutti gli stati di una serratura in Home Assistant: aperta e in apertura solo per quelle che aprono anche la porta.
+        Kind.LOCK -> raw.state.takeIf { it in setOf("locked", "unlocked", "locking", "unlocking", "jammed", "open", "opening") }
         Kind.MEDIA -> if (raw.state == "buffering") "playing" else raw.state.takeIf { it in setOf("playing", "paused", "idle", "on", "off") }
         Kind.VACUUM -> raw.state.takeIf { it in setOf("cleaning", "docked", "returning", "idle", "paused") }
         Kind.SENSOR -> sensorCode(raw)

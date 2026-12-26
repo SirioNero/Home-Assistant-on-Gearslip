@@ -17,6 +17,10 @@ class TableTest {
     private fun offer(raw: Raw): Verb? = offered(kindOf(raw.domain, raw.deviceClass)!!, raw)
     private fun now(raw: Raw): Now = nowOf(kindOf(raw.domain, raw.deviceClass)!!, raw)
 
+    /** La riga che va a myGlass, col secondo interruttore acceso. */
+    private fun row(raw: Raw): Map<String, Any?> =
+        listing(listOf(raw), Facts(emptyMap(), emptyMap(), emptyMap(), emptySet(), 0), 0).single().row(more = true, "non si comanda da qui")
+
     @Test
     fun `ogni dominio ha il suo tipo, e quello che non è nella tabella non va nell'elenco`() {
         val kinds = mapOf(
@@ -186,8 +190,8 @@ class TableTest {
 
     @Test
     fun `lo stato è un codice del patto, o le parole di Home Assistant`() {
-        val codes = setOf("on", "off", "open", "closed", "opening", "closing", "locked", "unlocked", "playing", "paused", "idle",
-            "home", "away", "cleaning", "docked", "returning", "unavailable")
+        val codes = setOf("on", "off", "open", "closed", "opening", "closing", "locked", "unlocked", "locking", "unlocking", "jammed",
+            "playing", "paused", "idle", "home", "away", "cleaning", "docked", "returning", "unavailable")
         fun check(id: String, deviceClass: String?, vararg states: Pair<String, String?>) {
             for ((state, code) in states) {
                 val now = now(raw(id, state, deviceClass))
@@ -201,7 +205,8 @@ class TableTest {
         for (it in listOf("shutter", "garage", "gate", "door", null)) {
             check("cover.x", it, "open" to "open", "closed" to "closed", "opening" to "opening", "closing" to "closing", "boh" to null)
         }
-        check("lock.x", null, "locked" to "locked", "unlocked" to "unlocked", "jammed" to null, "open" to null, "unlocking" to null)
+        check("lock.x", null, "locked" to "locked", "unlocked" to "unlocked", "locking" to "locking", "unlocking" to "unlocking",
+            "jammed" to "jammed", "open" to "open", "opening" to "opening", "boh" to null)
         check("media_player.x", null, "playing" to "playing", "buffering" to "playing", "paused" to "paused", "idle" to "idle",
             "off" to "off", "on" to "on", "standby" to null)
         check("vacuum.x", null, "cleaning" to "cleaning", "docked" to "docked", "returning" to "returning", "idle" to "idle",
@@ -215,6 +220,17 @@ class TableTest {
         check("sensor.x", null, "sunny" to null, "on" to null, "007" to null)
         // Per una scena e un pulsante lo stato è un'ora: non dice niente a chi guarda.
         for (id in listOf("scene.x", "button.x", "input_button.x")) assertEquals(Now(), now(raw(id, "2026-12-24T20:00:00+00:00")))
+    }
+
+    @Test
+    fun `una serratura dice anche se si sta chiudendo o aprendo, se è inceppata e se è aperta`() {
+        // Tutti gli stati di una serratura in Home Assistant (LockState). myGlass li scrive con parole sue: mai in value.
+        for (state in listOf("locked", "unlocked", "locking", "unlocking", "jammed", "open", "opening")) {
+            val row = row(raw("lock.x", state))
+            assertEquals(state, state, row["state"])
+            assertNull(state, row["value"])
+            assertNull(state, row["verb"])
+        }
     }
 
     @Test

@@ -172,7 +172,7 @@ class HouseTest {
         assertEquals(listOf("light.cucina", "Luce cucina", "Cucina", "Lampada", "light", "off", null, null, null, "on"), cells("light.cucina"))
         assertEquals(listOf("sensor.t", "Temperatura", null, null, "sensor", null, 21.5, "°C", null, null), cells("sensor.t"))
         assertEquals(listOf("switch.cancello", "Cancello", null, null, "switch", "on", null, null, "non si comanda da qui", null), cells("switch.cancello"))
-        assertEquals(listOf("lock.x", "Porta", null, null, "lock", null, null, null, "jammed", null), cells("lock.x"))
+        assertEquals(listOf("lock.x", "Porta", null, null, "lock", "jammed", null, null, null, null), cells("lock.x"))
         assertEquals(4, hello("count"))
     }
 
