@@ -29,7 +29,7 @@
     </plurals>
     <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
     <string name="door_find">myGlass 可以查找家中的设备，并控制灯、风扇、窗帘、媒体播放器和扫地机</string>
-    <string name="door_find_help">名称、房间和状态会提供给 myGlass：它就在这部手机上，不会通过网络连接你的家。Home Assistant 中的门、大门、车库、门锁和警报在那里只能查看，不能控制。需要下一个版本的 myGlass。</string>
+    <string name="door_find_help">名称、房间和状态会提供给 myGlass：它就在这部手机上，不会通过网络连接你的家。Home Assistant 中的门、大门、车库、门锁和警报在那里只能查看，不能控制。适用于 myGlass 0.6 及更高版本。房间（连同其中的灯光和音乐）和家人将随 myGlass 0.8 提供。</string>
     <string name="door_more">还包括插座、空调、场景、脚本和按钮</string>
     <string name="door_more_help">它们可以执行你在 Home Assistant 中设置的任何操作，甚至打开大门或解除警报。在 myGlass 中需要再点一次确认。</string>
     <string name="door_plain">也使用 http:// 地址</string>
