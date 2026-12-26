@@ -18,9 +18,12 @@ class FakeHome(private val token: String = TOKEN) {
     val heard: MutableList<Message> = Collections.synchronizedList(ArrayList())
     fun heard(type: String): List<Message> = synchronized(heard) { heard.filter { it["type"] == type } }
 
-    /** I servizi chiesti, come "light.turn_on light.cucina". */
+    /** I servizi chiesti, come "light.turn_on light.cucina", con i dati dopo ("light.turn_on light.a brightness_pct=40"). */
     val services: List<String>
-        get() = heard("call_service").map { "${it["domain"]}.${it["service"]} ${(it["target"] as Map<*, *>)["entity_id"]}" }
+        get() = heard("call_service").map { call ->
+            val data = (call["service_data"] as Map<*, *>?).orEmpty().entries.joinToString("") { " ${it.key}=${it.value}" }
+            "${call["domain"]}.${call["service"]} ${(call["target"] as Map<*, *>)["entity_id"]}$data"
+        }
 
     /** Non risponde a questi messaggi. */
     val deaf = HashSet<String>()
@@ -28,8 +31,8 @@ class FakeHome(private val token: String = TOKEN) {
     /** Rifiuta questi messaggi, con questo codice. */
     val refuses = HashMap<String, String>()
 
-    /** Cosa fa un servizio: gli stati nuovi. Di serie, quelli che darebbe la cosa vera. */
-    var service: (Raw, String) -> List<Raw> = ::obey
+    /** Cosa fa un servizio, coi suoi dati: gli stati nuovi. Di serie, quelli che darebbe la cosa vera. */
+    var service: (Raw, String, Map<*, *>) -> List<Raw> = ::obey
 
     private val watched = HashMap<Any?, Set<String>?>()
 
@@ -87,8 +90,9 @@ class FakeHome(private val token: String = TOKEN) {
             "config/area_registry/list" -> listOf(result(id, areas.toList()))
             "call_service" -> {
                 val target = (message["target"] as Map<*, *>)["entity_id"] as String
+                val data = (message["service_data"] as Map<*, *>?).orEmpty()
                 // Anche per una cosa che non c'è dice di sì.
-                val next = states[target]?.let { service(it, message["service"] as String) }.orEmpty()
+                val next = states[target]?.let { service(it, message["service"] as String, data) }.orEmpty()
                 next.flatMap(::become) + result(id, mapOf("context" to mapOf("id" to "x")))
             }
             else -> listOf(mapOf("id" to id, "type" to "result", "success" to false, "error" to mapOf("code" to "unknown_command")))
@@ -112,14 +116,21 @@ class FakeHome(private val token: String = TOKEN) {
     private fun result(id: Any?, result: Any?): Message = mapOf("id" to id, "type" to "result", "success" to true, "result" to result)
     private fun event(id: Any?, event: Message): Message = mapOf("id" to id, "type" to "event", "event" to event)
 
-    private fun obey(raw: Raw, service: String): List<Raw> = when (service) {
+    private fun obey(raw: Raw, service: String, data: Map<*, *>): List<Raw> = when (service) {
         "turn_on" -> when (raw.domain) {
             "scene" -> listOf(raw.copy(state = LATER))
             "script" -> listOf(raw.copy(state = "on", attributes = raw.attributes + ("last_triggered" to LATER)))
             "climate" -> listOf(raw.copy(state = "heat"))
+            // Una luce che si abbassa va a quel punto, o dov'era; per Home Assistant la luce è da 0 a 255.
+            "light" -> {
+                val percent = (data["brightness_pct"] as Number?)?.toDouble()
+                val bright = percent?.let { Math.round(it * 255 / 100).toInt() } ?: raw.attributes["brightness"] ?: 255
+                listOf(raw.copy(state = "on", attributes = raw.attributes + ("brightness" to bright)))
+            }
             else -> listOf(raw.copy(state = "on"))
         }
-        "turn_off" -> listOf(raw.copy(state = "off"))
+        "turn_off" -> listOf(raw.copy(state = "off", attributes = if (raw.domain == "light") raw.attributes + ("brightness" to null) else raw.attributes))
+        "volume_set" -> listOf(raw.copy(attributes = raw.attributes + ("volume_level" to data["volume_level"])))
         "open_cover" -> listOf(raw.copy(state = "opening"), raw.copy(state = "open"))
         "close_cover" -> listOf(raw.copy(state = "closing"), raw.copy(state = "closed"))
         "stop_cover" -> listOf(raw.copy(state = "open"))

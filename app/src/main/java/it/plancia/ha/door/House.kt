@@ -226,12 +226,15 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         val thing = thing.takeUnless { outcome == Outcome.OFF }
     }
 
-    /** Fa il comando [code] sulla cosa [id]: l'esito, e com'è la cosa dopo. */
-    fun act(id: String?, code: String?): Map<String, Any?> {
+    /**
+     * Fa il comando [code] sulla cosa [id]: l'esito, e com'è la cosa dopo. [level] è quello che myGlass ha messo con la
+     * chiave "level", di qualsiasi tipo: va solo con una barra, ed è un numero intero da 0 a 100.
+     */
+    fun act(id: String?, code: String?, level: Any? = null): Map<String, Any?> {
         val turn = shelf.turn
         val account = phone.account()
         val shut = shut(account)
-        val reply = if (shut != null) Reply(shut) else act(account, turn, id, Verb.of(code))
+        val reply = if (shut != null) Reply(shut) else act(account, turn, id, Verb.of(code), level)
         // Chi trova occupato non copre l'esito di chi sta lavorando, e dopo un Salva quello di prima non dice più niente.
         if (shut == null && reply.outcome != Outcome.BUSY && turn == shelf.turn) {
             shelf.note { it.copy(act = Mark(phone.time(), reply.outcome)) }
@@ -240,20 +243,23 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         return mapOf("result" to reply.outcome.code) + reply.thing?.now(more, phone.notFromHere()).orEmpty()
     }
 
-    private fun act(account: Account, turn: Int, id: String?, verb: Verb?): Reply {
+    private fun act(account: Account, turn: Int, id: String?, verb: Verb?, level: Any?): Reply {
         val copy = shelf.copy(owner(account))
         val thing = copy?.things?.find { it.id == id }
-        if (thing == null || verb == null) return Reply(Outcome.NOT_ALLOWED, thing)
+        if (thing == null || verb == null || !fits(verb, level)) return Reply(Outcome.NOT_ALLOWED, thing)
         if (!acting.compareAndSet(false, true)) return Reply(Outcome.BUSY, thing)
         return try {
-            if (pace.take(thing.id, phone.uptime())) runBlocking { command(account, turn, copy.facts, thing, verb) }
+            if (pace.take(thing.id, phone.uptime())) runBlocking { command(account, turn, copy.facts, thing, verb, level as Int?) }
             else Reply(Outcome.BUSY, thing)
         } finally {
             acting.set(false)
         }
     }
 
-    private suspend fun command(account: Account, turn: Int, facts: Facts, thing: Thing, verb: Verb): Reply {
+    /** Un numero solo con una barra, e solo intero da 0 a 100: da una myGlass più vecchia non arriva mai. */
+    private fun fits(verb: Verb, level: Any?): Boolean = if (verb == Verb.LEVEL) level is Int && level in 0..100 else level == null
+
+    private suspend fun command(account: Account, turn: Int, facts: Facts, thing: Thing, verb: Verb, level: Int?): Reply {
         val until = phone.uptime() + times.act
         val reach = if (silent()) phone.uptime() + times.short else until
         // Gli interruttori si guardano quando si decide: possono essere cambiati mentre ci si collegava.
@@ -265,7 +271,7 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             }
         }
         var fresh: Thing? = thing
-        val outcome = through(account, reach, { Acting(account.token, thing, verb, facts, may) }) { talk, line ->
+        val outcome = through(account, reach, { Acting(account.token, thing, verb, facts, level, may) }) { talk, line ->
             watch(talk, line, until, if (thing.kind == Kind.BLIND) times.watchBlind else times.watch).also {
                 fresh = talk.fresh
                 keep(owner(account), turn, thing.id, talk)

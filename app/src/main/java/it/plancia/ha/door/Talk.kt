@@ -66,6 +66,9 @@ private fun Any?.asMessage(): Message {
     return map as Message
 }
 
+/** Un'ora in secondi, come la scrive Home Assistant, in millisecondi. */
+private fun Any?.millis(): Long? = (this as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 }?.let { (it * 1000).toLong() }
+
 /** Le cose come sono e come cambiano, da subscribe_entities. */
 private class Live {
     private val things = LinkedHashMap<String, Raw>()
@@ -77,20 +80,28 @@ private class Live {
     val all: Collection<Raw> get() = things.values
     operator fun get(id: String): Raw? = things[id]
 
-    /** a: com'è una cosa; c: cosa è cambiato, con quello che si aggiunge (+) e si toglie (-); r: non c'è più. */
+    /**
+     * a: com'è una cosa; c: cosa è cambiato, con quello che si aggiunge (+) e si toglie (-); r: non c'è più. lc è quando è
+     * cambiato lo stato, lu quando Home Assistant l'ha sentita, se è un'altra ora: in secondi.
+     */
     fun hear(event: Message) {
         for ((id, value) in event["a"].asMessage()) {
             val it = value.asMessage()
-            things[id] = Raw(id, it["s"] as? String ?: "unknown", it["a"].asMessage().filterKeys(ATTRIBUTES::contains))
+            val changed = it["lc"].millis()
+            val attributes = it["a"].asMessage().filterKeys(ATTRIBUTES::contains)
+            things[id] = Raw(id, it["s"] as? String ?: "unknown", attributes, changed, it["lu"].millis() ?: changed)
         }
         for ((id, value) in event["c"].asMessage()) {
             val old = things[id] ?: continue
             val more = value.asMessage()["+"].asMessage()
             val less = (value.asMessage()["-"].asMessage()["a"] as? List<*>).orEmpty().toSet()
+            val changed = more["lc"].millis()
             things[id] = Raw(
                 id = id,
                 state = more["s"] as? String ?: old.state,
                 attributes = old.attributes.filterKeys { it !in less } + more["a"].asMessage().filterKeys(ATTRIBUTES::contains),
+                changed = changed ?: old.changed,
+                updated = more["lu"].millis() ?: changed ?: old.updated,
             )
         }
         (event["r"] as? List<*>)?.forEach(things::remove)
@@ -210,16 +221,25 @@ class Reading(token: String, private val known: Facts?) : Talk(token) {
     private var everything = false
 }
 
+/** Il servizio che porta una cosa di [kind] dove dice [verb], con [level] per una barra, e i suoi dati. */
+private fun serviceOf(kind: Kind, verb: Verb, level: Int?): Pair<String, Map<String, Any>> = when {
+    verb != Verb.LEVEL || level == null -> verb.service to emptyMap()
+    kind == Kind.MEDIA -> "volume_set" to mapOf("volume_level" to level / 100.0)
+    level == 0 -> Verb.OFF.service to emptyMap()
+    else -> Verb.ON.service to mapOf("brightness_pct" to level)
+}
+
 /**
  * Un comando a una cosa. Prima la rilegge, con quello che ha accanto e, se è un gruppo, con quello che ha dentro; decide su
  * quello che ha appena letto, e poi la guarda cambiare. [may] dice, su quello, se gli interruttori lo permettono adesso:
- * null se sì.
+ * null se sì. [level] va solo con una barra, da 0 a 100.
  */
 class Acting(
     token: String,
     private val thing: Thing,
     private val verb: Verb,
     private val known: Facts,
+    private val level: Int? = null,
     private val may: (Thing) -> Outcome?,
 ) : Talk(token) {
     private var live = Live()
@@ -283,7 +303,8 @@ class Acting(
         if (!sent) return settle(now)
         val raw = live[thing.id] ?: return emptyList()
         fresh = row(raw, now)
-        if (arrived(thing.kind, verb, raw) || (verb == Verb.RUN || verb == Verb.PRESS) && ranSince(before!!, raw)) outcome = Outcome.DONE
+        val ran = (verb == Verb.RUN || verb == Verb.PRESS) && ranSince(before!!, raw)
+        if (arrived(thing.kind, verb, raw, level) || ran) outcome = Outcome.DONE
         return emptyList()
     }
 
@@ -312,18 +333,23 @@ class Acting(
         outcome = when {
             seen == null || seen.title != thing.title || seen.kind != thing.kind -> Outcome.CHANGED
             verb !in seen.kind.verbs -> Outcome.NOT_ALLOWED
+            (verb == Verb.LEVEL) != (level != null) || level != null && level !in 0..100 -> Outcome.NOT_ALLOWED
             else -> may(seen) ?: when {
                 raw.lost -> Outcome.UNAVAILABLE
-                arrived(seen.kind, verb, raw) -> Outcome.DONE
+                // Una barra solo per quello che adesso si può mettere a un punto: una luce che si abbassa, un volume.
+                verb == Verb.LEVEL && seen.level == null -> Outcome.NOT_ALLOWED
+                arrived(seen.kind, verb, raw, level) -> Outcome.DONE
                 else -> null
             }
         }
         if (outcome != null) return emptyList()
         before = raw
-        return listOf(
-            ask("call_service", "domain" to raw.domain, "service" to verb.service, "target" to mapOf("entity_id" to raw.id))
-                .also { command = it["id"] as Int },
-        )
+        val (service, data) = serviceOf(seen!!.kind, verb, level)
+        val target = "target" to mapOf("entity_id" to raw.id)
+        val call = if (data.isEmpty()) ask("call_service", "domain" to raw.domain, "service" to service, target)
+        else ask("call_service", "domain" to raw.domain, "service" to service, "service_data" to data, target)
+        command = call["id"] as Int
+        return listOf(call)
     }
 
     // Un sì al comando non basta: Home Assistant lo dice anche per una cosa che non c'è. Conta lo stato che si vede.
@@ -338,3 +364,4 @@ class Acting(
         return emptyList()
     }
 }
+

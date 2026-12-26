@@ -121,7 +121,8 @@ class Shelf(cache: File, private val keep: File) {
     }
 }
 
-private const val FORMAT = 1
+/** La 2 sa delle stanze, delle barre e delle persone. Dov'è una persona non c'è mai: sta solo in memoria. */
+private const val FORMAT = 2
 private const val END = 0x504C414E
 
 fun writeCopy(out: DataOutputStream, copy: Copy) = with(out) {
@@ -143,6 +144,12 @@ fun writeCopy(out: DataOutputStream, copy: Copy) = with(out) {
         text(thing.offer?.code)
         writeBoolean(thing.guarded)
         writeLong(thing.at)
+        text(thing.room)
+        writeBoolean(thing.level != null)
+        thing.level?.let(::writeInt)
+        text(thing.detail)
+        writeBoolean(thing.since != null)
+        thing.since?.let(::writeLong)
     }
     list(copy.facts.entries.entries) { (id, entry) ->
         text(id)
@@ -187,6 +194,10 @@ fun readCopy(input: DataInputStream): Copy = with(input) {
             offer = text()?.let { Verb.of(it) ?: throw IOException("verb") },
             guarded = readBoolean(),
             at = readLong(),
+            room = text(),
+            level = if (readBoolean()) readInt() else null,
+            detail = text(),
+            since = if (readBoolean()) readLong() else null,
         )
     }
     val entries = list { need() to Entry(area = text(), device = text(), aside = readBoolean()) }

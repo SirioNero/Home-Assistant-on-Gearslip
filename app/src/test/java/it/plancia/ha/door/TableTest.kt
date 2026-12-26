@@ -27,11 +27,12 @@ class TableTest {
             "light" to Kind.LIGHT, "fan" to Kind.FAN, "media_player" to Kind.MEDIA, "vacuum" to Kind.VACUUM,
             "switch" to Kind.SWITCH, "input_boolean" to Kind.SWITCH, "climate" to Kind.CLIMATE, "scene" to Kind.SCENE,
             "script" to Kind.SCRIPT, "button" to Kind.BUTTON, "input_button" to Kind.BUTTON, "lock" to Kind.LOCK,
-            "alarm_control_panel" to Kind.ALARM, "sensor" to Kind.SENSOR, "binary_sensor" to Kind.SENSOR,
+            "alarm_control_panel" to Kind.ALARM, "sensor" to Kind.SENSOR, "binary_sensor" to Kind.SENSOR, "person" to Kind.PERSON,
         )
         for ((domain, kind) in kinds) assertEquals(domain, kind, kindOf(domain, null))
         assertEquals(kinds.keys + "cover", DOMAINS.toSet())
-        for (domain in listOf("automation", "person", "siren", "valve", "camera", "lawn_mower", "remote", "select", "number", "update", "")) {
+        // device_tracker no: le persone dicono già dove sono, e un telefono da solo non è chi vive in casa.
+        for (domain in listOf("automation", "device_tracker", "zone", "siren", "valve", "camera", "lawn_mower", "remote", "select", "number", "update", "")) {
             assertNull(domain, kindOf(domain, null))
         }
     }
@@ -47,7 +48,7 @@ class TableTest {
     @Test
     fun `cosa si comanda, e cosa solo col secondo interruttore`() {
         val first = mapOf(
-            Kind.LIGHT to "on off", Kind.FAN to "on off", Kind.BLIND to "open close stop", Kind.MEDIA to "play pause",
+            Kind.LIGHT to "on off level", Kind.FAN to "on off", Kind.BLIND to "open close stop", Kind.MEDIA to "play pause level",
             Kind.VACUUM to "start dock",
         )
         val second = mapOf(
@@ -63,7 +64,7 @@ class TableTest {
             assertFalse(kind.code, thing.copy(guarded = true).allowed(more = true))
             assertNull(kind.code, thing.copy(guarded = true).verb(more = true))
         }
-        assertEquals(setOf(Kind.GARAGE, Kind.GATE, Kind.DOOR, Kind.LOCK, Kind.ALARM, Kind.SENSOR), Kind.entries.filter { it.verbs.isEmpty() }.toSet())
+        assertEquals(setOf(Kind.GARAGE, Kind.GATE, Kind.DOOR, Kind.LOCK, Kind.ALARM, Kind.SENSOR, Kind.PERSON), Kind.entries.filter { it.verbs.isEmpty() }.toSet())
     }
 
     @Test
@@ -71,7 +72,8 @@ class TableTest {
         val services = mapOf(
             "on" to "turn_on", "off" to "turn_off", "open" to "open_cover", "close" to "close_cover", "stop" to "stop_cover",
             "play" to "media_play", "pause" to "media_pause", "start" to "start", "dock" to "return_to_base", "run" to "turn_on",
-            "press" to "press",
+            // Per una barra il servizio lo sceglie il comando: turn_on o turn_off per una luce, volume_set per un lettore.
+            "press" to "press", "level" to "turn_on",
         )
         assertEquals(services, Verb.entries.associate { it.code to it.service })
         assertEquals(Verb.DOCK, Verb.of("dock"))
@@ -318,5 +320,92 @@ class TableTest {
         // Un'emoji a cavallo del limite va via intera.
         assertEquals("x".repeat(23), tidy("x".repeat(23) + "🔌🔌", VALUE))
         assertEquals("x".repeat(22) + "🔌", tidy("x".repeat(22) + "🔌🔌", VALUE))
+    }
+
+    // Le barre, cosa suona e le persone.
+
+    @Test
+    fun `una luce che si abbassa ha la sua barra, da 0 a 100`() {
+        fun light(state: String, vararg more: Pair<String, Any?>) = raw("light.x", state, null, all, *more)
+        val dims = "supported_color_modes" to listOf("brightness")
+        assertEquals(0, levelOf(Kind.LIGHT, light("off", dims)))
+        assertEquals(40, levelOf(Kind.LIGHT, light("on", dims, "brightness" to 102)))
+        assertEquals(100, levelOf(Kind.LIGHT, light("on", dims, "brightness" to 255)))
+        assertEquals("accesa al minimo non è spenta", 1, levelOf(Kind.LIGHT, light("on", dims, "brightness" to 1)))
+        assertEquals(41, levelOf(Kind.LIGHT, light("on", dims, "brightness" to 104.6)))
+        assertNull("accesa, ma senza dire ancora quanto", levelOf(Kind.LIGHT, light("on", dims)))
+        for (mode in listOf("color_temp", "hs", "xy", "rgb", "rgbw", "rgbww", "white")) {
+            assertEquals(mode, 0, levelOf(Kind.LIGHT, light("off", "supported_color_modes" to listOf("onoff", mode))))
+        }
+        // Solo accesa e spenta, o senza dire niente: niente barra, resta il tasto.
+        assertNull(levelOf(Kind.LIGHT, light("on", "supported_color_modes" to listOf("onoff"), "brightness" to 255)))
+        assertNull(levelOf(Kind.LIGHT, light("on", "brightness" to 255)))
+        assertNull(levelOf(Kind.LIGHT, light("on", "supported_color_modes" to "brightness", "brightness" to 255)))
+        assertNull(levelOf(Kind.LIGHT, light("unavailable", dims, "brightness" to 255)))
+        assertNull(levelOf(Kind.LIGHT, light("boh", dims)))
+        assertNull(levelOf(Kind.LIGHT, light("on", dims, "brightness" to Double.NaN)))
+        assertNull(levelOf(Kind.LIGHT, light("on", dims, "brightness" to "alta")))
+        assertNull(levelOf(Kind.FAN, raw("fan.x", "on", null, all, dims, "brightness" to 255)))
+        assertEquals("nella riga", 40, row(light("on", dims, "brightness" to 102))["level"])
+        assertNull(row(light("on", "brightness" to 102))["level"])
+    }
+
+    @Test
+    fun `un lettore ha la barra del volume, se glielo si può cambiare`() {
+        fun player(features: Int, volume: Any?, state: String = "playing") = raw("media_player.x", state, null, features, "volume_level" to volume)
+        assertEquals(30, levelOf(Kind.MEDIA, player(4, 0.3)))
+        assertEquals(0, levelOf(Kind.MEDIA, player(4, 0)))
+        assertEquals(100, levelOf(Kind.MEDIA, player(4, 1.0)))
+        assertEquals("anche fermo", 30, levelOf(Kind.MEDIA, player(4, 0.3, "paused")))
+        assertEquals("un volume strano resta nella barra", 100, levelOf(Kind.MEDIA, player(4, 1.7)))
+        assertNull("senza volume_set", levelOf(Kind.MEDIA, player(1 + 16384, 0.3)))
+        assertNull("senza dire il volume", levelOf(Kind.MEDIA, player(4, null)))
+        assertNull(levelOf(Kind.MEDIA, player(4, 0.3, "unavailable")))
+        assertEquals("nella riga", 30, row(player(4, 0.3))["level"])
+    }
+
+    @Test
+    fun `cosa suona un lettore, in una riga sola`() {
+        fun player(vararg more: Pair<String, Any?>) = detailOf(Kind.MEDIA, raw("media_player.x", "playing", null, all, *more))
+        assertEquals("Maree di vetro · Banda Nebbiolina", player("media_title" to "Maree di vetro", "media_artist" to "Banda Nebbiolina"))
+        assertEquals("Maree di vetro", player("media_title" to " Maree\ndi vetro "))
+        assertEquals("Banda Nebbiolina", player("media_artist" to "Banda Nebbiolina"))
+        assertNull(player())
+        assertNull(player("media_title" to " ", "media_artist" to 7))
+        assertEquals(100, player("media_title" to "x".repeat(150), "media_artist" to "y")!!.length)
+        assertNull(detailOf(Kind.LIGHT, raw("light.x", "on", null, all, "media_title" to "x")))
+        assertNull(detailOf(Kind.MEDIA, raw("media_player.x", "unavailable", null, all, "media_title" to "x")))
+        assertEquals("nella riga", "Maree di vetro", row(raw("media_player.x", "playing", null, all, "media_title" to "Maree di vetro"))["detail"])
+    }
+
+    @Test
+    fun `una persona è a casa, fuori, o in un posto che Home Assistant conosce, e non si comanda`() {
+        assertEquals(Now(state = "home"), now(raw("person.x", "home")))
+        assertEquals(Now(state = "away"), now(raw("person.x", "not_home")))
+        assertEquals(Now(state = "away", value = "Palestra"), now(raw("person.x", "Palestra")))
+        assertEquals(Now(state = "unavailable"), now(raw("person.x", "unknown")))
+        assertNull(offer(raw("person.x", "home")))
+        for (verb in Verb.entries) assertFalse(verb.code, arrived(Kind.PERSON, verb, raw("person.x", "home"), 50))
+        val row = row(raw("person.x", "Palestra"))
+        assertEquals(listOf("person", "away", "Palestra", null, null), listOf(row["kind"], row["state"], row["value"], row["verb"], row["level"]))
+    }
+
+    @Test
+    fun `una barra è arrivata quando la cosa è a quel punto`() {
+        fun light(state: String, bright: Int? = null, modes: List<String> = listOf("brightness")) =
+            Raw("light.x", state, mapOf("supported_color_modes" to modes, "brightness" to bright))
+        assertTrue(arrived(Kind.LIGHT, Verb.LEVEL, light("on", 102), 40))
+        assertTrue("uno più uno meno", arrived(Kind.LIGHT, Verb.LEVEL, light("on", 104), 40))
+        assertFalse(arrived(Kind.LIGHT, Verb.LEVEL, light("on", 110), 40))
+        assertFalse(arrived(Kind.LIGHT, Verb.LEVEL, light("off"), 40))
+        assertTrue("a 0 è spenta", arrived(Kind.LIGHT, Verb.LEVEL, light("off"), 0))
+        assertFalse(arrived(Kind.LIGHT, Verb.LEVEL, light("on", 1), 0))
+        assertTrue("una che non si abbassa è arrivata se è accesa", arrived(Kind.LIGHT, Verb.LEVEL, light("on", modes = listOf("onoff")), 40))
+        assertFalse(arrived(Kind.LIGHT, Verb.LEVEL, light("off", modes = listOf("onoff")), 40))
+        assertFalse("senza il numero non si sa", arrived(Kind.LIGHT, Verb.LEVEL, light("on", 102), null))
+        val player = Raw("media_player.x", "paused", mapOf("supported_features" to 4, "volume_level" to 0.3))
+        assertTrue(arrived(Kind.MEDIA, Verb.LEVEL, player, 30))
+        assertFalse(arrived(Kind.MEDIA, Verb.LEVEL, player, 50))
+        assertFalse(arrived(Kind.MEDIA, Verb.LEVEL, player.copy(state = "unavailable"), 30))
     }
 }

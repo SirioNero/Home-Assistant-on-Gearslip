@@ -38,10 +38,14 @@ class Door : ContentProvider() {
         return when (method) {
             "hello" -> bundle(house.hello())
             "refresh" -> bundle(mapOf("result" to house.refresh().code))
-            "act" -> bundle(house.act(arg, extras?.getString("verb")))
+            "act" -> bundle(house.act(arg, extras?.getString("verb"), extras?.level))
             else -> Bundle()
         }
     }
+
+    /** Il numero di una barra, com'è arrivato: di che tipo sia lo guarda House. */
+    @Suppress("DEPRECATION")
+    private val Bundle.level: Any? get() = if (containsKey("level")) get("level") else null
 
     private val house: House get() = (context!!.applicationContext as PlanciaApp).house
 

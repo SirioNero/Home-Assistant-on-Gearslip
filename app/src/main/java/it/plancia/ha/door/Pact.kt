@@ -8,8 +8,11 @@ package it.plancia.ha.door
 /** La versione del patto. */
 const val VERSION = 1
 
-/** Le colonne dell'elenco. */
-val COLUMNS = listOf("id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at")
+/** Le colonne dell'elenco. Quelle dopo "at" le legge solo una myGlass che sa delle stanze, delle barre e delle persone. */
+val COLUMNS = listOf(
+    "id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at",
+    "room", "room_id", "room_opens", "level", "detail", "since",
+)
 
 /**
  * Com'è una cosa. [more]: il secondo interruttore è acceso. [notFromHere]: quello che dice una cosa che si comanderebbe,
@@ -21,10 +24,16 @@ fun Thing.now(more: Boolean, notFromHere: String): Map<String, Any?> = mapOf(
     "unit" to now.unit,
     "value" to value(notFromHere),
     "verb" to verb(more)?.code,
+    "level" to level(more),
+    "detail" to detail,
     "at" to at,
 )
 
-/** La sua riga. Plancia non ha una pagina per una cosa sola: "opens" è sempre 0. */
-fun Thing.row(more: Boolean, notFromHere: String): Map<String, Any?> =
-    mapOf("id" to id, "title" to title, "place" to place, "words" to words, "kind" to kind.code, "opens" to 0) +
-        now(more, notFromHere)
+/** La sua riga. Plancia non ha una pagina per una cosa sola, né per una stanza: "opens" e "room_opens" sono sempre 0. */
+fun Thing.row(more: Boolean, notFromHere: String): Map<String, Any?> {
+    val inRoom = room != null && place != null
+    return mapOf(
+        "id" to id, "title" to title, "place" to place, "words" to words, "kind" to kind.code, "opens" to 0,
+        "room" to place.takeIf { inRoom }, "room_id" to room.takeIf { inRoom }, "room_opens" to 0.takeIf { inRoom }, "since" to since,
+    ) + now(more, notFromHere)
+}

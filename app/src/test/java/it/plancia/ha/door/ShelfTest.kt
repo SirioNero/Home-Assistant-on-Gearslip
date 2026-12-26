@@ -33,6 +33,8 @@ class ShelfTest {
             id = "x.$i", title = "Cosà $i 灯", place = "Cucina".takeIf { i % 2 == 0 }, words = "Shelly".takeIf { i % 3 == 0 }, kind = kind,
             now = if (i % 2 == 0) Now(state = "on") else Now(number = i / 3.0, unit = "°C", value = "v$i"),
             offer = kind.verbs.firstOrNull(), guarded = i % 2 == 1, at = 1_766_000_000_000 + i,
+            room = "a".takeIf { i % 2 == 0 }, level = (i * 7).takeIf { i % 3 != 2 }, detail = "Maree · Banda 灯".takeIf { i % 4 == 1 },
+            since = (1_765_000_000_000 + i).takeIf { i % 5 == 0 },
         )
     }
     private val facts = Facts(
@@ -131,6 +133,10 @@ class ShelfTest {
         }
         file.writeBytes(good)
         same(shelf().copy("io"))
+        // Una copia della versione di prima non sa delle stanze: si rilegge da capo.
+        file.writeBytes(good.copyOf().also { it[3] = 1 })
+        assertNull(shelf().copy("io"))
+        assertFalse(shelf().has("io"))
     }
 
     @Test

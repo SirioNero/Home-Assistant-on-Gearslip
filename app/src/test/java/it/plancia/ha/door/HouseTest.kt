@@ -168,8 +168,11 @@ class HouseTest {
             assertEquals(0, row["opens"])
             assertTrue(row["at"] as Long in before..phone.time())
         }
-        fun cells(id: String) = row(id).run { COLUMNS.dropLast(2).map(::get) }
+        fun cells(id: String) = row(id).run { COLUMNS.take(10).map(::get) }
         assertEquals(listOf("light.cucina", "Luce cucina", "Cucina", "Lampada", "light", "off", null, null, null, "on"), cells("light.cucina"))
+        // La stanza è quella del dispositivo, col suo numero di Home Assistant; Plancia non ha una pagina per lei.
+        assertEquals(listOf("Cucina", "a", 0, null, null), row("light.cucina").run { listOf(get("room"), get("room_id"), get("room_opens"), get("level"), get("detail")) })
+        assertEquals(listOf(null, null, null), row("sensor.t").run { listOf(get("room"), get("room_id"), get("room_opens")) })
         assertEquals(listOf("sensor.t", "Temperatura", null, null, "sensor", null, 21.5, "°C", null, null), cells("sensor.t"))
         assertEquals(listOf("switch.cancello", "Cancello", null, null, "switch", "on", null, null, "non si comanda da qui", null), cells("switch.cancello"))
         assertEquals(listOf("lock.x", "Porta", null, null, "lock", "jammed", null, null, null, null), cells("lock.x"))
@@ -422,7 +425,7 @@ class HouseTest {
                 home.states[case.id] = home.states[case.id]!!.copy(state = case.state)
             }
         }
-        assertEquals("ci sono tutti i verbi", Verb.entries.map { it.code }.toSet(), table.map { it.verb }.toSet())
+        assertEquals("ci sono tutti i verbi dei tasti: la barra ha le sue prove, sotto", Verb.entries.map { it.code }.toSet() - "level", table.map { it.verb }.toSet())
     }
 
     @Test
@@ -556,7 +559,7 @@ class HouseTest {
         assertEquals("done", reply["result"])
         assertEquals("on", reply["state"])
         assertEquals("off", reply["verb"])
-        assertEquals(setOf("result", "state", "number", "unit", "value", "verb", "at"), reply.keys)
+        assertEquals(setOf("result", "state", "number", "unit", "value", "verb", "level", "detail", "at"), reply.keys)
         assertTrue(home.services.isEmpty())
         assertEquals("la copia lo sa", "on", row("light.cucina")["state"])
         house = open()
@@ -586,7 +589,7 @@ class HouseTest {
         assertNull(row("light.rotta")["verb"])
         assertEquals("unavailable", act("light.rotta", "on"))
         assertTrue(home.services.isEmpty())
-        home.service = { _, _ -> emptyList() }
+        home.service = { _, _, _ -> emptyList() }
         house = open(Times(watch = 80))
         val start = phone.uptime()
         val reply = house.act("light.cucina", "on")
@@ -603,7 +606,7 @@ class HouseTest {
         house.setOn(true)
         house.setMore(true)
         house.refresh()
-        fun cells(id: String) = row(id).run { COLUMNS.dropLast(2).map(::get) }
+        fun cells(id: String) = row(id).run { COLUMNS.take(10).map(::get) }
         assertEquals(listOf("scene.sera", "Sera", null, null, "scene", null, null, null, null, "run"), cells("scene.sera"))
         assertEquals(listOf("input_button.buonanotte", "Buonanotte", null, null, "button", null, null, null, null, "press"), cells("input_button.buonanotte"))
         assertEquals("done", act("scene.sera", "run"))
@@ -618,10 +621,10 @@ class HouseTest {
         house.setOn(true)
         house.refresh()
         // Dopo il comando: è partito, e non si sa.
-        home.service = { _, _ -> phone.lines.last().drop(); emptyList() }
+        home.service = { _, _, _ -> phone.lines.last().drop(); emptyList() }
         assertEquals("sent", act("light.cucina", "on"))
         // Prima di sapere com'è, o proprio mentre lo si manda: non è partito niente.
-        home.service = { _, _ -> error("non deve arrivare") }
+        home.service = { _, _, _ -> error("non deve arrivare") }
         home.deaf += "subscribe_entities"
         for ((asked, end) in listOf<Pair<Int, (FakeLine) -> Unit>>(
             3 to { it.drop() },
@@ -646,7 +649,7 @@ class HouseTest {
         house.refresh()
         val holding = CountDownLatch(1)
         val free = CountDownLatch(1)
-        home.service = { raw, _ ->
+        home.service = { raw, _, _ ->
             holding.countDown()
             free.await(10, TimeUnit.SECONDS)
             listOf(raw.copy(state = "on"))
@@ -900,6 +903,64 @@ class HouseTest {
         // Un no detto senza collegarsi non dice che casa risponde.
         at(here) { assertEquals("not_allowed", act("light.mai_vista", "on")) }
         assertTrue(at(none) { read(Outcome.NO_ANSWER) } in 90..450)
+    }
+
+    // Le barre, le stanze e le persone.
+
+    @Test
+    fun `una barra si regola col numero, e solo dove la cosa lo sa fare`() {
+        home.area("a", "Cucina")
+        home.add("light.isola", "Isola", "off", area = "a", attributes = mapOf("supported_color_modes" to listOf("brightness")))
+        home.add("light.pensile", "Pensile", "off", area = "a", attributes = mapOf("supported_color_modes" to listOf("onoff")))
+        home.add("media_player.radio", "Radio", "playing", features = 1 or 4 or 16384, area = "a",
+            attributes = mapOf("volume_level" to 0.3, "media_title" to "Maree di vetro", "media_artist" to "Banda Nebbiolina"))
+        house.setOn(true)
+        house.refresh()
+        assertEquals(0, row("light.isola")["level"])
+        assertNull("una luce che non si abbassa ha solo il tasto", row("light.pensile")["level"])
+        assertEquals("on", row("light.pensile")["verb"])
+        assertEquals(30, row("media_player.radio")["level"])
+        assertEquals("Maree di vetro · Banda Nebbiolina", row("media_player.radio")["detail"])
+        val reply = house.act("light.isola", "level", 40)
+        assertEquals(listOf("done", "on", 40, "off"), listOf(reply["result"], reply["state"], reply["level"], reply["verb"]))
+        assertEquals("media_player.volume_set media_player.radio volume_level=0.55", house.act("media_player.radio", "level", 55).let { home.services.last() })
+        phone.ahead += 1_000
+        assertEquals("a 0 si spegne", "done", house.act("light.isola", "level", 0)["result"])
+        assertEquals(
+            listOf("light.turn_on light.isola brightness_pct=40", "media_player.volume_set media_player.radio volume_level=0.55", "light.turn_off light.isola"),
+            home.services,
+        )
+        assertEquals("la copia lo sa", 0, row("light.isola")["level"])
+        assertEquals(55, row("media_player.radio")["level"])
+        phone.ahead += 1_000
+        assertEquals("già lì: non si manda niente", "done", house.act("media_player.radio", "level", 55)["result"])
+        // Senza barra, col numero sbagliato o di un altro tipo, o un numero con un tasto: niente.
+        val wrong = listOf("light.pensile" to 40, "light.isola" to 101, "light.isola" to -1, "light.isola" to null, "light.isola" to "40",
+            "light.isola" to 40L, "light.isola" to 40.0)
+        for ((id, level) in wrong) {
+            phone.ahead += 1_000
+            assertEquals("$id $level", "not_allowed", house.act(id, "level", level)["result"])
+        }
+        assertEquals("not_allowed", house.act("light.isola", "on", 40)["result"])
+        assertEquals(3, home.services.size)
+    }
+
+    @Test
+    fun `chi vive in casa si vede, e non si comanda`() {
+        home.area("a", "Cucina")
+        home.add("person.ginevra", "Ginevra", "Palestra", area = "a")
+        home.add("person.ottavio", "Ottavio", "home")
+        house.setOn(true)
+        house.setMore(true)
+        house.refresh()
+        val ginevra = row("person.ginevra")
+        assertEquals(listOf("person", "away", "Palestra", null, null, null), ginevra.run { listOf(get("kind"), get("state"), get("value"), get("verb"), get("level"), get("room")) })
+        assertEquals("da quando è lì", 1_500L, ginevra["since"])
+        assertEquals("home", row("person.ottavio")["state"])
+        assertEquals("not_allowed", act("person.ginevra", "on"))
+        phone.ahead += 1_000
+        assertEquals("not_allowed", house.act("person.ginevra", "level", 10)["result"])
+        assertTrue(home.services.isEmpty())
     }
 
     // Il log, e i file.

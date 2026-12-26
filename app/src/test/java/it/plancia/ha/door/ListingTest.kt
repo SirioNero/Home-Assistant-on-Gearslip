@@ -272,8 +272,31 @@ class ListingTest {
     @Test
     fun `resta fuori quello che è nascosto, le impostazioni e quello che non è nella tabella`() {
         val facts = facts(mapOf("switch.nascosta" to Entry(null, null, aside = true), "switch.x" to Entry(null, null, false)))
-        val states = listOf(raw("switch.nascosta", "A"), raw("switch.x", "B"), raw("switch.fuori_registro", "C"), raw("person.x", "D"), raw("siren.x", "E"))
+        val states = listOf(raw("switch.nascosta", "A"), raw("switch.x", "B"), raw("switch.fuori_registro", "C"), raw("automation.x", "D"), raw("siren.x", "E"))
         assertEquals(listOf("switch.x", "switch.fuori_registro"), listing(states, facts, at).map { it.id })
+    }
+
+    @Test
+    fun `la stanza ha anche il suo numero, e una persona non ne ha`() {
+        val long = "x".repeat(ID + 1)
+        val facts = facts(
+            entries = mapOf(
+                "light.a" to Entry("cucina", "d", false), "light.b" to Entry(null, "d", false), "light.c" to Entry(null, null, false),
+                "person.x" to Entry("cucina", null, false), "light.d" to Entry(long, null, false), "light.e" to Entry("vuota", null, false),
+                "light.f" to Entry("sparita", "d", false),
+            ),
+            devices = mapOf("d" to Device(listOf("Lampada"), "sala", null)),
+            areas = mapOf("cucina" to "Cucina", "sala" to "Sala", long to "Lunga", "vuota" to " "),
+        )
+        fun thing(id: String) = one(raw(id, "Cosa"), facts)
+        assertEquals(listOf("Cucina", "cucina"), thing("light.a").run { listOf(place, room) })
+        assertEquals("quella del dispositivo", listOf("Sala", "sala"), thing("light.b").run { listOf(place, room) })
+        assertEquals("una stanza che non c'è più non conta", listOf("Sala", "sala"), thing("light.f").run { listOf(place, room) })
+        assertEquals(listOf(null, null), thing("light.c").run { listOf(place, room) })
+        assertNull(thing("person.x").room)
+        assertNull("un numero troppo lungo per il patto", thing("light.d").room)
+        assertEquals("Lunga", thing("light.d").place)
+        assertEquals("una stanza senza nome non è una stanza", listOf(null, null), thing("light.e").run { listOf(place, room) })
     }
 
     @Test
