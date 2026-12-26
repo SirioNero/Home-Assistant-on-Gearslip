@@ -55,4 +55,19 @@
     <plurals name="door_found">
         <item quantity="other">找到 %1$d 个设备</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">请宾克斯喝杯美酒</string>
+    <string name="binks_text">Plancia 是一款免费应用，没有广告，也不跟踪你。请宾克斯喝杯美酒，支持这个项目。</string>
+    <string name="binks_bitcoin_detail">打开钱包或复制地址</string>
+    <string name="binks_lightning_detail">适用于能读取 BOLT12 offer 的钱包</string>
+    <string name="binks_bitcoin_title">用比特币请宾克斯喝杯美酒</string>
+    <string name="binks_bitcoin_text">从你的比特币钱包向此地址发送任意金额。</string>
+    <string name="binks_lightning_title">用闪电网络请宾克斯喝杯美酒</string>
+    <string name="binks_lightning_text">用能读取 BOLT12 offer 的闪电钱包向这个 offer 发送任意金额。同一个 offer 每次都能用。</string>
+    <string name="binks_open">在钱包中打开</string>
+    <string name="binks_copy">复制</string>
+    <string name="binks_copied">已复制</string>
+    <string name="binks_close">关闭</string>
+    <string name="binks_no_wallet_bitcoin">找不到钱包应用。已复制地址。</string>
+    <string name="binks_no_wallet_lightning">找不到钱包应用。已复制 offer。</string>
 </resources>

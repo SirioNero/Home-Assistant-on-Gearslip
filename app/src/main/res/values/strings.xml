@@ -61,4 +61,21 @@
         <item quantity="one">%1$d thing found</item>
         <item quantity="other">%1$d things found</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_bitcoin" translatable="false">Bitcoin</string>
+    <string name="binks_lightning" translatable="false">Lightning</string>
+    <string name="binks_title">Pour Binks a sake</string>
+    <string name="binks_text">Plancia is a free app, with no ads and no tracking. Pour Binks a sake to support the project.</string>
+    <string name="binks_bitcoin_detail">Open your wallet or copy the address</string>
+    <string name="binks_lightning_detail">For wallets that read BOLT12 offers</string>
+    <string name="binks_bitcoin_title">A sake for Binks, in Bitcoin</string>
+    <string name="binks_bitcoin_text">Send any amount to this address from your Bitcoin wallet.</string>
+    <string name="binks_lightning_title">A sake for Binks, with Lightning</string>
+    <string name="binks_lightning_text">Send any amount to this offer from a Lightning wallet that reads BOLT12 offers. The same offer works every time.</string>
+    <string name="binks_open">Open in wallet</string>
+    <string name="binks_copy">Copy</string>
+    <string name="binks_copied">Copied</string>
+    <string name="binks_close">Close</string>
+    <string name="binks_no_wallet_bitcoin">No wallet app found. The address is copied.</string>
+    <string name="binks_no_wallet_lightning">No wallet app found. The offer is copied.</string>
 </resources>

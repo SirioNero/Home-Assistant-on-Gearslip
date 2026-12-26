@@ -57,4 +57,19 @@
         <item quantity="one">%1$d cosa trovata</item>
         <item quantity="other">%1$d cose trovate</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">Offri un liquore a Binks</string>
+    <string name="binks_text">Plancia è un’app gratuita, senza pubblicità e senza tracciamento. Offri un liquore a Binks per sostenere il progetto.</string>
+    <string name="binks_bitcoin_detail">Apri il tuo portafoglio o copia l’indirizzo</string>
+    <string name="binks_lightning_detail">Per i portafogli che leggono le offerte BOLT12</string>
+    <string name="binks_bitcoin_title">Un liquore per Binks, in Bitcoin</string>
+    <string name="binks_bitcoin_text">Manda quanto vuoi a questo indirizzo dal tuo portafoglio Bitcoin.</string>
+    <string name="binks_lightning_title">Un liquore per Binks, con Lightning</string>
+    <string name="binks_lightning_text">Manda quanto vuoi a questa offerta da un portafoglio Lightning che legge le offerte BOLT12. La stessa offerta vale ogni volta.</string>
+    <string name="binks_open">Apri nel portafoglio</string>
+    <string name="binks_copy">Copia</string>
+    <string name="binks_copied">Copiato</string>
+    <string name="binks_close">Chiudi</string>
+    <string name="binks_no_wallet_bitcoin">Nessuna app di portafoglio trovata. L’indirizzo è copiato.</string>
+    <string name="binks_no_wallet_lightning">Nessuna app di portafoglio trovata. L’offerta è copiata.</string>
 </resources>

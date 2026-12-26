@@ -57,4 +57,19 @@
         <item quantity="one">%1$d Ding gefunden</item>
         <item quantity="other">%1$d Dinge gefunden</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">Spendier Binks einen Sake</string>
+    <string name="binks_text">Plancia ist eine kostenlose App, ohne Werbung und ohne Tracking. Spendier Binks einen Sake, um das Projekt zu unterstützen.</string>
+    <string name="binks_bitcoin_detail">Öffne deine Wallet oder kopiere die Adresse</string>
+    <string name="binks_lightning_detail">Für Wallets, die BOLT12-Angebote lesen</string>
+    <string name="binks_bitcoin_title">Ein Sake für Binks, in Bitcoin</string>
+    <string name="binks_bitcoin_text">Sende einen beliebigen Betrag aus deiner Bitcoin-Wallet an diese Adresse.</string>
+    <string name="binks_lightning_title">Ein Sake für Binks, mit Lightning</string>
+    <string name="binks_lightning_text">Sende einen beliebigen Betrag aus einer Lightning-Wallet, die BOLT12-Angebote liest, an dieses Angebot. Dasselbe Angebot gilt jedes Mal.</string>
+    <string name="binks_open">In der Wallet öffnen</string>
+    <string name="binks_copy">Kopieren</string>
+    <string name="binks_copied">Kopiert</string>
+    <string name="binks_close">Schließen</string>
+    <string name="binks_no_wallet_bitcoin">Keine Wallet-App gefunden. Die Adresse ist kopiert.</string>
+    <string name="binks_no_wallet_lightning">Keine Wallet-App gefunden. Das Angebot ist kopiert.</string>
 </resources>

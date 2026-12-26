@@ -57,4 +57,19 @@
         <item quantity="one">βρέθηκε %1$d πράγμα</item>
         <item quantity="other">βρέθηκαν %1$d πράγματα</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">Κεράστε τον Μπινκς ένα σάκε</string>
+    <string name="binks_text">Το Plancia είναι μια δωρεάν εφαρμογή, χωρίς διαφημίσεις και χωρίς παρακολούθηση. Κεράστε τον Μπινκς ένα σάκε για να στηρίξετε το έργο.</string>
+    <string name="binks_bitcoin_detail">Ανοίξτε το πορτοφόλι σας ή αντιγράψτε τη διεύθυνση</string>
+    <string name="binks_lightning_detail">Για πορτοφόλια που διαβάζουν προσφορές BOLT12</string>
+    <string name="binks_bitcoin_title">Ένα σάκε για τον Μπινκς, σε Bitcoin</string>
+    <string name="binks_bitcoin_text">Στείλτε οποιοδήποτε ποσό σε αυτή τη διεύθυνση από το πορτοφόλι Bitcoin σας.</string>
+    <string name="binks_lightning_title">Ένα σάκε για τον Μπινκς, με Lightning</string>
+    <string name="binks_lightning_text">Στείλτε οποιοδήποτε ποσό σε αυτή την προσφορά από ένα πορτοφόλι Lightning που διαβάζει προσφορές BOLT12. Η ίδια προσφορά ισχύει κάθε φορά.</string>
+    <string name="binks_open">Άνοιγμα στο πορτοφόλι</string>
+    <string name="binks_copy">Αντιγραφή</string>
+    <string name="binks_copied">Αντιγράφηκε</string>
+    <string name="binks_close">Κλείσιμο</string>
+    <string name="binks_no_wallet_bitcoin">Δεν βρέθηκε εφαρμογή πορτοφολιού. Η διεύθυνση αντιγράφηκε.</string>
+    <string name="binks_no_wallet_lightning">Δεν βρέθηκε εφαρμογή πορτοφολιού. Η προσφορά αντιγράφηκε.</string>
 </resources>

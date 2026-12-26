@@ -61,4 +61,19 @@
         <item quantity="many">найдено %1$d устройств</item>
         <item quantity="other">найдено %1$d устройства</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">Угостите Бинкса саке</string>
+    <string name="binks_text">Plancia — бесплатное приложение без рекламы и слежки. Угостите Бинкса саке, чтобы поддержать проект.</string>
+    <string name="binks_bitcoin_detail">Откройте кошелёк или скопируйте адрес</string>
+    <string name="binks_lightning_detail">Для кошельков, которые читают предложения BOLT12</string>
+    <string name="binks_bitcoin_title">Саке для Бинкса, в Bitcoin</string>
+    <string name="binks_bitcoin_text">Отправьте любую сумму на этот адрес из своего Bitcoin-кошелька.</string>
+    <string name="binks_lightning_title">Саке для Бинкса, через Lightning</string>
+    <string name="binks_lightning_text">Отправьте любую сумму по этому предложению из Lightning-кошелька, который читает предложения BOLT12. Одно и то же предложение работает каждый раз.</string>
+    <string name="binks_open">Открыть в кошельке</string>
+    <string name="binks_copy">Копировать</string>
+    <string name="binks_copied">Скопировано</string>
+    <string name="binks_close">Закрыть</string>
+    <string name="binks_no_wallet_bitcoin">Приложение кошелька не найдено. Адрес скопирован.</string>
+    <string name="binks_no_wallet_lightning">Приложение кошелька не найдено. Предложение скопировано.</string>
 </resources>
