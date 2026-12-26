@@ -1056,6 +1056,21 @@ class HouseTest {
     }
 
     @Test
+    fun `a una myGlass che non sa cos'è una persona chi vive in casa non va, nemmeno nel conto`() {
+        light()
+        home.add("person.ginevra", "Ginevra", "Palestra")
+        house.setOn(true)
+        house.setWhere(true)
+        house.refresh()
+        assertEquals(setOf("light.cucina", "person.ginevra"), house.rows().map { it["id"] }.toSet())
+        assertEquals(2, hello("count"))
+        // Una myGlass di prima della 0.7.0 ne farebbe una cosa qualsiasi, col nome e sotto «In casa».
+        assertEquals(listOf("light.cucina"), house.rows(people = false).map { it["id"] })
+        assertEquals(1, house.hello(people = false)["count"])
+        assertEquals("il resto è lo stesso", house.hello() - "count", house.hello(people = false) - "count")
+    }
+
+    @Test
     fun `dov'è chi vive in casa, solo con l'interruttore apposta e mai sul disco`() {
         home.add("person.ginevra", "Ginevra", "Palestra", attributes = mapOf("latitude" to 45.070312, "longitude" to 7.686856))
         home.add("person.ottavio", "Ottavio", "home")

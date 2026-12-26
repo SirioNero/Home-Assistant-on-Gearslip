@@ -8,6 +8,15 @@ package it.plancia.ha.door
 /** La versione del patto. */
 const val VERSION = 1
 
+/**
+ * La prima myGlass che sa cos'è una persona, come versionCode: la 0.7.0. Una più vecchia ne farebbe una cosa qualsiasi, col
+ * nome e sotto «In casa» anche quando nessuno sa dov'è.
+ */
+const val PEOPLE_FROM = 700L
+
+/** Una myGlass con questo [versionCode] riceve le righe di chi vive in casa. */
+fun knowsPeople(versionCode: Long): Boolean = versionCode >= PEOPLE_FROM
+
 /** Le colonne dell'elenco. Quelle dopo "at" le legge solo una myGlass che sa delle stanze, delle barre e delle persone. */
 val COLUMNS = listOf(
     "id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at",

@@ -169,7 +169,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
 
     // Quello che si sa senza rete.
 
-    fun hello(): Map<String, Any?> {
+    /** [people]: chi chiede sa cos'è una persona (vedi [knowsPeople]); se no chi vive in casa non è nel conto. */
+    fun hello(people: Boolean = true): Map<String, Any?> {
         val account = phone.account()
         val shut = shut(account)
         val copy = if (shut == null) shelf.copy(owner(account)) else null
@@ -180,7 +181,7 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             "version" to VERSION,
             "what" to "home",
             "state" to (shut?.code ?: "ready"),
-            "count" to (copy?.count ?: 0),
+            "count" to (copy?.let { it.count - if (people) 0 else it.things.count { thing -> thing.kind == Kind.PERSON } } ?: 0),
             // Cambia anche col secondo interruttore, che dà o toglie il tasto a molte righe, e col quarto.
             "stamp" to if (copy == null) 0L else (copy.stamp * 2 + if (more) 1 else 0) * 2 + if (told) 1 else 0,
             "where" to if (told) 1 else 0,
@@ -190,8 +191,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     /** Dov'è chi vive in casa, se lo si sa per [owner] e per questa copia: null se no. */
     private fun spots(owner: String): Map<String, Position>? = spots?.takeIf { where && it.owner == owner && it.turn == shelf.turn }?.at
 
-    /** Le righe dell'elenco, dalla copia: nessuna se la porta non è pronta. */
-    fun rows(): List<Map<String, Any?>> {
+    /** Le righe dell'elenco, dalla copia: nessuna se la porta non è pronta. [people]: anche quelle di chi vive in casa. */
+    fun rows(people: Boolean = true): List<Map<String, Any?>> {
         val account = phone.account()
         if (shut(account) != null) return emptyList()
         val more = more
@@ -199,7 +200,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         val owner = owner(account)
         val told = where
         val spots = spots(owner).orEmpty()
-        return shelf.copy(owner)?.things.orEmpty().map { it.row(more, notFromHere, told, spots[it.id]) }
+        val things = shelf.copy(owner)?.things.orEmpty().filter { people || it.kind != Kind.PERSON }
+        return things.map { it.row(more, notFromHere, told, spots[it.id]) }
     }
 
     // La lettura.
