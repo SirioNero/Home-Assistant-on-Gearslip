@@ -102,6 +102,29 @@ Bug reports and pull requests are welcome, especially from people trying Plancia
 | `car/screens/` | The in-car screens: full-screen dashboard, menu, default dashboard, size |
 | `door/` | What myGlass can ask: who it is (`Door.kt`), what can be controlled (`Table.kt`, `Listing.kt`), the words that take a button away (`Words.kt`), the conversation with Home Assistant (`House.kt`, `Talk.kt`) |
 | `phone/SettingsActivity.kt` | The settings screen on the phone |
+| `phone/BinksCard.kt` | A sake for Binks: Bitcoin and Lightning, at the bottom of the settings |
+
+### Pour Binks a sake
+
+<p align="center">
+  <img src="docs/pour-binks-a-sake.svg" alt="Pour Binks a sake: a QR code for Bitcoin and one for Lightning" width="820">
+</p>
+
+Plancia is a free app, with no ads and no tracking. Pour Binks a sake to support the project.
+
+**Bitcoin**: send any amount to this address from your Bitcoin wallet.
+
+```
+bc1qu8q2sc5kuccjj3zpzzfpj85xn7szp73nae9xlx
+```
+
+**Lightning**: send any amount to this offer from a Lightning wallet that reads BOLT12 offers. The same offer works every time.
+
+```
+lno1pgqppmsrse80qf0aara4slvcjxrvu6j2rp5ftmjy4yntlsmsutpkvkt6878s8qcdajhkvvql4u7uzy3kprze6scetxlelt6zsez7cvr9gu8r5hv8qgp5lxfp2qmwy5p2373s6v2uk3qhf37j7jswy4attxwv4guvjpwwlygqx0zjdyg56psvp2dp85030cva49xwpu2kzy42jv4qemts386yhdfe8673xfvhmv20c9pqq96lxfjht0gmjwrsx6lesqazfguy0w8d4py64upykyrhc9tp950tqlhmvej3xqcnet5pqqedmqpphys3at8e8tsj4sm6p0ejgm0q6h3sn8ha7gl6vqhxcp6e2n2ehz3qq2afrj9kmuych7gdjwkr4uvq
+```
+
+In the app it is at the bottom of the settings: Bitcoin and Lightning, each with buttons to open your wallet or copy it.
 
 ## Italiano
 
@@ -201,3 +224,26 @@ Segnalazioni e pull request sono benvenute, soprattutto da chi prova Plancia in 
 | `car/screens/` | Le schermate in auto: plancia a tutto schermo, menu, plancia predefinita, dimensione |
 | `door/` | Quello che può chiedere myGlass: chi è (`Door.kt`), cosa si comanda (`Table.kt`, `Listing.kt`), le parole che tolgono il tasto (`Words.kt`), il dialogo con Home Assistant (`House.kt`, `Talk.kt`) |
 | `phone/SettingsActivity.kt` | La schermata di configurazione sul telefono |
+| `phone/BinksCard.kt` | Un liquore per Binks: Bitcoin e Lightning, in fondo alle impostazioni |
+
+### Offri un liquore a Binks
+
+<p align="center">
+  <img src="docs/pour-binks-a-sake.svg" alt="Offri un liquore a Binks: un codice QR per Bitcoin e uno per Lightning" width="820">
+</p>
+
+Plancia è un’app gratuita, senza pubblicità e senza tracciamento. Offri un liquore a Binks per sostenere il progetto.
+
+**Bitcoin**: manda quanto vuoi a questo indirizzo dal tuo portafoglio Bitcoin.
+
+```
+bc1qu8q2sc5kuccjj3zpzzfpj85xn7szp73nae9xlx
+```
+
+**Lightning**: manda quanto vuoi a questa offerta da un portafoglio Lightning che legge le offerte BOLT12. La stessa offerta vale ogni volta.
+
+```
+lno1pgqppmsrse80qf0aara4slvcjxrvu6j2rp5ftmjy4yntlsmsutpkvkt6878s8qcdajhkvvql4u7uzy3kprze6scetxlelt6zsez7cvr9gu8r5hv8qgp5lxfp2qmwy5p2373s6v2uk3qhf37j7jswy4attxwv4guvjpwwlygqx0zjdyg56psvp2dp85030cva49xwpu2kzy42jv4qemts386yhdfe8673xfvhmv20c9pqq96lxfjht0gmjwrsx6lesqazfguy0w8d4py64upykyrhc9tp950tqlhmvej3xqcnet5pqqedmqpphys3at8e8tsj4sm6p0ejgm0q6h3sn8ha7gl6vqhxcp6e2n2ehz3qq2afrj9kmuych7gdjwkr4uvq
+```
+
+Nell’app è in fondo alle impostazioni: Bitcoin e Lightning, ognuno coi tasti per aprire il tuo portafoglio o copiarlo.
