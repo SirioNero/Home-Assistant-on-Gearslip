@@ -30,15 +30,22 @@ fun Thing.now(more: Boolean, notFromHere: String): Map<String, Any?> = mapOf(
 )
 
 /**
- * La sua riga. Plancia non ha una pagina per una cosa sola, né per una stanza: "opens" e "room_opens" sono sempre 0. Dov'è
- * una persona, [where], c'è solo se l'interruttore apposta è acceso.
+ * La sua riga. Plancia non ha una pagina per una cosa sola, né per una stanza: "opens" e "room_opens" sono sempre 0. Di una
+ * persona va solo il nome, se l'interruttore apposta è spento ([told] falso); acceso, vanno anche se è a casa o fuori, la
+ * zona e da quando, e dove si trova, [where], quando una lettura l'ha detto.
  */
-fun Thing.row(more: Boolean, notFromHere: String, where: Position? = null): Map<String, Any?> {
+fun Thing.row(more: Boolean, notFromHere: String, told: Boolean = false, where: Position? = null): Map<String, Any?> {
     val inRoom = room != null && place != null
-    val spot = where?.takeIf { kind == Kind.PERSON }
-    return mapOf(
+    val person = kind == Kind.PERSON
+    val spot = where?.takeIf { person && told }
+    val row = mapOf(
         "id" to id, "title" to title, "place" to place, "words" to words, "kind" to kind.code, "opens" to 0,
         "room" to place.takeIf { inRoom }, "room_id" to room.takeIf { inRoom }, "room_opens" to 0.takeIf { inRoom },
         "since" to since, "lat" to spot?.lat, "lon" to spot?.lon, "updated" to spot?.updated,
     ) + now(more, notFromHere)
+    return if (person && !told) row + UNTOLD else row
 }
+
+/** Quello che di una persona non va a myGlass con l'interruttore spento: tutto, tranne il nome. */
+private val UNTOLD: Map<String, Any?> =
+    listOf("place", "words", "state", "number", "unit", "value", "detail", "since").associateWith { null }

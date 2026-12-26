@@ -173,16 +173,17 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         val account = phone.account()
         val shut = shut(account)
         val copy = if (shut == null) shelf.copy(owner(account)) else null
-        // Dov'è chi vive in casa si dice quando le righe lo portano: con l'interruttore acceso, dopo una lettura.
-        val where = copy != null && spots(copy.owner) != null
+        // Dov'è chi vive in casa si dice con l'interruttore acceso: le righe dicono allora se è a casa o fuori, e dopo una
+        // lettura anche dove si trova.
+        val told = copy != null && where
         return mapOf(
             "version" to VERSION,
             "what" to "home",
             "state" to (shut?.code ?: "ready"),
             "count" to (copy?.count ?: 0),
-            // Cambia anche col secondo interruttore, che dà o toglie il tasto a molte righe, e con dov'è chi vive in casa.
-            "stamp" to if (copy == null) 0L else (copy.stamp * 2 + if (more) 1 else 0) * 2 + if (where) 1 else 0,
-            "where" to if (where) 1 else 0,
+            // Cambia anche col secondo interruttore, che dà o toglie il tasto a molte righe, e col quarto.
+            "stamp" to if (copy == null) 0L else (copy.stamp * 2 + if (more) 1 else 0) * 2 + if (told) 1 else 0,
+            "where" to if (told) 1 else 0,
         )
     }
 
@@ -196,8 +197,9 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         val more = more
         val notFromHere = phone.notFromHere()
         val owner = owner(account)
+        val told = where
         val spots = spots(owner).orEmpty()
-        return shelf.copy(owner)?.things.orEmpty().map { it.row(more, notFromHere, spots[it.id]) }
+        return shelf.copy(owner)?.things.orEmpty().map { it.row(more, notFromHere, told, spots[it.id]) }
     }
 
     // La lettura.
@@ -278,7 +280,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             shelf.note { it.copy(act = Mark(phone.time(), reply.outcome)) }
             phone.log("myGlass, comando: ${reply.outcome.code}")
         }
-        return mapOf("result" to reply.outcome.code) + reply.thing?.now(more, phone.notFromHere()).orEmpty()
+        // Di una persona, che non si comanda, la risposta non dice com'è: lo dicono le righe, e solo con l'interruttore apposta.
+        return mapOf("result" to reply.outcome.code) + reply.thing?.takeUnless { it.kind == Kind.PERSON }?.now(more, phone.notFromHere()).orEmpty()
     }
 
     private fun act(account: Account, turn: Int, id: String?, verb: Verb?, level: Any?): Reply {

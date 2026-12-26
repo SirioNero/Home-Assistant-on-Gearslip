@@ -17,9 +17,9 @@ class TableTest {
     private fun offer(raw: Raw): Verb? = offered(kindOf(raw.domain, raw.deviceClass)!!, raw)
     private fun now(raw: Raw): Now = nowOf(kindOf(raw.domain, raw.deviceClass)!!, raw)
 
-    /** La riga che va a myGlass, col secondo interruttore acceso. */
-    private fun row(raw: Raw): Map<String, Any?> =
-        listing(listOf(raw), Facts(emptyMap(), emptyMap(), emptyMap(), emptySet(), 0), 0).single().row(more = true, "non si comanda da qui")
+    /** La riga che va a myGlass, col secondo interruttore acceso, e il quarto se [told]. */
+    private fun row(raw: Raw, told: Boolean = false): Map<String, Any?> =
+        listing(listOf(raw), Facts(emptyMap(), emptyMap(), emptyMap(), emptySet(), 0), 0).single().row(more = true, "non si comanda da qui", told)
 
     @Test
     fun `ogni dominio ha il suo tipo, e quello che non è nella tabella non va nell'elenco`() {
@@ -386,8 +386,16 @@ class TableTest {
         assertEquals(Now(state = "unavailable"), now(raw("person.x", "unknown")))
         assertNull(offer(raw("person.x", "home")))
         for (verb in Verb.entries) assertFalse(verb.code, arrived(Kind.PERSON, verb, raw("person.x", "home"), 50))
-        val row = row(raw("person.x", "Palestra"))
+        val row = row(raw("person.x", "Palestra"), told = true)
         assertEquals(listOf("person", "away", "Palestra", null, null), listOf(row["kind"], row["state"], row["value"], row["verb"], row["level"]))
+        // Con l'interruttore apposta spento, di una persona va solo il nome.
+        val named = row(raw("person.x", "Palestra").copy(changed = 1_000, attributes = mapOf("friendly_name" to "Ginevra")))
+        assertEquals(listOf("person.x", "Ginevra", "person"), listOf(named["id"], named["title"], named["kind"]))
+        for (key in listOf("place", "words", "state", "number", "unit", "value", "verb", "level", "detail", "since", "lat", "lon", "updated")) {
+            assertNull(key, named[key])
+        }
+        assertEquals(1_000L, row(raw("person.x", "Palestra").copy(changed = 1_000), told = true)["since"])
+        assertEquals("una cosa che non è una persona è com'era", "on", row(raw("light.x", "on"))["state"])
     }
 
     @Test
@@ -405,10 +413,11 @@ class TableTest {
         assertNull("una cosa che non è una persona non ha un posto", positionOf(Kind.SENSOR, seen.copy(id = "sensor.x")))
         // Nella riga c'è solo se House glielo dà, e solo per una persona.
         val person = listing(listOf(seen), Facts(emptyMap(), emptyMap(), emptyMap(), emptySet(), 0), 0).single()
-        assertEquals(listOf(null, null, null), person.row(true, "").let { listOf(it["lat"], it["lon"], it["updated"]) })
-        assertEquals(listOf(45.07, 7.69, 5_000L), person.row(true, "", Position(45.07, 7.69, 5_000)).let { listOf(it["lat"], it["lon"], it["updated"]) })
+        assertEquals(listOf(null, null, null), person.row(true, "", told = true).let { listOf(it["lat"], it["lon"], it["updated"]) })
+        assertEquals(listOf(45.07, 7.69, 5_000L), person.row(true, "", told = true, where = Position(45.07, 7.69, 5_000)).let { listOf(it["lat"], it["lon"], it["updated"]) })
+        assertNull("con l'interruttore spento no", person.row(true, "", told = false, where = Position(45.07, 7.69, 5_000))["lat"])
         val light = listing(listOf(Raw("light.x", "on")), Facts(emptyMap(), emptyMap(), emptyMap(), emptySet(), 0), 0).single()
-        assertNull(light.row(true, "", Position(45.07, 7.69, 5_000))["lat"])
+        assertNull(light.row(true, "", told = true, where = Position(45.07, 7.69, 5_000))["lat"])
     }
 
     @Test
