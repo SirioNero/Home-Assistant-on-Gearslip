@@ -55,14 +55,16 @@ class HouseTest {
     @Test
     fun `finché non la si accende la porta non dà niente e non si collega`() {
         light()
-        assertEquals(mapOf("version" to 1, "what" to "home", "state" to "off", "count" to 0, "stamp" to 0L), house.hello())
+        assertEquals(mapOf("version" to 1, "what" to "home", "state" to "off", "count" to 0, "stamp" to 0L, "where" to 0), house.hello())
         assertEquals(Outcome.OFF, house.refresh())
         assertEquals(mapOf("result" to "off"), house.act("light.cucina", "on"))
         assertEquals("off", house.lights("a", "on")["result"])
         assertTrue(house.rows().isEmpty())
         house.setMore(true)
         house.setPlain(true)
-        assertEquals("gli altri due da soli non aprono niente", "off", hello("state"))
+        house.setWhere(true)
+        assertEquals("gli altri da soli non aprono niente", "off", hello("state"))
+        assertEquals(0, hello("where"))
         assertEquals(Outcome.OFF, house.refresh(now = true))
         assertTrue(phone.dialed.isEmpty())
     }
@@ -908,6 +910,8 @@ class HouseTest {
 
     // Le barre, le stanze e le persone.
 
+    private fun bytesOf(value: Double): List<Byte> = java.nio.ByteBuffer.allocate(8).putDouble(value).array().toList()
+
     @Test
     fun `una barra si regola col numero, e solo dove la cosa lo sa fare`() {
         home.area("a", "Cucina")
@@ -1037,18 +1041,75 @@ class HouseTest {
         assertTrue(home.services.isEmpty())
     }
 
+    @Test
+    fun `dov'è chi vive in casa, solo con l'interruttore apposta e mai sul disco`() {
+        home.add("person.ginevra", "Ginevra", "Palestra", attributes = mapOf("latitude" to 45.070312, "longitude" to 7.686856))
+        home.add("person.ottavio", "Ottavio", "home")
+        house.setOn(true)
+        house.refresh()
+        // Spento, dov'è non c'è.
+        assertEquals(0, hello("where"))
+        assertFalse(house.report().where)
+        assertEquals(listOf(null, null, null), row("person.ginevra").run { listOf(get("lat"), get("lon"), get("updated")) })
+        val stamp = hello("stamp")
+        house.setWhere(true)
+        assertTrue(house.report().where)
+        assertEquals("lo dice quando le righe lo portano, cioè dopo una lettura", 0, hello("where"))
+        assertNull(row("person.ginevra")["lat"])
+        house.refresh(now = true)
+        assertEquals(1, hello("where"))
+        assertNotEquals("myGlass sa che deve rileggere", stamp, hello("stamp"))
+        assertEquals(listOf(45.070312, 7.686856, 1_500L), row("person.ginevra").run { listOf(get("lat"), get("lon"), get("updated")) })
+        assertNull("a casa, ma Home Assistant non dice dove", row("person.ottavio")["lat"])
+        // Sul disco mai: né nella copia né altrove, e una Plancia riaperta non lo sa finché non rilegge.
+        val files = (cache.walk() + keep.walk()).filter { it.isFile }.map { it.readBytes().toList() }.toList()
+        for (value in listOf(45.070312, 7.686856)) for (file in files) assertFalse(file.windowed(8).any { it == bytesOf(value) })
+        for (file in files) assertFalse(String(file.toByteArray()).contains("45.07"))
+        house = open()
+        assertEquals(0, hello("where"))
+        assertNull(row("person.ginevra")["lat"])
+        house.refresh(now = true)
+        assertEquals(1, hello("where"))
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        // Spento, va via anche dalla memoria; riacceso, torna con la lettura dopo.
+        val before = hello("stamp")
+        house.setWhere(false)
+        assertEquals(0, hello("where"))
+        assertNotEquals(before, hello("stamp"))
+        assertNull(row("person.ginevra")["lat"])
+        house.setWhere(true)
+        assertNull(row("person.ginevra")["lat"])
+        house.refresh(now = true)
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        // Con la porta spenta e riaccesa, o dopo un Salva, nemmeno.
+        house.setOn(false)
+        house.setOn(true)
+        assertEquals(0, hello("count"))
+        house.refresh(now = true)
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        house.forget()
+        house.refresh(now = true)
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        phone.token = "un altro"
+        assertTrue(house.rows().isEmpty())
+    }
+
     // Il log, e i file.
 
     @Test
     fun `nel log e nelle note non c'è nessun nome`() {
-        val secrets = listOf("Zanzibar", "Quokka", "Xilofono", "Wombat", "ornitorinco", FakeHome.TOKEN, "chiave-sbagliata", "casa.example", "altro.example", "8123")
+        val secrets = listOf("Zanzibar", "Quokka", "Xilofono", "Wombat", "ornitorinco", FakeHome.TOKEN, "chiave-sbagliata", "casa.example",
+            "altro.example", "8123", "Gazzella", "Pozzanghera", "45.12", "7.65")
         home.area("a", "Zanzibar")
         home.device("d", "Quokka", area = "a")
         home.add("light.ornitorinco", "Xilofono", device = "d")
         home.add("switch.ornitorinco_cancello", "Wombat")
+        home.add("person.ornitorinco", "Gazzella", "Pozzanghera", attributes = mapOf("latitude" to 45.123456, "longitude" to 7.654321))
         house.setOn(true)
         house.setMore(true)
+        house.setWhere(true)
         house.refresh()
+        assertEquals(45.123456, row("person.ornitorinco")["lat"])
         assertEquals("done", house.lights("a", "level", 30)["result"])
         phone.ahead += 1_000
         assertEquals("done", act("light.ornitorinco", "on"))
@@ -1075,7 +1136,7 @@ class HouseTest {
         // Nella copia i nomi ci devono stare, gli indirizzi e la chiave no.
         val copy = String(copyFile.readBytes())
         assertTrue(copy.contains("Xilofono"))
-        for (secret in secrets.drop(5)) assertFalse(secret, copy.contains(secret))
+        for (secret in secrets.drop(5).take(5)) assertFalse(secret, copy.contains(secret))
         assertNotEquals(0, written.size)
     }
 

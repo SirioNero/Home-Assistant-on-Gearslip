@@ -67,10 +67,11 @@ class Times(
 
 /** Come sta la porta, per la schermata. */
 class Report(
-    /** I tre interruttori. */
+    /** Gli interruttori: il primo apre la porta, gli altri danno di più. */
     val on: Boolean,
     val more: Boolean,
     val plain: Boolean,
+    val where: Boolean,
     /** Manca un indirizzo, o il token. */
     val incomplete: Boolean,
     /** Tra gli indirizzi non ce n'è uno https. */
@@ -97,24 +98,46 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     @Volatile
     private var reading = false
 
+    /**
+     * Dov'è chi vive in casa, come l'ha detto l'ultima lettura, per [owner] e fino a quando la copia non si butta ([turn]).
+     * Sta solo qui, in memoria: nella copia sul disco non c'è mai.
+     */
+    private class Spots(val owner: String, val turn: Int, val at: Map<String, Position>)
+
+    @Volatile
+    private var spots: Spots? = null
+
     // Gli interruttori. Il terzo vale per gli indirizzi per cui è stato acceso: con altri è spento.
 
     private val on: Boolean get() = shelf.switch(ON) != null
     private val more: Boolean get() = shelf.switch(MORE) != null
     private fun plain(account: Account): Boolean = shelf.switch(PLAIN) == mark(*account.addresses.toTypedArray())
 
+    /** Il quarto: myGlass sa anche dove sono le persone di casa. È spento finché non lo si accende. */
+    private val where: Boolean get() = shelf.switch(WHERE) != null
+
     fun setOn(on: Boolean) {
         shelf.switch(ON, if (on) "" else null)
-        if (!on) shelf.drop()
+        if (!on) {
+            shelf.drop()
+            spots = null
+        }
     }
 
     fun setMore(on: Boolean) = shelf.switch(MORE, if (on) "" else null)
+
+    /** Spento, quello che si sapeva di dove sono non c'è più nemmeno in memoria; acceso, lo dirà la prossima lettura. */
+    fun setWhere(on: Boolean) {
+        shelf.switch(WHERE, if (on) "" else null)
+        spots = null
+    }
 
     fun setPlain(on: Boolean) = shelf.switch(PLAIN, if (on) mark(*phone.account().addresses.toTypedArray()) else null)
 
     /** Indirizzi o token sono stati salvati: quello che si sapeva di prima non vale più. */
     fun forget() {
         shelf.drop()
+        spots = null
         shelf.note { Notes() }
     }
 
@@ -125,6 +148,7 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             on = on,
             more = more,
             plain = plain(account),
+            where = where,
             incomplete = missing(account, plain = true),
             onlyHttp = account.addresses.isNotEmpty() && account.addresses.none(::secure),
             empty = !shelf.has(owner(account)),
@@ -149,15 +173,21 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         val account = phone.account()
         val shut = shut(account)
         val copy = if (shut == null) shelf.copy(owner(account)) else null
+        // Dov'è chi vive in casa si dice quando le righe lo portano: con l'interruttore acceso, dopo una lettura.
+        val where = copy != null && spots(copy.owner) != null
         return mapOf(
             "version" to VERSION,
             "what" to "home",
             "state" to (shut?.code ?: "ready"),
             "count" to (copy?.count ?: 0),
-            // Cambia anche col secondo interruttore, che dà o toglie il tasto a molte righe.
-            "stamp" to if (copy == null) 0L else copy.stamp * 2 + if (more) 1 else 0,
+            // Cambia anche col secondo interruttore, che dà o toglie il tasto a molte righe, e con dov'è chi vive in casa.
+            "stamp" to if (copy == null) 0L else (copy.stamp * 2 + if (more) 1 else 0) * 2 + if (where) 1 else 0,
+            "where" to if (where) 1 else 0,
         )
     }
+
+    /** Dov'è chi vive in casa, se lo si sa per [owner] e per questa copia: null se no. */
+    private fun spots(owner: String): Map<String, Position>? = spots?.takeIf { where && it.owner == owner && it.turn == shelf.turn }?.at
 
     /** Le righe dell'elenco, dalla copia: nessuna se la porta non è pronta. */
     fun rows(): List<Map<String, Any?>> {
@@ -165,7 +195,9 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         if (shut(account) != null) return emptyList()
         val more = more
         val notFromHere = phone.notFromHere()
-        return shelf.copy(owner(account))?.things.orEmpty().map { it.row(more, notFromHere) }
+        val owner = owner(account)
+        val spots = spots(owner).orEmpty()
+        return shelf.copy(owner)?.things.orEmpty().map { it.row(more, notFromHere, spots[it.id]) }
     }
 
     // La lettura.
@@ -201,6 +233,12 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             if (states == null || facts == null) return@through Outcome.NO_ANSWER
             val things = listing(states, facts, talk.at)
             count = things.size
+            // Dov'è chi vive in casa, solo per le persone che vanno nell'elenco, e solo in memoria.
+            if (where) {
+                val people = things.filter { it.kind == Kind.PERSON }.map { it.id }.toSet()
+                val at = states.filter { it.id in people }.mapNotNull { raw -> positionOf(Kind.PERSON, raw)?.let { raw.id to it } }
+                spots = Spots(owner, turn, at.toMap())
+            }
             shelf.change(owner, turn) { old ->
                 // Quello che un comando ha visto nel frattempo è più nuovo di quello che si è letto. Una riga più nuova di
                 // adesso no: è di quando l'orologio del telefono era avanti.
@@ -420,5 +458,6 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         const val ON = "on"
         const val MORE = "more"
         const val PLAIN = "plain"
+        const val WHERE = "where"
     }
 }

@@ -215,6 +215,27 @@
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 
+            <Switch
+                android:id="@+id/door_where"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:minHeight="48dp"
+                android:saveEnabled="false"
+                android:switchPadding="16dp"
+                android:text="@string/door_where"
+                android:textColor="@color/text"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/door_where_help"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/door_where_help"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
             <TextView
                 android:id="@+id/door_status"
                 android:layout_width="match_parent"

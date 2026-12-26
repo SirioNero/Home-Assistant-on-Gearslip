@@ -11,7 +11,7 @@ const val VERSION = 1
 /** Le colonne dell'elenco. Quelle dopo "at" le legge solo una myGlass che sa delle stanze, delle barre e delle persone. */
 val COLUMNS = listOf(
     "id", "title", "place", "words", "kind", "state", "number", "unit", "value", "verb", "opens", "at",
-    "room", "room_id", "room_opens", "level", "detail", "since",
+    "room", "room_id", "room_opens", "level", "detail", "since", "lat", "lon", "updated",
 )
 
 /**
@@ -29,11 +29,16 @@ fun Thing.now(more: Boolean, notFromHere: String): Map<String, Any?> = mapOf(
     "at" to at,
 )
 
-/** La sua riga. Plancia non ha una pagina per una cosa sola, né per una stanza: "opens" e "room_opens" sono sempre 0. */
-fun Thing.row(more: Boolean, notFromHere: String): Map<String, Any?> {
+/**
+ * La sua riga. Plancia non ha una pagina per una cosa sola, né per una stanza: "opens" e "room_opens" sono sempre 0. Dov'è
+ * una persona, [where], c'è solo se l'interruttore apposta è acceso.
+ */
+fun Thing.row(more: Boolean, notFromHere: String, where: Position? = null): Map<String, Any?> {
     val inRoom = room != null && place != null
+    val spot = where?.takeIf { kind == Kind.PERSON }
     return mapOf(
         "id" to id, "title" to title, "place" to place, "words" to words, "kind" to kind.code, "opens" to 0,
-        "room" to place.takeIf { inRoom }, "room_id" to room.takeIf { inRoom }, "room_opens" to 0.takeIf { inRoom }, "since" to since,
+        "room" to place.takeIf { inRoom }, "room_id" to room.takeIf { inRoom }, "room_opens" to 0.takeIf { inRoom },
+        "since" to since, "lat" to spot?.lat, "lon" to spot?.lon, "updated" to spot?.updated,
     ) + now(more, notFromHere)
 }

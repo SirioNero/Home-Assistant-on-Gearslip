@@ -158,10 +158,13 @@ data class Raw(
 /** Un entity_id come lo vuole Home Assistant: per uno scritto in un altro modo rifiuta tutta la domanda. */
 private val PART = Regex("""[\da-z]+(_[\da-z]+)*\.[\da-z]+(_[\da-z]+)*""")
 
-/** Quello che serve sapere di una cosa: il resto degli attributi, che può essere lungo, non si tiene. */
+/**
+ * Quello che serve sapere di una cosa: il resto degli attributi, che può essere lungo, non si tiene. Dov'è una persona si
+ * legge, ma non va mai nella copia sul disco (vedi House).
+ */
 val ATTRIBUTES = setOf(
     "friendly_name", "device_class", "supported_features", "unit_of_measurement", "last_triggered", "entity_id", "group_entities",
-    "supported_color_modes", "brightness", "volume_level", "media_title", "media_artist",
+    "supported_color_modes", "brightness", "volume_level", "media_title", "media_artist", "latitude", "longitude",
 )
 
 /** Le capacità che Home Assistant dichiara in supported_features. */
@@ -209,6 +212,16 @@ fun detailOf(kind: Kind, raw: Raw): String? {
     if (kind != Kind.MEDIA || raw.lost) return null
     val parts = listOf("media_title", "media_artist").mapNotNull { tidy(raw.attributes[it] as? String, DETAIL) }
     return tidy(parts.joinToString(" · "), DETAIL)
+}
+
+/** Dov'è una persona, se Home Assistant lo sa: due numeri da gradi, e quando l'ha sentito. */
+data class Position(val lat: Double, val lon: Double, val updated: Long?)
+
+fun positionOf(kind: Kind, raw: Raw): Position? {
+    if (kind != Kind.PERSON || raw.lost) return null
+    val lat = (raw.attributes["latitude"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: return null
+    val lon = (raw.attributes["longitude"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -180.0..180.0 } ?: return null
+    return Position(lat, lon, raw.updated ?: raw.changed)
 }
 
 /** Il verbo da scrivere sul tasto adesso. Gli interruttori e le parole pericolose si guardano dopo, vedi [Thing]. */

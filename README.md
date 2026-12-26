@@ -48,11 +48,12 @@ With myCar, which has Plancia built in: to connect to the car wirelessly, myCar 
 
 [myGlass](https://github.com/SirioNero/myGlass) is a Home screen by the same author, and it has no Internet access. With its next version, its search can find the things in your home and control some of them. Plancia is the one that talks to Home Assistant: myGlass never sees your addresses or your token.
 
-It’s off until you turn it on in Plancia’s settings, where three switches appear if myGlass is on the phone:
+It’s off until you turn it on in Plancia’s settings, where four switches appear if myGlass is on the phone:
 
 - **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again. A light that dims has a bar, and so does the volume of a media player; the lights of a room go on, off or to a level together, with one command.
 - **Also plugs, climate, scenes, scripts and buttons.** They can do anything you have set up in Home Assistant, even open a gate or turn off the alarm: that’s why they have a switch of their own, and in myGlass they ask for a second touch.
 - **Also with the http:// address**, which is there only if none of the saved addresses starts with `https://`. With `http://` the token travels unencrypted, and on another network someone else may answer at that address: turn it on only if the address can be reached only from your home or through your VPN. Even then, Plancia never uses it for myGlass on mobile data alone. If there is an `https://` address, what myGlass asks for goes only there.
+- **Also where the people in your home are.** For each person in Home Assistant who has a position, myGlass gets it, to show where they are and give you the way there with your maps app. Plancia keeps it only in memory, never in its copy, and forgets it when you turn the switch off; myGlass forgets it ten minutes after your last search. A person is never controlled.
 
 What Plancia recognizes as a way into your home is in the list, but can’t be controlled from there, whatever the switches say:
 
@@ -146,11 +147,12 @@ Con myCar, che ha Plancia dentro di sé: per collegarsi all’auto senza fili my
 
 [myGlass](https://github.com/SirioNero/myGlass) è una schermata Home dello stesso autore, e non può andare su Internet. Con la sua prossima versione, la sua ricerca può trovare le cose di casa e comandarne alcune. A parlare con Home Assistant è Plancia: myGlass non vede né gli indirizzi né il token.
 
-È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono tre interruttori:
+È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono quattro interruttori:
 
 - **myGlass può trovare le cose di casa e comandare luci, ventilatori, tapparelle, lettori e aspirapolvere.** Plancia dà a myGlass un elenco con nomi, stanze e stati. Resta sul telefono, e Plancia cancella la sua copia quando spegni l’interruttore o salvi di nuovo le impostazioni. Una luce che si abbassa ha una barra, e così il volume di un lettore; le luci di una stanza si accendono, si spengono o si regolano insieme, con un comando solo.
 - **Anche prese, clima, scene, script e pulsanti.** Possono fare qualsiasi cosa tu abbia programmato in Home Assistant, anche aprire un cancello o togliere l’allarme: per questo hanno un interruttore loro, e in myGlass chiedono un secondo tocco.
 - **Anche con l’indirizzo http://**, che c’è solo se nessuno degli indirizzi salvati comincia con `https://`. Con `http://` il token viaggia in chiaro, e su un’altra rete a quell’indirizzo può rispondere qualcun altro: accendilo solo se quell’indirizzo si raggiunge soltanto da casa tua o dalla tua VPN. Anche acceso, Plancia non lo usa mai per myGlass sulla sola rete mobile. Se c’è un indirizzo `https://`, quello che chiede myGlass passa solo da lì.
+- **Anche dove sono le persone di casa.** Per ogni persona di Home Assistant che ha una posizione, myGlass la riceve, per dirti dov’è e darti la strada con l’app delle mappe. Plancia la tiene solo in memoria, mai nella sua copia, e la dimentica quando spegni l’interruttore; myGlass la dimentica dieci minuti dopo la tua ultima ricerca. Una persona non si comanda mai.
 
 Quello che Plancia riconosce come un modo di entrare in casa è nell’elenco, ma da lì non si comanda, comunque siano gli interruttori:
 

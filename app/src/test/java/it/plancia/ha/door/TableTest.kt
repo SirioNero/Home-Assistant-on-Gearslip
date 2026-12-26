@@ -391,6 +391,27 @@ class TableTest {
     }
 
     @Test
+    fun `dov'è una persona, solo se Home Assistant lo sa`() {
+        val seen = Raw("person.x", "not_home", mapOf("latitude" to 45.07, "longitude" to 7.69), changed = 1_000, updated = 5_000)
+        assertEquals(Position(45.07, 7.69, 5_000), positionOf(Kind.PERSON, seen))
+        assertEquals("sentita l'ultima volta quando è cambiata", Position(45.07, 7.69, 1_000), positionOf(Kind.PERSON, seen.copy(updated = null)))
+        assertEquals(Position(45.0, 7.0, 5_000), positionOf(Kind.PERSON, seen.copy(attributes = mapOf("latitude" to 45, "longitude" to 7))))
+        assertNull(positionOf(Kind.PERSON, seen.copy(attributes = mapOf("latitude" to 45.07))))
+        assertNull(positionOf(Kind.PERSON, seen.copy(attributes = mapOf("latitude" to 91, "longitude" to 7.69))))
+        assertNull(positionOf(Kind.PERSON, seen.copy(attributes = mapOf("latitude" to 45.0, "longitude" to -181))))
+        assertNull(positionOf(Kind.PERSON, seen.copy(attributes = mapOf("latitude" to "45", "longitude" to "7"))))
+        assertNull(positionOf(Kind.PERSON, seen.copy(attributes = mapOf("latitude" to Double.NaN, "longitude" to 7.69))))
+        assertNull(positionOf(Kind.PERSON, seen.copy(state = "unavailable")))
+        assertNull("una cosa che non è una persona non ha un posto", positionOf(Kind.SENSOR, seen.copy(id = "sensor.x")))
+        // Nella riga c'è solo se House glielo dà, e solo per una persona.
+        val person = listing(listOf(seen), Facts(emptyMap(), emptyMap(), emptyMap(), emptySet(), 0), 0).single()
+        assertEquals(listOf(null, null, null), person.row(true, "").let { listOf(it["lat"], it["lon"], it["updated"]) })
+        assertEquals(listOf(45.07, 7.69, 5_000L), person.row(true, "", Position(45.07, 7.69, 5_000)).let { listOf(it["lat"], it["lon"], it["updated"]) })
+        val light = listing(listOf(Raw("light.x", "on")), Facts(emptyMap(), emptyMap(), emptyMap(), emptySet(), 0), 0).single()
+        assertNull(light.row(true, "", Position(45.07, 7.69, 5_000))["lat"])
+    }
+
+    @Test
     fun `una barra è arrivata quando la cosa è a quel punto`() {
         fun light(state: String, bright: Int? = null, modes: List<String> = listOf("brightness")) =
             Raw("light.x", state, mapOf("supported_color_modes" to modes, "brightness" to bright))

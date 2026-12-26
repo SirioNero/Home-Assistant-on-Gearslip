@@ -35,6 +35,8 @@
     <string name="door_more_help">Ils peuvent faire tout ce que vous avez programmé dans Home Assistant, même ouvrir un portail ou désactiver l’alarme. Dans myGlass, ils demandent un second appui.</string>
     <string name="door_plain">Aussi avec l’adresse http://</string>
     <string name="door_plain_help">Avec une adresse qui commence par http://, la clé de votre maison voyage sans protection. N’activez ceci que si cette adresse n’est accessible que depuis chez vous ou par votre VPN.</string>
+    <string name="door_where">Aussi où sont les personnes de votre maison</string>
+    <string name="door_where_help">myGlass reçoit l’endroit où se trouve chaque personne de Home Assistant, pour vous le montrer et vous donner le chemin avec votre app de cartes. Plancia le garde seulement en mémoire, et myGlass l’oublie dix minutes après votre dernière recherche.</string>
     <string name="door_reading">Lecture des éléments de votre maison…</string>
     <string name="door_empty">La liste est vide pour le moment : pour la relire, désactivez puis réactivez le premier interrupteur.</string>
     <string name="door_only_http">L’adresse enregistrée commence par http:// : activez l’interrupteur ci-dessus, ou enregistrez-en une qui commence par https://.</string>
