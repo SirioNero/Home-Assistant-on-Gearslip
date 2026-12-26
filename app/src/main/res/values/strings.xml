@@ -40,7 +40,7 @@
     <string name="door_plain">Also with the http:// address</string>
     <string name="door_plain_help">With an address that starts with http:// the key to your home travels unprotected. Turn this on only if that address can be reached only from your home or through your VPN.</string>
     <string name="door_where">Also where the people in your home are</string>
-    <string name="door_where_help">myGlass gets where each person in Home Assistant is, to show it and give you the way there with your maps app. Plancia keeps it only in memory, and myGlass forgets it ten minutes after your last search.</string>
+    <string name="door_where_help">On, myGlass gets for each person in Home Assistant whether they are at home or away, the zone they are in and since when, and their position if there is one: to show it and give you the way there with your maps app. Off, it gets only their names. Plancia keeps on this phone only whether they are at home or away, the rest only in memory; myGlass forgets it ten minutes after your last search.</string>
     <string name="door_reading">Reading the things in your home…</string>
     <string name="door_empty">The list is empty now: to read it again, turn the first switch off and on.</string>
     <string name="door_only_http">The saved address starts with http://: turn on the switch above, or save one that starts with https://.</string>

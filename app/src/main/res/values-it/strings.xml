@@ -36,7 +36,7 @@
     <string name="door_plain">Anche con l’indirizzo http://</string>
     <string name="door_plain_help">Con un indirizzo che comincia con http:// la chiave di casa viaggia senza protezione. Accendilo solo se quell’indirizzo si raggiunge soltanto da casa tua o dalla tua VPN.</string>
     <string name="door_where">Anche dove sono le persone di casa</string>
-    <string name="door_where_help">myGlass riceve dov’è ogni persona di Home Assistant, per dirtelo e darti la strada con l’app delle mappe. Plancia lo tiene solo in memoria, e myGlass lo dimentica dieci minuti dopo la tua ultima ricerca.</string>
+    <string name="door_where_help">Acceso, myGlass riceve di ogni persona di Home Assistant se è a casa o fuori, in che zona e da quando, e la posizione se c’è: per dirtelo e darti la strada con l’app delle mappe. Spento, riceve solo i nomi. Plancia tiene sul telefono solo se è a casa o fuori, il resto solo in memoria; myGlass lo dimentica dieci minuti dopo la tua ultima ricerca.</string>
     <string name="door_reading">Leggo le cose di casa…</string>
     <string name="door_empty">Adesso l’elenco è vuoto: per rileggerlo spegni e riaccendi il primo interruttore.</string>
     <string name="door_only_http">L’indirizzo salvato comincia con http://: accendi l’interruttore qui sopra, o salvane uno che comincia con https://.</string>
