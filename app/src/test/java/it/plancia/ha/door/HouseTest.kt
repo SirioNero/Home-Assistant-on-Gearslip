@@ -55,7 +55,10 @@ class HouseTest {
     @Test
     fun `finché non la si accende la porta non dà niente e non si collega`() {
         light()
-        assertEquals(mapOf("version" to 1, "what" to "home", "state" to "off", "count" to 0, "stamp" to 0L, "where" to 0), house.hello())
+        assertEquals(
+            mapOf("version" to 1, "what" to "home", "state" to "off", "count" to 0, "stamp" to 0L, "where" to 0, "notes" to "off"),
+            house.hello(),
+        )
         assertEquals(Outcome.OFF, house.refresh())
         assertEquals(mapOf("result" to "off"), house.act("light.cucina", "on"))
         assertEquals("off", house.lights("a", "on")["result"])

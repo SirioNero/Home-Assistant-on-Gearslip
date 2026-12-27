@@ -40,6 +40,61 @@ class FakeHome(private val token: String = TOKEN) {
 
     private val watched = HashMap<Any?, Set<String>?>()
 
+    /** Una voce di un elenco, come la tiene Home Assistant. */
+    data class ListItem(
+        val uid: String, val summary: String, val status: String = "needs_action", val description: String? = null, val due: String? = null,
+    )
+
+    /** Le voci di ogni elenco, in ordine, come le sa Home Assistant. */
+    val items = LinkedHashMap<String, MutableList<ListItem>>()
+
+    /** Quando un elenco ridice le sue voci, dopo un servizio. */
+    enum class Tells {
+        /** Prima di rispondere, come Elenco locale. */
+        BEFORE,
+
+        /** Subito dopo, come CalDAV, che rilegge le voci per conto suo. */
+        AFTER,
+
+        /** Per ora no: lo si fa dire con [tell]. */
+        NEVER,
+    }
+
+    var tells = Tells.BEFORE
+
+    /** Succede appena un servizio ha cambiato un elenco, prima che lo ridica: per infilarsi lì. */
+    var onTodo: ((String) -> Unit)? = null
+
+    /** Un Home Assistant di prima del 2024, che le voci di un elenco le dà solo se gliele si chiede. */
+    var oldTodo = false
+
+    private val itemWatchers = HashMap<Any?, String>()
+    private var uids = 0
+
+    /** Un elenco con queste voci, ancora da fare. 1: prende voci nuove; 2: le toglie; 4: le cambia. */
+    fun list(id: String, name: String, vararg summaries: String, features: Int = 1 + 2 + 4, state: String? = null) {
+        items[id] = summaries.map { ListItem(uid(), it) }.toMutableList()
+        add(id, name, state ?: todoCount(id), features = features)
+    }
+
+    /** Il prossimo uid che darà a una voce. */
+    fun nextUid(): String = "uid-${uids + 1}"
+
+    private fun uid() = "uid-${++uids}"
+    private fun todoCount(list: String) = items[list].orEmpty().count { it.status == "needs_action" }.toString()
+
+    /** L'elenco ridice le sue voci a chi le guarda, e il suo stato è il numero di quelle da fare. */
+    fun tell(list: String): List<Message> {
+        val told = itemWatchers.filterValues { it == list }.keys.map { event(it, mapOf("items" to items[list].orEmpty().map(::asDict))) }
+        val raw = states[list] ?: return told
+        return told + if (raw.state == "unavailable") emptyList() else become(raw.copy(state = todoCount(list)))
+    }
+
+    /** Come dataclasses.asdict: anche quello che non c'è, a null. */
+    private fun asDict(item: ListItem): Message = mapOf(
+        "summary" to item.summary, "uid" to item.uid, "status" to item.status, "due" to item.due, "description" to item.description, "completed" to null,
+    )
+
     fun add(
         id: String, name: String, state: String = "off", deviceClass: String? = null, features: Int = Int.MAX_VALUE,
         area: String? = null, device: String? = null, hidden: Boolean = false, category: Int? = null, listed: Boolean = true,
@@ -92,7 +147,21 @@ class FakeHome(private val token: String = TOKEN) {
             "config/entity_registry/list_for_display" -> listOf(result(id, mapOf("entity_categories" to mapOf("0" to "config"), "entities" to entities.toList())))
             "config/device_registry/list" -> listOf(result(id, devices.toList()))
             "config/area_registry/list" -> listOf(result(id, areas.toList()))
-            "call_service" -> {
+            "todo/item/subscribe" -> when {
+                oldTodo -> listOf(refusal(id, "unknown_command"))
+                message["entity_id"] !in items -> listOf(refusal(id, "invalid_entity_id"))
+                else -> {
+                    val list = message["entity_id"] as String
+                    itemWatchers[id] = list
+                    listOf(result(id, null), event(id, mapOf("items" to items.getValue(list).map(::asDict))))
+                }
+            }
+            // Qui quello che manca non si scrive.
+            "todo/item/list" -> if (message["entity_id"] !in items) listOf(refusal(id, "not_found")) else {
+                val list = items.getValue(message["entity_id"] as String)
+                listOf(result(id, mapOf("items" to list.map { asDict(it).filterValues { value -> value != null } })))
+            }
+            "call_service" -> if (message["domain"] == "todo") todo(message) else {
                 val targets = (message["target"] as Map<*, *>)["entity_id"].let { if (it is List<*>) it.map { one -> one as String } else listOf(it as String) }
                 val data = (message["service_data"] as Map<*, *>?).orEmpty()
                 // Anche per una cosa che non c'è dice di sì.
@@ -116,6 +185,56 @@ class FakeHome(private val token: String = TOKEN) {
         states.remove(id)
         return watched.filterValues { it == null || id in it }.keys.map { event(it, mapOf("r" to listOf(id))) }
     }
+
+    /**
+     * Un servizio di un elenco, come lo fa Home Assistant: prima lo schema, poi le cose. Quella che non c'è o non risponde
+     * la salta, e dice di sì lo stesso; a una che non sa farlo dice di no.
+     */
+    private fun todo(message: Message): List<Message> {
+        val id = message["id"]
+        val service = message["service"] as String
+        val data = (message["service_data"] as Map<*, *>?).orEmpty()
+        val targets = (message["target"] as Map<*, *>)["entity_id"].let { if (it is List<*>) it.map { one -> one as String } else listOf(it as String) }
+        val needs = when (service) {
+            "add_item" -> 1
+            "remove_item" -> 2
+            else -> error("un servizio che la porta non deve chiedere: todo.$service")
+        }
+        // Lo schema: un testo, che Home Assistant pulisce degli spazi intorno; un giorno o un'ora, non tutti e due.
+        val summary = (data["item"] as? String)?.trim()
+        if (service == "add_item" && (summary.isNullOrEmpty() || "due_date" in data && "due_datetime" in data)) return listOf(refusal(id, "invalid_format"))
+        if (service == "remove_item" && data["item"] == null) return listOf(refusal(id, "invalid_format"))
+        val changed = ArrayList<String>()
+        for (target in targets) {
+            val raw = states[target] ?: continue
+            if (raw.state == "unavailable") continue
+            val features = (raw.attributes["supported_features"] as Number).toInt()
+            if (features and needs == 0) return listOf(refusal(id, "service_validation_error"))
+            val list = items.getOrPut(target) { ArrayList() }
+            if (service == "add_item") {
+                val fields = mapOf("description" to 64, "due_date" to 16, "due_datetime" to 32)
+                if (fields.any { (field, feature) -> field in data && features and feature == 0 }) return listOf(refusal(id, "service_validation_error"))
+                list += ListItem(uid(), summary!!, description = data["description"] as String?, due = (data["due_date"] ?: data["due_datetime"]) as String?)
+            } else {
+                // La prima voce che ha quell'uid, o quel testo.
+                val wanted = (data["item"] as? List<*> ?: listOf(data["item"])).map { it as String }
+                val found = wanted.map { value -> list.firstOrNull { value == it.uid || value == it.summary } ?: return listOf(refusal(id, "service_validation_error")) }
+                list.removeAll(found.toSet())
+            }
+            changed += target
+            onTodo?.invoke(target)
+        }
+        val answer = result(id, mapOf("context" to mapOf("id" to "x")))
+        val told = changed.flatMap(::tell)
+        return when (tells) {
+            Tells.BEFORE -> told + answer
+            Tells.AFTER -> listOf(answer) + told
+            Tells.NEVER -> listOf(answer)
+        }
+    }
+
+    private fun refusal(id: Any?, code: String): Message =
+        mapOf("id" to id, "type" to "result", "success" to false, "error" to mapOf("code" to code, "message" to "no"))
 
     private fun result(id: Any?, result: Any?): Message = mapOf("id" to id, "type" to "result", "success" to true, "result" to result)
     private fun event(id: Any?, event: Message): Message = mapOf("id" to id, "type" to "event", "event" to event)

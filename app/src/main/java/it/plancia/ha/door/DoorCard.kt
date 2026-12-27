@@ -123,7 +123,7 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         Outcome.NO_NETWORK -> text(R.string.door_no_network)
         Outcome.NO_ANSWER -> text(R.string.door_no_answer)
         Outcome.REFUSED -> text(R.string.door_refused)
-        Outcome.NOT_ALLOWED, Outcome.BUSY, Outcome.NOT_SET_UP, Outcome.OFF -> text(R.string.door_not_allowed)
+        Outcome.NOT_ALLOWED, Outcome.BUSY, Outcome.NOT_SET_UP, Outcome.OFF, Outcome.LATE -> text(R.string.door_not_allowed)
     }
 
     private fun text(id: Int, vararg values: Any): String = activity.getString(id, *values)

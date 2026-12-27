@@ -72,6 +72,8 @@ class Report(
     val more: Boolean,
     val plain: Boolean,
     val where: Boolean,
+    /** Il quinto: myGlass può scrivere negli elenchi. */
+    val writes: Boolean,
     /** Manca un indirizzo, o il token. */
     val incomplete: Boolean,
     /** Tra gli indirizzi non ce n'è uno https. */
@@ -80,9 +82,10 @@ class Report(
     val empty: Boolean,
     /** Una lettura è in corso. */
     val reading: Boolean,
-    /** L'ultima lettura e l'ultimo comando. */
+    /** L'ultima lettura, l'ultimo comando e l'ultima voce scritta, o tolta. */
     val read: Mark?,
     val act: Mark?,
+    val note: Mark?,
 )
 
 /**
@@ -94,6 +97,12 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     private val pace = Pace()
     private val acting = AtomicBoolean(false)
     private val oneReading = Any()
+
+    /** Quello che myGlass chiede degli elenchi: una lettura alla volta, e poche voci al minuto. */
+    private val gathering = AtomicBoolean(false)
+    private val gatherings = Pace(most = NOTES)
+    private val writing = Pace(most = NOTES)
+    private val recent = Recent()
 
     @Volatile
     private var reading = false
@@ -116,11 +125,15 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     /** Il quarto: myGlass sa anche dove sono le persone di casa. È spento finché non lo si accende. */
     private val where: Boolean get() = shelf.switch(WHERE) != null
 
+    /** Il quinto: myGlass può scrivere una voce negli elenchi, col tocco di chi la usa. È spento finché non lo si accende. */
+    private val writes: Boolean get() = shelf.switch(LISTS) != null
+
     fun setOn(on: Boolean) {
         shelf.switch(ON, if (on) "" else null)
         if (!on) {
             shelf.drop()
             spots = null
+            recent.clear()
         }
     }
 
@@ -134,10 +147,17 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
 
     fun setPlain(on: Boolean) = shelf.switch(PLAIN, if (on) mark(*phone.account().addresses.toTypedArray()) else null)
 
+    /** Spento, delle voci scritte non si sa più niente: non si tolgono, e la stessa può ripartire. */
+    fun setWrites(on: Boolean) {
+        shelf.switch(LISTS, if (on) "" else null)
+        if (!on) recent.clear()
+    }
+
     /** Indirizzi o token sono stati salvati: quello che si sapeva di prima non vale più. */
     fun forget() {
         shelf.drop()
         spots = null
+        recent.clear()
         shelf.note { Notes() }
     }
 
@@ -149,12 +169,14 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             more = more,
             plain = plain(account),
             where = where,
+            writes = writes,
             incomplete = missing(account, plain = true),
             onlyHttp = account.addresses.isNotEmpty() && account.addresses.none(::secure),
             empty = !shelf.has(owner(account)),
             reading = reading,
             read = notes.read,
             act = notes.act,
+            note = notes.note,
         )
     }
 
@@ -185,6 +207,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             // Cambia anche col secondo interruttore, che dà o toglie il tasto a molte righe, e col quarto.
             "stamp" to if (copy == null) 0L else (copy.stamp * 2 + if (more) 1 else 0) * 2 + if (told) 1 else 0,
             "where" to if (told) 1 else 0,
+            // Se myGlass può scrivere negli elenchi: una Plancia che non lo sa fare non lo dice.
+            "notes" to if (writes) "on" else "off",
         )
     }
 
@@ -377,7 +401,7 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
                 end = minOf(until, phone.uptime() + patience)
             }
         }
-        return talk.outcome ?: if (talk.sent) Outcome.SENT else Outcome.NO_ANSWER
+        return talk.outcome ?: talk.lastly() ?: if (talk.sent) Outcome.SENT else Outcome.NO_ANSWER
     }
 
     /** La copia sa quello che il comando ha visto: com'è ogni cosa di [fresh], o che non va più nell'elenco (null). */
@@ -390,6 +414,158 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         }
     }
 
+    // Gli elenchi. Del testo di una voce qui non resta niente: passa solo per andare all'elenco, e nel log c'è solo l'esito.
+
+    /** Gli interruttori si guardano anche qui quando si decide: la porta, e quello degli elenchi. */
+    private val mayWrite = {
+        when {
+            !on -> Outcome.OFF
+            !writes -> Outcome.NOT_ALLOWED
+            else -> null
+        }
+    }
+
+    /** Perché myGlass non può scrivere negli elenchi; null se può. */
+    private fun unwritable(account: Account): Outcome? = shut(account) ?: if (writes) null else Outcome.NOT_ALLOWED
+
+    /**
+     * Gli elenchi in cui myGlass può scrivere, letti adesso da Home Assistant: non se ne tiene una copia. Una lettura alla
+     * volta, e non più di [NOTES] al minuto.
+     */
+    fun lists(): Map<String, Any?> {
+        val turn = shelf.turn
+        val account = phone.account()
+        val blocked = unwritable(account)
+        var found: List<TodoList> = emptyList()
+        val read = blocked ?: when {
+            !gathering.compareAndSet(false, true) -> Outcome.BUSY
+            else -> try {
+                if (!gatherings.take(LISTED, phone.uptime())) Outcome.BUSY
+                else runBlocking { gather(account) { found = it } }
+            } finally {
+                gathering.set(false)
+            }
+        }
+        // Spenti nel frattempo, o salvati altri indirizzi o un altro token: gli elenchi letti non escono.
+        val outcome = when {
+            read != Outcome.OK -> read
+            turn != shelf.turn -> shut(phone.account()) ?: Outcome.NO_ANSWER
+            else -> unwritable(phone.account()) ?: Outcome.OK
+        }
+        val lists = found.takeIf { outcome == Outcome.OK }.orEmpty()
+        if (blocked == null && read != Outcome.BUSY) phone.log("myGlass, elenchi: ${outcome.code}, ${lists.size}")
+        if (outcome != Outcome.OK) return mapOf("result" to outcome.code)
+        return mapOf(
+            "result" to outcome.code,
+            "ids" to lists.map { it.id }.toTypedArray(),
+            "titles" to lists.map { it.title }.toTypedArray(),
+            "keeps" to lists.map { it.keeps }.toIntArray(),
+        )
+    }
+
+    private suspend fun gather(account: Account, found: (List<TodoList>) -> Unit): Outcome {
+        val until = phone.uptime() + if (silent()) times.short else times.read
+        return through(account, until, { Gathering(account.token) }) { talk, line ->
+            withTimeoutOrNull(until - phone.uptime()) { listen(talk, line) { talk.over } }
+            found(talk.lists ?: return@through Outcome.NO_ANSWER)
+            Outcome.OK
+        }
+    }
+
+    /** Un esito, e la chiave per togliere la voce, se si può. */
+    private class Written(val outcome: Outcome, val undo: String? = null)
+
+    /**
+     * Scrive nell'elenco [list], che myGlass chiama [title], la voce [text], con [description], [day] e [due] se ci sono:
+     * sono quello che myGlass ha messo con quelle chiavi, di qualsiasi tipo. Una volta sola, e mai di nuovo da sé. L'esito,
+     * e la chiave per toglierla, se si può.
+     */
+    fun note(list: String?, title: Any?, text: Any?, description: Any?, day: Any?, due: Any?): Map<String, Any?> {
+        val turn = shelf.turn
+        val account = phone.account()
+        val shut = shut(account)
+        val written = if (shut != null) Written(shut) else note(account, list, title, text, description, day, due)
+        // Il testo e l'elenco nel log non vanno: solo com'è andata.
+        if (shut == null && written.outcome != Outcome.BUSY && turn == shelf.turn) {
+            shelf.note { it.copy(note = Mark(phone.time(), written.outcome)) }
+            phone.log("myGlass, voce: ${written.outcome.code}")
+        }
+        return mapOf("result" to written.outcome.code) + written.undo?.let { mapOf("undo" to it) }.orEmpty()
+    }
+
+    private fun note(account: Account, list: String?, title: Any?, text: Any?, description: Any?, day: Any?, due: Any?): Written {
+        if (!writes) return Written(Outcome.NOT_ALLOWED)
+        val note = if (text is String && description is String? && day is String?) noteOf(text, description, day, due) else null
+        if (note == null) return Written(Outcome.NOT_ALLOWED)
+        // Un elenco che non può esserci, o una riga senza il suo nome: è cambiato qualcosa, e non ci si collega nemmeno.
+        if (!isListId(list) || title !is String) return Written(Outcome.CHANGED)
+        val owner = owner(account)
+        val same = same(list!!, note.text)
+        if (!acting.compareAndSet(false, true)) return Written(Outcome.BUSY)
+        return try {
+            when {
+                // Due tocchi, o un tocco dopo una risposta arrivata tardi: la stessa voce non va due volte.
+                recent.twice(owner, same, phone.uptime()) -> Written(Outcome.BUSY)
+                !writing.take(same, phone.uptime()) -> Written(Outcome.BUSY)
+                else -> runBlocking { writing(account, owner, list, title, note, same) }
+            }
+        } finally {
+            acting.set(false)
+        }
+    }
+
+    private suspend fun writing(account: Account, owner: String, list: String, title: String, note: Note, same: String): Written {
+        val turn = recent.turn
+        val until = phone.uptime() + times.act
+        val reach = if (silent()) phone.uptime() + times.short else until
+        var uid: String? = null
+        val outcome = through(account, reach, { Writing(account.token, list, title, note, mayWrite) }) { talk, line ->
+            watch(talk, line, until, times.watch).also { uid = talk.uid }
+        }
+        // Partita, anche se non si sa se è arrivata: per un minuto la stessa non riparte.
+        if (outcome != Outcome.DONE && outcome != Outcome.SENT) return Written(outcome)
+        return Written(outcome, recent.keep(owner, list, same, uid.takeIf { outcome == Outcome.DONE }, phone.uptime(), turn))
+    }
+
+    /** Toglie la voce di [undo], quella e nessun'altra, se è di meno di un minuto fa e nell'elenco è ancora com'era. */
+    fun unnote(undo: String?): Map<String, Any?> {
+        val turn = shelf.turn
+        val account = phone.account()
+        val shut = shut(account)
+        val outcome = shut ?: unnote(account, undo)
+        if (shut == null && outcome != Outcome.BUSY && turn == shelf.turn) {
+            shelf.note { it.copy(note = Mark(phone.time(), outcome, TAKEN_BACK)) }
+            phone.log("myGlass, voce tolta: ${outcome.code}")
+        }
+        return mapOf("result" to outcome.code)
+    }
+
+    private fun unnote(account: Account, undo: String?): Outcome {
+        if (!writes || undo == null) return Outcome.NOT_ALLOWED
+        val written = recent.find(undo, owner(account), phone.uptime()) ?: return Outcome.LATE
+        if (!acting.compareAndSet(false, true)) return Outcome.BUSY
+        return try {
+            if (!writing.take(undo, phone.uptime())) Outcome.BUSY else runBlocking { erasing(account, written) }
+        } finally {
+            acting.set(false)
+        }
+    }
+
+    private suspend fun erasing(account: Account, written: Recent.Written): Outcome {
+        val until = phone.uptime() + times.act
+        val reach = if (silent()) phone.uptime() + times.short else until
+        val make = { Erasing(account.token, written.list, written.uid!!, written.same, mayWrite) }
+        val outcome = through(account, reach, make) { talk, line -> watch(talk, line, until, times.watch) }
+        when (outcome) {
+            // Tolta: la stessa voce si può scrivere di nuovo.
+            Outcome.DONE -> recent.forget(written)
+            // Non si sa se è andata, o la voce non è più quella: non la si toglie una seconda volta.
+            Outcome.SENT, Outcome.CHANGED -> recent.spend(written)
+            else -> Unit
+        }
+        return outcome
+    }
+
     // La strada fino a Home Assistant.
 
     /**
@@ -397,7 +573,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
      * di solito si dice senza collegarsi.
      */
     private fun silent(): Boolean {
-        val last = listOfNotNull(shelf.notes.read, shelf.notes.act).filter { it.outcome != Outcome.NOT_ALLOWED }.maxByOrNull { it.at }
+        val notes = shelf.notes
+        val last = listOfNotNull(notes.read, notes.act, notes.note).filter { it.outcome != Outcome.NOT_ALLOWED }.maxByOrNull { it.at }
         return last?.outcome == Outcome.NO_ANSWER && phone.time() - last.at in 0 until times.silence
     }
 
@@ -464,5 +641,10 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         const val MORE = "more"
         const val PLAIN = "plain"
         const val WHERE = "where"
+        const val LISTS = "lists"
+        const val LISTED = "elenchi"
+
+        /** Quante voci al minuto, scritte o tolte, e letture degli elenchi. */
+        const val NOTES = 10
     }
 }

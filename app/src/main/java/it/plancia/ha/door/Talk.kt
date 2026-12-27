@@ -231,6 +231,9 @@ abstract class Command(token: String) : Talk(token) {
     abstract val sent: Boolean
 
     override val finished: Boolean get() = outcome != null
+
+    /** Com'è andata, se si è smesso di ascoltare prima di saperlo: null se non lo si sa. */
+    open fun lastly(): Outcome? = null
 }
 
 /** Il servizio che porta una cosa di [kind] dove dice [verb], con [level] per una barra, e i suoi dati. */
@@ -497,5 +500,249 @@ class Lighting(
             id == subscription || registries.owns(id) -> broken = true
         }
         return emptyList()
+    }
+}
+
+/** Una voce di un elenco, come la dice Home Assistant: quello che serve per riconoscerla. */
+internal class Item(val uid: String?, val summary: String?, val status: String?)
+
+/** L'elenco non risponde, o Home Assistant non sa ancora cosa c'è dentro: non si sa cosa c'era prima. */
+private val Raw.out: Boolean get() = state == "unavailable" || state == "unknown"
+
+/** Le voci di un elenco, da un evento di todo/item/subscribe o dalla risposta di todo/item/list. */
+private fun itemsOf(value: Any?): List<Item>? = (value as? List<*>)?.map { item ->
+    item.asMessage().let { Item(it["uid"] as? String, it["summary"] as? String, it["status"] as? String) }
+}
+
+/** Gli elenchi in cui si può scrivere: gli stati delle sole entità "todo", e basta il primo evento. */
+class Gathering(token: String) : Talk(token) {
+    private var subscription = 0
+    private var everything = false
+
+    /** Gli elenchi, quando sono arrivati. */
+    var lists: List<TodoList>? = null
+        private set
+
+    override val finished: Boolean get() = lists != null
+
+    override fun start(now: Long): List<Message> = listOf(subscribe("include" to mapOf("domains" to listOf("todo"))))
+
+    private fun subscribe(vararg filter: Pair<String, Any?>): Message =
+        ask("subscribe_entities", *filter).also { subscription = it.id }
+
+    override fun event(id: Int, event: Message, now: Long): List<Message> {
+        if (id != subscription || "a" !in event) return emptyList()
+        lists = todoLists(Live().apply { hear(event) }.all)
+        return emptyList()
+    }
+
+    override fun answer(id: Int, result: Any?, now: Long): List<Message> = emptyList()
+
+    override fun refusal(id: Int, code: String?, now: Long): List<Message> {
+        if (id != subscription) return emptyList()
+        // Un Home Assistant più vecchio non sa scegliere i domini: allora dà tutto, e si tengono gli elenchi.
+        if (!everything) {
+            everything = true
+            return listOf(subscribe())
+        }
+        broken = true
+        return emptyList()
+    }
+}
+
+/**
+ * Le voci di un elenco, prima e dopo il comando: da todo/item/subscribe, che le ridice ogni volta che l'elenco cambia, o, con
+ * un Home Assistant che non lo sa fare, da todo/item/list, una volta prima e una dopo.
+ */
+internal abstract class Listed(token: String, protected val list: String, private val may: () -> Outcome?) : Command(token) {
+    private var subscription = 0
+    private var items = 0
+    private var listed = false
+    private var command = 0
+    private var again = 0
+
+    /** Home Assistant ha detto sì al comando. */
+    protected var answered = false
+        private set
+
+    /** Le voci com'erano l'ultima volta che le si è sentite, dopo il comando. */
+    protected var latest: List<Item>? = null
+        private set
+
+    override val sent: Boolean get() = command != 0
+
+    override fun start(now: Long): List<Message> =
+        listOf(ask("subscribe_entities", "entity_ids" to listOf(list)).also { subscription = it.id })
+
+    /** Com'è l'elenco adesso, se ci si può lavorare: se no l'esito, e non si manda niente. Gli interruttori si guardano prima. */
+    protected abstract fun judge(raw: Raw?): Outcome?
+
+    /** Le voci di prima: se si può, il comando da mandare; se no null, e [outcome] dice perché. */
+    protected abstract fun before(items: List<Item>): Message?
+
+    /** Le voci di dopo il sì: se si vede com'è andata, [outcome]. */
+    protected abstract fun settle(items: List<Item>)
+
+    /** Home Assistant ha detto no al comando, con questo codice. */
+    protected abstract fun refused(code: String?): Outcome
+
+    protected fun service(service: String, data: Map<String, Any>): Message =
+        ask("call_service", "domain" to "todo", "service" to service, "service_data" to data, "target" to mapOf("entity_id" to list))
+            .also { command = it.id }
+
+    override fun event(id: Int, event: Message, now: Long): List<Message> = when {
+        id == subscription && items == 0 && outcome == null && "a" in event -> look(Live().apply { hear(event) }[list])
+        id == items && !listed -> heard(itemsOf(event["items"]))
+        else -> emptyList()
+    }
+
+    private fun look(raw: Raw?): List<Message> {
+        outcome = may() ?: judge(raw)
+        if (outcome != null) return emptyList()
+        return listOf(ask("todo/item/subscribe", "entity_id" to list).also { items = it.id })
+    }
+
+    override fun answer(id: Int, result: Any?, now: Long): List<Message> = when (id) {
+        items -> if (listed) heard(itemsOf(result.asMessage()["items"])) else emptyList()
+        command -> {
+            answered = true
+            when {
+                outcome != null -> emptyList()
+                listed -> listOf(ask("todo/item/list", "entity_id" to list).also { again = it.id })
+                else -> emptyList<Message>().also { latest?.let(::settle) }
+            }
+        }
+        // Senza chi le ridice, quello che non si vede adesso non lo si vedrà: si sa solo che è partito.
+        again -> emptyList<Message>().also {
+            itemsOf(result.asMessage()["items"])?.let { items -> latest = items; settle(items) }
+            if (outcome == null) outcome = Outcome.SENT
+        }
+        else -> emptyList()
+    }
+
+    private fun heard(items: List<Item>?): List<Message> {
+        if (items == null || outcome != null) return emptyList()
+        if (!sent) {
+            // Un attimo prima di mandarlo, gli interruttori si guardano di nuovo.
+            outcome = may()
+            return if (outcome == null) listOfNotNull(before(items)) else emptyList()
+        }
+        latest = items
+        if (answered) settle(items)
+        return emptyList()
+    }
+
+    override fun refusal(id: Int, code: String?, now: Long): List<Message> {
+        when {
+            id == command && sent -> outcome = latest?.let { lastly() } ?: refused(code)
+            // Un Home Assistant di prima del 2024 non sa ridire le voci: le si chiede, prima e dopo.
+            id == items && !listed && code == "unknown_command" ->
+                return listOf(ask("todo/item/list", "entity_id" to list).also { items = it.id; listed = true })
+            // L'elenco non c'è più.
+            id == items && code in setOf("invalid_entity_id", "not_found") -> outcome = Outcome.CHANGED
+            id == subscription || id == items || id == again -> broken = true
+        }
+        return emptyList()
+    }
+}
+
+/**
+ * La voce [note] nell'elenco [list], che myGlass chiama [title]. Prima rilegge l'elenco: se non c'è più, o si chiama in un
+ * altro modo, o non sa tenere quello che arriva, o non risponde, non parte niente. Poi si fa dire le voci che ha, manda la
+ * nuova, una volta sola, e la guarda arrivare: è scritta solo quando la si vede. [may] dice se gli interruttori lo
+ * permettono adesso: null se sì.
+ */
+internal class Writing(token: String, list: String, private val title: String, private val note: Note, may: () -> Outcome?) :
+    Listed(token, list, may) {
+    private var known = emptySet<String>()
+    private var removable = false
+
+    /** La voce scritta, se la si può togliere: l'elenco lo sa fare, e dopo il sì se n'è vista una sola nuova con quel testo. */
+    var uid: String? = null
+        private set
+
+    override fun judge(raw: Raw?): Outcome? {
+        val seen = raw?.let(::todoListOf)
+        return when {
+            raw == null -> Outcome.CHANGED
+            // Non prende più voci nuove.
+            seen == null -> Outcome.NOT_ALLOWED
+            seen.title != title -> Outcome.CHANGED
+            note.needs and seen.keeps != note.needs -> Outcome.NOT_ALLOWED
+            raw.out -> Outcome.UNAVAILABLE
+            else -> {
+                removable = seen.removable
+                null
+            }
+        }
+    }
+
+    override fun before(items: List<Item>): Message {
+        known = items.mapNotNullTo(HashSet()) { it.uid }
+        return service("add_item", note.data())
+    }
+
+    /** Le voci che non c'erano, col testo di questa: di solito una, la sua. */
+    private fun arrived(items: List<Item>) =
+        items.filter { it.uid != null && it.uid !in known && it.summary?.let(::line) == note.text }
+
+    override fun settle(items: List<Item>) {
+        val arrived = arrived(items)
+        if (arrived.isEmpty()) return
+        outcome = Outcome.DONE
+        uid = arrived.singleOrNull()?.uid?.takeIf { removable }
+    }
+
+    // È stata vista, anche se la risposta non è arrivata, o era un no: è scritta, ma non si sa quale sia.
+    override fun lastly(): Outcome? = Outcome.DONE.takeIf { latest?.let(::arrived)?.isNotEmpty() == true }
+
+    override fun refused(code: String?): Outcome = when (code) {
+        // Home Assistant ha guardato la domanda prima di darla all'elenco.
+        "unauthorized", "service_validation_error", "invalid_format" -> Outcome.NOT_ALLOWED
+        // Il servizio non c'è: gli elenchi non sono pronti.
+        "not_found" -> Outcome.UNAVAILABLE
+        // Un errore dell'elenco, o uno che non si aspettava: può averla scritta lo stesso, prima di sbagliare.
+        else -> Outcome.SENT
+    }
+}
+
+/**
+ * Toglie dall'elenco [list] la voce [uid], quella che si è scritta: prima rilegge le voci, e se non è lì com'era, col testo
+ * di impronta [same] e ancora da fare, o se cercandola Home Assistant ne troverebbe un'altra, non si toglie niente.
+ */
+internal class Erasing(token: String, list: String, private val uid: String, private val same: String, may: () -> Outcome?) :
+    Listed(token, list, may) {
+
+    override fun judge(raw: Raw?): Outcome? = when {
+        raw == null -> Outcome.CHANGED
+        todoListOf(raw)?.removable != true -> Outcome.NOT_ALLOWED
+        raw.out -> Outcome.UNAVAILABLE
+        else -> null
+    }
+
+    override fun before(items: List<Item>): Message? {
+        // todo.remove_item toglie la prima voce che ha quell'uid o quel testo: dev'essere lei.
+        val found = items.firstOrNull { it.uid == uid || it.summary == uid }
+        val intact = found != null && found.uid == uid && items.count { it.uid == uid } == 1 &&
+            found.status == "needs_action" && found.summary?.let { same(list, it) } == same
+        if (!intact) {
+            outcome = Outcome.CHANGED
+            return null
+        }
+        return service("remove_item", mapOf("item" to uid))
+    }
+
+    override fun settle(items: List<Item>) {
+        if (items.none { it.uid == uid }) outcome = Outcome.DONE
+    }
+
+    override fun lastly(): Outcome? = Outcome.DONE.takeIf { latest?.none { it.uid == uid } == true }
+
+    override fun refused(code: String?): Outcome = when (code) {
+        // Non l'ha trovata: qualcuno l'ha già tolta o cambiata.
+        "service_validation_error" -> Outcome.CHANGED
+        "unauthorized", "invalid_format" -> Outcome.NOT_ALLOWED
+        "not_found" -> Outcome.UNAVAILABLE
+        else -> Outcome.SENT
     }
 }
