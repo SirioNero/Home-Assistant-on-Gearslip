@@ -100,7 +100,8 @@ class NotesTest {
         assertArrayEquals(arrayOf("todo.casa", "todo.rotto", "todo.spesa"), answer["ids"] as Array<*>)
         assertArrayEquals(arrayOf("Casa", "Rotto", "Spesa"), answer["titles"] as Array<*>)
         assertArrayEquals(intArrayOf(Keeps.DESCRIPTION + Keeps.DAY, 0, 0), answer["keeps"] as IntArray)
-        assertEquals(setOf("result", "ids", "titles", "keeps"), answer.keys)
+        assertEquals(LINE, answer["longest"])
+        assertEquals(setOf("result", "ids", "titles", "keeps", "longest"), answer.keys)
         // Si guardano solo gli elenchi, e delle voci niente.
         val asked = home.heard("subscribe_entities").single()
         assertEquals(mapOf("domains" to listOf("todo")), asked["include"])

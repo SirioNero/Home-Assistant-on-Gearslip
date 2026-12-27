@@ -88,6 +88,17 @@ class ListsTest {
         assertNotNull(noteOf("x", null, null, null))
         assertNotNull(noteOf("  " + "x".repeat(LINE) + "  ", null, null, null))
         assertNull(noteOf("x".repeat(LINE + 1), null, null, null))
+        assertNull("solo quello che non si vede", noteOf("\u0007\u0000", null, null, null))
+    }
+
+    @Test
+    fun `le lunghezze si contano su quello che è arrivato, come le conta myGlass`() {
+        // In NFC questa lettera diventa due: la voce si allunga, ma myGlass l'aveva contata giusta.
+        val grows = noteOf("\u0958".repeat(LINE), null, null, null)!!
+        assertEquals(2 * LINE, grows.text.length)
+        assertNotNull("gli spazi in mezzo si stringono dopo", noteOf("a" + " ".repeat(LINE - 2) + "b", null, null, null))
+        assertNull(noteOf("a" + " ".repeat(LINE - 1) + "b", null, null, null))
+        assertNotNull(noteOf("latte", "\u0958".repeat(DESCRIPTION), null, null))
     }
 
     @Test

@@ -461,6 +461,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
             "ids" to lists.map { it.id }.toTypedArray(),
             "titles" to lists.map { it.title }.toTypedArray(),
             "keeps" to lists.map { it.keeps }.toIntArray(),
+            // Quanto può essere lunga una voce: myGlass lo dice prima di mandarla.
+            "longest" to LINE,
         )
     }
 

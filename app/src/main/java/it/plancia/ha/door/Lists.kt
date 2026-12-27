@@ -82,11 +82,12 @@ class Note(val text: String, val description: String?, val day: String?, val due
 /**
  * La voce che myGlass ha mandato, se è come vuole il patto: un testo da 1 a [LINE] caratteri, una descrizione fino a
  * [DESCRIPTION], un giorno ("2026-12-28") o un'ora in millisecondi dal 1970, non tutti e due. Null se no: niente parte.
+ * Le lunghezze si contano su quello che è arrivato, senza gli spazi intorno, come le conta myGlass prima di mandarlo.
  */
 fun noteOf(text: String?, description: String?, day: String?, due: Any?): Note? {
-    val line = line(text ?: return null).takeIf { it.length in 1..LINE } ?: return null
+    if (text == null || text.trim().length !in 1..LINE || description != null && description.trim().length > DESCRIPTION) return null
+    val line = line(text).ifEmpty { return null }
     val more = description?.let { Normalizer.normalize(it, Normalizer.Form.NFC).replace(CONTROLS, "").trim() }?.ifEmpty { null }
-    if (more != null && more.length > DESCRIPTION) return null
     val date = day?.let { dayOf(it) ?: return null }
     val time = due?.let { timeOf(it) ?: return null }
     if (date != null && time != null) return null
