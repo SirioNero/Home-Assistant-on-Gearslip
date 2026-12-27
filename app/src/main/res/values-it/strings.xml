@@ -61,7 +61,7 @@
     <string name="door_note_sent">mandata, ma non vista nell’elenco</string>
     <string name="door_undo_sent">chiesto di toglierla, ma non visto</string>
     <string name="door_list_changed">quell’elenco era cambiato, non è partito niente</string>
-    <string name="door_note_changed">nell’elenco era cambiata, ed è rimasta</string>
+    <string name="door_note_changed">nell’elenco era cambiata: non è stata tolta</string>
     <string name="door_list_unavailable">quell’elenco non è disponibile</string>
     <string name="door_note_refused">quell’elenco non la prende</string>
     <string name="door_late">troppo tardi per toglierla</string>

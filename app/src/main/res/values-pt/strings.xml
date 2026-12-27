@@ -61,7 +61,7 @@
     <string name="door_note_sent">enviado, não visto na lista</string>
     <string name="door_undo_sent">pedido para retirar, não visto</string>
     <string name="door_list_changed">essa lista tinha mudado, nada foi enviado</string>
-    <string name="door_note_changed">tinha mudado na lista, e ficou</string>
+    <string name="door_note_changed">tinha mudado na lista: não foi retirado</string>
     <string name="door_list_unavailable">essa lista não está disponível</string>
     <string name="door_note_refused">essa lista não o aceita</string>
     <string name="door_late">tarde demais para retirar</string>

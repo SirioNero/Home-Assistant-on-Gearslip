@@ -63,7 +63,7 @@
     <string name="door_note_sent">отправлена, но не видна в списке</string>
     <string name="door_undo_sent">запрошено удаление, не подтверждено</string>
     <string name="door_list_changed">список изменился, ничего не отправлено</string>
-    <string name="door_note_changed">запись в списке изменилась и осталась</string>
+    <string name="door_note_changed">запись в списке изменилась: не убрана</string>
     <string name="door_list_unavailable">список недоступен</string>
     <string name="door_note_refused">список её не принимает</string>
     <string name="door_late">слишком поздно, чтобы убрать</string>

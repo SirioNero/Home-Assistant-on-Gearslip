@@ -61,7 +61,7 @@
     <string name="door_note_sent">gesendet, nicht in der Liste gesehen</string>
     <string name="door_undo_sent">Zurücknehmen angefragt, nicht gesehen</string>
     <string name="door_list_changed">die Liste hatte sich geändert, nichts wurde gesendet</string>
-    <string name="door_note_changed">der Eintrag hatte sich in der Liste geändert und bleibt</string>
+    <string name="door_note_changed">der Eintrag hatte sich in der Liste geändert: nicht zurückgenommen</string>
     <string name="door_list_unavailable">die Liste ist nicht verfügbar</string>
     <string name="door_note_refused">die Liste nimmt ihn nicht an</string>
     <string name="door_late">zu spät zum Zurücknehmen</string>

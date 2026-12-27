@@ -60,7 +60,7 @@
     <string name="door_note_sent">已发送，未在清单中看到</string>
     <string name="door_undo_sent">已请求撤回，未看到结果</string>
     <string name="door_list_changed">该清单已变化，没有发送任何内容</string>
-    <string name="door_note_changed">条目在清单中已变化，已保留</string>
+    <string name="door_note_changed">条目在清单中已变化：未撤回</string>
     <string name="door_list_unavailable">该清单不可用</string>
     <string name="door_note_refused">该清单不接受此条目</string>
     <string name="door_late">已过撤回时限</string>

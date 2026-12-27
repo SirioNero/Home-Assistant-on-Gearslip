@@ -61,7 +61,7 @@
     <string name="door_note_sent">στάλθηκε, δεν φάνηκε στη λίστα</string>
     <string name="door_undo_sent">ζητήθηκε αφαίρεση, δεν φάνηκε</string>
     <string name="door_list_changed">η λίστα είχε αλλάξει, δεν στάλθηκε τίποτα</string>
-    <string name="door_note_changed">είχε αλλάξει στη λίστα και έμεινε</string>
+    <string name="door_note_changed">είχε αλλάξει στη λίστα: δεν αφαιρέθηκε</string>
     <string name="door_list_unavailable">η λίστα δεν είναι διαθέσιμη</string>
     <string name="door_note_refused">η λίστα δεν τη δέχεται</string>
     <string name="door_late">πολύ αργά για αφαίρεση</string>

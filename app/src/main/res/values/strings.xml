@@ -65,7 +65,7 @@
     <string name="door_note_sent">sent, not seen in the list</string>
     <string name="door_undo_sent">asked to take it back, not seen</string>
     <string name="door_list_changed">that list had changed, nothing was sent</string>
-    <string name="door_note_changed">it had changed in the list, and stays</string>
+    <string name="door_note_changed">it had changed in the list: not taken back</string>
     <string name="door_list_unavailable">that list is not available</string>
     <string name="door_note_refused">that list does not take it</string>
     <string name="door_late">too late to take it back</string>
