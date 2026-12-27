@@ -52,6 +52,18 @@
     <string name="door_no_answer">家中没有响应</string>
     <string name="door_refused">Home Assistant 拒绝了令牌：请创建新的令牌并保存</string>
     <string name="door_not_from_here">此处不可控制</string>
+    <string name="door_lists">myGlass 可以写入你的清单</string>
+    <string name="door_lists_help">开启后，你在 myGlass 搜索中输入的内容，只有在你点按写着该清单名称的那一行时，才会写入你在 Home Assistant 中的某个清单（待办或购物）：只写一次，不写别的。只显示能添加新条目的清单。Plancia 不保留你所写内容的副本；为了撤销，它只在一分钟内记住是哪一个条目。添加条目时启动的自动化也会因此启动。适用于 myGlass 0.9 及更高版本。</string>
+    <string name="door_last_note">上次条目（%1$s）：%2$s</string>
+    <string name="door_written">已写入</string>
+    <string name="door_taken_back">已撤回</string>
+    <string name="door_note_sent">已发送，未在清单中看到</string>
+    <string name="door_undo_sent">已请求撤回，未看到结果</string>
+    <string name="door_list_changed">该清单已变化，没有发送任何内容</string>
+    <string name="door_note_changed">条目在清单中已变化，已保留</string>
+    <string name="door_list_unavailable">该清单不可用</string>
+    <string name="door_note_refused">该清单不接受此条目</string>
+    <string name="door_late">已过撤回时限</string>
     <plurals name="door_found">
         <item quantity="other">找到 %1$d 个设备</item>
     </plurals>

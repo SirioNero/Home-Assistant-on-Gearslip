@@ -15,7 +15,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 
 /**
- * La parte della schermata che apre la porta a myGlass: quattro interruttori, e com'è andata l'ultima volta. Si vede solo se
+ * La parte della schermata che apre la porta a myGlass: cinque interruttori, e com'è andata l'ultima volta. Si vede solo se
  * su questo telefono c'è myGlass con la sua firma. Legge le cose di casa quando si accende un interruttore che serve per
  * leggerle, e dopo un Salva: mai solo perché la schermata si apre.
  */
@@ -30,6 +30,8 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
     private val plainHelp = activity.findViewById<View>(R.id.door_plain_help)
     private val where = activity.findViewById<Switch>(R.id.door_where)
     private val whereHelp = activity.findViewById<View>(R.id.door_where_help)
+    private val lists = activity.findViewById<Switch>(R.id.door_lists)
+    private val listsHelp = activity.findViewById<View>(R.id.door_lists_help)
     private val status = activity.findViewById<TextView>(R.id.door_status)
 
     /** Le letture di cui si aspetta l'esito. */
@@ -52,6 +54,11 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         where.onMoved({ it.where }) { on ->
             house.setWhere(on)
             if (on) read() else show()
+        }
+        // Gli elenchi myGlass li chiede quando servono: non c'è niente da leggere.
+        lists.onMoved({ it.writes }) { on ->
+            house.setWrites(on)
+            show()
         }
     }
 
@@ -87,10 +94,11 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         more.isChecked = report.more
         plain.isChecked = report.plain
         where.isChecked = report.where
+        lists.isChecked = report.writes
         plain.visible = report.onlyHttp
         plainHelp.visible = report.onlyHttp
         // Da soli gli altri non aprono niente.
-        for (view in listOf(more, moreHelp, plain, plainHelp, where, whereHelp)) {
+        for (view in listOf(more, moreHelp, plain, plainHelp, where, whereHelp, lists, listsHelp)) {
             view.isEnabled = report.on
             view.alpha = if (report.on) 1f else 0.5f
         }
@@ -98,6 +106,8 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
             advice(report),
             report.read?.let { text(R.string.door_last_read, time(it.at), result(it)) } ?: text(R.string.door_never_read),
             report.act?.let { text(R.string.door_last_act, time(it.at), result(it)) } ?: text(R.string.door_never_act),
+            // Chi non scrive negli elenchi non ha una riga in più.
+            report.note?.let { text(R.string.door_last_note, time(it.at), noted(it)) },
         ).joinToString("\n")
         // Riscritto uguale, TalkBack lo rileggerebbe.
         if (status.text.toString() != lines) status.text = lines
@@ -124,6 +134,20 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         Outcome.NO_ANSWER -> text(R.string.door_no_answer)
         Outcome.REFUSED -> text(R.string.door_refused)
         Outcome.NOT_ALLOWED, Outcome.BUSY, Outcome.NOT_SET_UP, Outcome.OFF, Outcome.LATE -> text(R.string.door_not_allowed)
+    }
+
+    /** Com'è andata l'ultima voce, scritta o da togliere ([TAKEN_BACK]): quello che non è dell'elenco, come per un comando. */
+    private fun noted(mark: Mark): String {
+        val back = mark.count == TAKEN_BACK
+        return when (mark.outcome) {
+            Outcome.DONE -> text(if (back) R.string.door_taken_back else R.string.door_written)
+            Outcome.SENT -> text(if (back) R.string.door_undo_sent else R.string.door_note_sent)
+            Outcome.CHANGED -> text(if (back) R.string.door_note_changed else R.string.door_list_changed)
+            Outcome.UNAVAILABLE -> text(R.string.door_list_unavailable)
+            Outcome.NOT_ALLOWED -> text(R.string.door_note_refused)
+            Outcome.LATE -> text(R.string.door_late)
+            else -> result(mark)
+        }
     }
 
     private fun text(id: Int, vararg values: Any): String = activity.getString(id, *values)
