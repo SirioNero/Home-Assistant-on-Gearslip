@@ -330,6 +330,26 @@ class NotesTest {
     }
 
     @Test
+    fun `se la linea non prende la voce, non è partito niente`() {
+        ready()
+        home.deaf += "todo/item/subscribe"
+        thread {
+            waitFor { home.heard("todo/item/subscribe").isNotEmpty() }
+            // Le voci di prima arrivano quando la linea non prende più niente: add_item non parte.
+            val line = phone.lines.last()
+            line.cut = true
+            home.deaf.clear()
+            line.push(home.answer(home.heard("todo/item/subscribe").first()))
+        }
+        assertEquals(mapOf("result" to "no_answer"), note("latte"))
+        assertTrue(home.services.isEmpty())
+        assertEquals(listOf("pane"), summaries())
+        phone.ahead += 1_100
+        assertEquals("si può riprovare", "done", result(note("latte")))
+        assertEquals(listOf("pane", "latte"), summaries())
+    }
+
+    @Test
     fun `gli interruttori si guardano quando si decide`() {
         ready()
         fun whileConnecting(change: () -> Unit): Map<String, Any?> {
@@ -477,6 +497,32 @@ class NotesTest {
         phone.ahead += 1_100
         home.onTodo = { list -> home.items.getValue(list).removeAt(home.items.getValue(list).lastIndex) }
         assertEquals("non c'è dopo: non si sa", mapOf("result" to "sent"), note("uova"))
+    }
+
+    @Test
+    fun `Home Assistant di novembre 2023, se dopo il sì la linea non prende più niente, forse è scritta`() {
+        home.oldTodo = true
+        ready()
+        // Home Assistant dice sì ad add_item, e la domanda delle voci di dopo non parte.
+        home.onTodo = { phone.lines.last().cut = true }
+        assertEquals(mapOf("result" to "sent"), note("latte"))
+        home.onTodo = null
+        assertEquals(listOf("pane", "latte"), summaries())
+        phone.ahead += 1_100
+        assertEquals("un secondo tocco non la scrive due volte", mapOf("result" to "busy"), note("latte"))
+        assertEquals(listOf("pane", "latte"), summaries())
+    }
+
+    @Test
+    fun `Home Assistant di novembre 2023, se dopo il sì a toglierla la linea non prende più niente, non la si toglie due volte`() {
+        home.oldTodo = true
+        ready()
+        val undo = note("latte")["undo"] as String
+        home.onTodo = { phone.lines.last().cut = true }
+        assertEquals(mapOf("result" to "sent"), house.unnote(undo))
+        home.onTodo = null
+        assertEquals(listOf("pane"), summaries())
+        assertEquals(mapOf("result" to "late"), house.unnote(undo))
     }
 
     // Il log, e i file.

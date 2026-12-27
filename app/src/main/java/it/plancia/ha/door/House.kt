@@ -395,8 +395,11 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         var sent = false
         while (!talk.over) {
             val message = withTimeoutOrNull(end - phone.uptime()) { line.next() } ?: break
-            // Se il comando non è partito la connessione era già chiusa: casa non risponde, e niente è successo.
-            if (!talk.hear(message, phone.time()).all(line::say)) return Outcome.NO_ANSWER
+            // Se il comando non è partito la connessione era già chiusa: casa non risponde, e niente è successo. Se è partito in
+            // un giro di prima, si è chiusa dopo: si sa quello che si è visto fin lì, e se no forse è arrivato.
+            if (!talk.hear(message, phone.time()).all(line::say)) {
+                return if (sent) talk.outcome ?: talk.lastly() ?: Outcome.SENT else Outcome.NO_ANSWER
+            }
             if (talk.sent && !sent) {
                 sent = true
                 end = minOf(until, phone.uptime() + patience)
