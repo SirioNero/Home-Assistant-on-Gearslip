@@ -65,6 +65,8 @@ class NotesTest {
         assertEquals(mapOf("result" to "not_allowed"), note("latte"))
         assertEquals(mapOf("result" to "not_allowed"), house.unnote("x"))
         assertTrue(phone.dialed.isEmpty())
+        assertNull("con l'interruttore spento non è andata in nessun modo", house.report().note)
+        assertTrue(phone.log.isEmpty())
         house.setWrites(true)
         assertEquals("on", house.hello()["notes"])
         assertTrue(house.report().writes)

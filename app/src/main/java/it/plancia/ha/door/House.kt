@@ -483,10 +483,10 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     fun note(list: String?, title: Any?, text: Any?, description: Any?, day: Any?, due: Any?): Map<String, Any?> {
         val turn = shelf.turn
         val account = phone.account()
-        val shut = shut(account)
-        val written = if (shut != null) Written(shut) else note(account, list, title, text, description, day, due)
-        // Il testo e l'elenco nel log non vanno: solo com'è andata.
-        if (shut == null && written.outcome != Outcome.BUSY && turn == shelf.turn) {
+        val blocked = unwritable(account)
+        val written = if (blocked != null) Written(blocked) else note(account, list, title, text, description, day, due)
+        // Il testo e l'elenco nel log non vanno: solo com'è andata. Con un interruttore spento non è andata in nessun modo.
+        if (blocked == null && written.outcome != Outcome.BUSY && turn == shelf.turn) {
             shelf.note { it.copy(note = Mark(phone.time(), written.outcome)) }
             phone.log("myGlass, voce: ${written.outcome.code}")
         }
@@ -494,7 +494,6 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     }
 
     private fun note(account: Account, list: String?, title: Any?, text: Any?, description: Any?, day: Any?, due: Any?): Written {
-        if (!writes) return Written(Outcome.NOT_ALLOWED)
         val note = if (text is String && description is String? && day is String?) noteOf(text, description, day, due) else null
         if (note == null) return Written(Outcome.NOT_ALLOWED)
         // Un elenco che non può esserci, o una riga senza il suo nome: è cambiato qualcosa, e non ci si collega nemmeno.
@@ -531,9 +530,9 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     fun unnote(undo: String?): Map<String, Any?> {
         val turn = shelf.turn
         val account = phone.account()
-        val shut = shut(account)
-        val outcome = shut ?: unnote(account, undo)
-        if (shut == null && outcome != Outcome.BUSY && turn == shelf.turn) {
+        val blocked = unwritable(account)
+        val outcome = blocked ?: unnote(account, undo)
+        if (blocked == null && outcome != Outcome.BUSY && turn == shelf.turn) {
             shelf.note { it.copy(note = Mark(phone.time(), outcome, TAKEN_BACK)) }
             phone.log("myGlass, voce tolta: ${outcome.code}")
         }
@@ -541,7 +540,7 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
     }
 
     private fun unnote(account: Account, undo: String?): Outcome {
-        if (!writes || undo == null) return Outcome.NOT_ALLOWED
+        if (undo == null) return Outcome.NOT_ALLOWED
         val written = recent.find(undo, owner(account), phone.uptime()) ?: return Outcome.LATE
         if (!acting.compareAndSet(false, true)) return Outcome.BUSY
         return try {

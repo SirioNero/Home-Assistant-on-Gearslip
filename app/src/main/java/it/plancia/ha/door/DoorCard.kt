@@ -144,7 +144,7 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
             Outcome.SENT -> text(if (back) R.string.door_undo_sent else R.string.door_note_sent)
             Outcome.CHANGED -> text(if (back) R.string.door_note_changed else R.string.door_list_changed)
             Outcome.UNAVAILABLE -> text(R.string.door_list_unavailable)
-            Outcome.NOT_ALLOWED -> text(R.string.door_note_refused)
+            Outcome.NOT_ALLOWED -> text(if (back) R.string.door_not_allowed else R.string.door_note_refused)
             Outcome.LATE -> text(R.string.door_late)
             else -> result(mark)
         }
