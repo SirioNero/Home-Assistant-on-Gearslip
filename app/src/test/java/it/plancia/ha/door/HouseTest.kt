@@ -55,13 +55,16 @@ class HouseTest {
     @Test
     fun `finché non la si accende la porta non dà niente e non si collega`() {
         light()
-        assertEquals(mapOf("version" to 1, "what" to "home", "state" to "off", "count" to 0, "stamp" to 0L), house.hello())
+        assertEquals(mapOf("version" to 1, "what" to "home", "state" to "off", "count" to 0, "stamp" to 0L, "where" to 0), house.hello())
         assertEquals(Outcome.OFF, house.refresh())
         assertEquals(mapOf("result" to "off"), house.act("light.cucina", "on"))
+        assertEquals("off", house.lights("a", "on")["result"])
         assertTrue(house.rows().isEmpty())
         house.setMore(true)
         house.setPlain(true)
-        assertEquals("gli altri due da soli non aprono niente", "off", hello("state"))
+        house.setWhere(true)
+        assertEquals("gli altri da soli non aprono niente", "off", hello("state"))
+        assertEquals(0, hello("where"))
         assertEquals(Outcome.OFF, house.refresh(now = true))
         assertTrue(phone.dialed.isEmpty())
     }
@@ -168,8 +171,11 @@ class HouseTest {
             assertEquals(0, row["opens"])
             assertTrue(row["at"] as Long in before..phone.time())
         }
-        fun cells(id: String) = row(id).run { COLUMNS.dropLast(2).map(::get) }
+        fun cells(id: String) = row(id).run { COLUMNS.take(10).map(::get) }
         assertEquals(listOf("light.cucina", "Luce cucina", "Cucina", "Lampada", "light", "off", null, null, null, "on"), cells("light.cucina"))
+        // La stanza è quella del dispositivo, col suo numero di Home Assistant; Plancia non ha una pagina per lei.
+        assertEquals(listOf("Cucina", "a", 0, null, null), row("light.cucina").run { listOf(get("room"), get("room_id"), get("room_opens"), get("level"), get("detail")) })
+        assertEquals(listOf(null, null, null), row("sensor.t").run { listOf(get("room"), get("room_id"), get("room_opens")) })
         assertEquals(listOf("sensor.t", "Temperatura", null, null, "sensor", null, 21.5, "°C", null, null), cells("sensor.t"))
         assertEquals(listOf("switch.cancello", "Cancello", null, null, "switch", "on", null, null, "non si comanda da qui", null), cells("switch.cancello"))
         assertEquals(listOf("lock.x", "Porta", null, null, "lock", "jammed", null, null, null, null), cells("lock.x"))
@@ -422,7 +428,7 @@ class HouseTest {
                 home.states[case.id] = home.states[case.id]!!.copy(state = case.state)
             }
         }
-        assertEquals("ci sono tutti i verbi", Verb.entries.map { it.code }.toSet(), table.map { it.verb }.toSet())
+        assertEquals("ci sono tutti i verbi dei tasti: la barra ha le sue prove, sotto", Verb.entries.map { it.code }.toSet() - "level", table.map { it.verb }.toSet())
     }
 
     @Test
@@ -556,7 +562,7 @@ class HouseTest {
         assertEquals("done", reply["result"])
         assertEquals("on", reply["state"])
         assertEquals("off", reply["verb"])
-        assertEquals(setOf("result", "state", "number", "unit", "value", "verb", "at"), reply.keys)
+        assertEquals(setOf("result", "state", "number", "unit", "value", "verb", "level", "detail", "at"), reply.keys)
         assertTrue(home.services.isEmpty())
         assertEquals("la copia lo sa", "on", row("light.cucina")["state"])
         house = open()
@@ -586,7 +592,7 @@ class HouseTest {
         assertNull(row("light.rotta")["verb"])
         assertEquals("unavailable", act("light.rotta", "on"))
         assertTrue(home.services.isEmpty())
-        home.service = { _, _ -> emptyList() }
+        home.service = { _, _, _ -> emptyList() }
         house = open(Times(watch = 80))
         val start = phone.uptime()
         val reply = house.act("light.cucina", "on")
@@ -603,7 +609,7 @@ class HouseTest {
         house.setOn(true)
         house.setMore(true)
         house.refresh()
-        fun cells(id: String) = row(id).run { COLUMNS.dropLast(2).map(::get) }
+        fun cells(id: String) = row(id).run { COLUMNS.take(10).map(::get) }
         assertEquals(listOf("scene.sera", "Sera", null, null, "scene", null, null, null, null, "run"), cells("scene.sera"))
         assertEquals(listOf("input_button.buonanotte", "Buonanotte", null, null, "button", null, null, null, null, "press"), cells("input_button.buonanotte"))
         assertEquals("done", act("scene.sera", "run"))
@@ -618,10 +624,10 @@ class HouseTest {
         house.setOn(true)
         house.refresh()
         // Dopo il comando: è partito, e non si sa.
-        home.service = { _, _ -> phone.lines.last().drop(); emptyList() }
+        home.service = { _, _, _ -> phone.lines.last().drop(); emptyList() }
         assertEquals("sent", act("light.cucina", "on"))
         // Prima di sapere com'è, o proprio mentre lo si manda: non è partito niente.
-        home.service = { _, _ -> error("non deve arrivare") }
+        home.service = { _, _, _ -> error("non deve arrivare") }
         home.deaf += "subscribe_entities"
         for ((asked, end) in listOf<Pair<Int, (FakeLine) -> Unit>>(
             3 to { it.drop() },
@@ -646,7 +652,7 @@ class HouseTest {
         house.refresh()
         val holding = CountDownLatch(1)
         val free = CountDownLatch(1)
-        home.service = { raw, _ ->
+        home.service = { raw, _, _ ->
             holding.countDown()
             free.await(10, TimeUnit.SECONDS)
             listOf(raw.copy(state = "on"))
@@ -902,18 +908,240 @@ class HouseTest {
         assertTrue(at(none) { read(Outcome.NO_ANSWER) } in 90..450)
     }
 
+    // Le barre, le stanze e le persone.
+
+    private fun bytesOf(value: Double): List<Byte> = java.nio.ByteBuffer.allocate(8).putDouble(value).array().toList()
+
+    @Test
+    fun `una barra si regola col numero, e solo dove la cosa lo sa fare`() {
+        home.area("a", "Cucina")
+        home.add("light.isola", "Isola", "off", area = "a", attributes = mapOf("supported_color_modes" to listOf("brightness")))
+        home.add("light.pensile", "Pensile", "off", area = "a", attributes = mapOf("supported_color_modes" to listOf("onoff")))
+        home.add("media_player.radio", "Radio", "playing", features = 1 or 4 or 16384, area = "a",
+            attributes = mapOf("volume_level" to 0.3, "media_title" to "Maree di vetro", "media_artist" to "Banda Nebbiolina"))
+        house.setOn(true)
+        house.refresh()
+        assertEquals(0, row("light.isola")["level"])
+        assertNull("una luce che non si abbassa ha solo il tasto", row("light.pensile")["level"])
+        assertEquals("on", row("light.pensile")["verb"])
+        assertEquals(30, row("media_player.radio")["level"])
+        assertEquals("Maree di vetro · Banda Nebbiolina", row("media_player.radio")["detail"])
+        val reply = house.act("light.isola", "level", 40)
+        assertEquals(listOf("done", "on", 40, "off"), listOf(reply["result"], reply["state"], reply["level"], reply["verb"]))
+        assertEquals("media_player.volume_set media_player.radio volume_level=0.55", house.act("media_player.radio", "level", 55).let { home.services.last() })
+        phone.ahead += 1_000
+        assertEquals("a 0 si spegne", "done", house.act("light.isola", "level", 0)["result"])
+        assertEquals(
+            listOf("light.turn_on light.isola brightness_pct=40", "media_player.volume_set media_player.radio volume_level=0.55", "light.turn_off light.isola"),
+            home.services,
+        )
+        assertEquals("la copia lo sa", 0, row("light.isola")["level"])
+        assertEquals(55, row("media_player.radio")["level"])
+        phone.ahead += 1_000
+        assertEquals("già lì: non si manda niente", "done", house.act("media_player.radio", "level", 55)["result"])
+        // Senza barra, col numero sbagliato o di un altro tipo, o un numero con un tasto: niente.
+        val wrong = listOf("light.pensile" to 40, "light.isola" to 101, "light.isola" to -1, "light.isola" to null, "light.isola" to "40",
+            "light.isola" to 40L, "light.isola" to 40.0)
+        for ((id, level) in wrong) {
+            phone.ahead += 1_000
+            assertEquals("$id $level", "not_allowed", house.act(id, "level", level)["result"])
+        }
+        assertEquals("not_allowed", house.act("light.isola", "on", 40)["result"])
+        assertEquals(3, home.services.size)
+    }
+
+    @Test
+    fun `le luci di una stanza, con un comando solo`() {
+        home.area("a", "Cucina")
+        home.area("b", "Sala")
+        home.add("light.isola", "Isola", "off", area = "a", attributes = mapOf("supported_color_modes" to listOf("brightness")))
+        home.add("light.pensile", "Pensile", "on", area = "a", attributes = mapOf("supported_color_modes" to listOf("onoff")))
+        home.add("light.rotta", "Rotta", "unavailable", area = "a")
+        home.add("light.sala", "Sala", "off", area = "b")
+        home.add("switch.cucina", "Presa cucina", "off", area = "a")
+        // Sul dispositivo che apre il garage, anche se è nella stessa stanza: mai.
+        home.device("g", "Apriporta", area = "a")
+        home.add("cover.garage", "Garage", "closed", "garage", device = "g")
+        home.add("light.apriporta", "Luce apriporta", "off", device = "g")
+        house.setOn(true)
+        house.setMore(true)
+        house.refresh()
+        assertEquals(listOf("Cucina", "a"), row("light.isola").run { listOf(get("room"), get("room_id")) })
+        fun targets() = home.heard("call_service").last().let { call -> ((call["target"] as Map<*, *>)["entity_id"] as List<*>).toSet() }
+        val on = house.lights("a", "on")
+        assertEquals("done", on["result"])
+        assertTrue(on["at"] as Long in phone.time() - 1_000..phone.time())
+        assertEquals("una chiamata sola, per quella che non era già accesa", listOf("light.turn_on light.isola"), home.services)
+        phone.ahead += 1_000
+        assertEquals("done", house.lights("a", "level", 30)["result"])
+        assertEquals("quella che si abbassa va a quel punto, quella che non si abbassa è già accesa", "light.turn_on light.isola brightness_pct=30", home.services.last())
+        phone.ahead += 1_000
+        assertEquals("done", house.lights("a", "off")["result"])
+        assertEquals(setOf("light.isola", "light.pensile"), targets())
+        assertEquals(3, home.services.size)
+        assertEquals("la copia lo sa", listOf("off", "off", 0), listOf(row("light.isola")["state"], row("light.pensile")["state"], row("light.isola")["level"]))
+        assertEquals(listOf("off", "off", "off"), listOf(row("light.sala")["state"], row("switch.cucina")["state"], row("light.apriporta")["state"]))
+        phone.ahead += 1_000
+        assertEquals("già spente: niente da mandare", "done", house.lights("a", "off")["result"])
+        phone.ahead += 1_000
+        assertEquals("done", house.lights("a", "level", 0)["result"])
+        assertEquals(3, home.services.size)
+        // Una stanza senza luci, una le cui luci non si comandano, verbi e numeri che non vanno.
+        home.area("c", "Cantina")
+        home.add("light.cantina", "Cantina", "unavailable", area = "c")
+        house.refresh(now = true)
+        phone.ahead += 1_000
+        assertEquals("changed", house.lights("z", "on")["result"])
+        assertEquals("not_allowed", house.lights("c", "on")["result"])
+        for ((verb, level) in listOf("play" to null, "level" to null, "level" to 101, "on" to 30, "toggle" to null, null to null)) {
+            phone.ahead += 1_000
+            assertEquals("$verb $level", "not_allowed", house.lights("a", verb, level)["result"])
+        }
+        assertEquals(3, home.services.size)
+        house.setOn(false)
+        assertEquals("off", house.lights("a", "on")["result"])
+    }
+
+    @Test
+    fun `una luce spostata in un'altra stanza non si accende con quella di prima`() {
+        home.area("a", "Cucina")
+        home.area("b", "Sala")
+        home.add("light.isola", "Isola", "off", area = "a")
+        home.add("light.pensile", "Pensile", "off", area = "a")
+        house.setOn(true)
+        house.refresh()
+        home.entities.replaceAll { if (it["ei"] == "light.pensile") it + ("ai" to "b") else it }
+        // Dopo un minuto i registri si rileggono: la luce è già nell'altra stanza.
+        phone.ahead += 61_000
+        assertEquals("done", house.lights("a", "on")["result"])
+        assertEquals(listOf("light.turn_on light.isola"), home.services)
+        assertEquals("b", row("light.pensile")["room_id"])
+        assertEquals("la copia lo sa", "Sala", row("light.pensile")["room"])
+        // Un comando dopo l'altro non li rilegge ogni volta.
+        phone.ahead += 1_000
+        house.lights("a", "off")
+        assertEquals(2, home.heard("config/area_registry/list").size)
+    }
+
+    @Test
+    fun `chi vive in casa si vede, e non si comanda`() {
+        home.area("a", "Cucina")
+        home.add("person.ginevra", "Ginevra", "Palestra", area = "a")
+        home.add("person.ottavio", "Ottavio", "home")
+        house.setOn(true)
+        house.setMore(true)
+        house.refresh()
+        // Con l'interruttore apposta spento, di una persona va solo il nome.
+        assertEquals(0, hello("where"))
+        assertEquals(listOf("Ginevra", "person", null, null, null, null), row("person.ginevra").run { listOf(get("title"), get("kind"), get("place"), get("state"), get("value"), get("since")) })
+        assertNull(row("person.ottavio")["state"])
+        val stamp = hello("stamp")
+        house.setWhere(true)
+        assertEquals(1, hello("where"))
+        assertNotEquals("myGlass sa che deve rileggere", stamp, hello("stamp"))
+        val ginevra = row("person.ginevra")
+        assertEquals(listOf("person", "away", "Palestra", null, null, null), ginevra.run { listOf(get("kind"), get("state"), get("value"), get("verb"), get("level"), get("room")) })
+        assertEquals("da quando è lì", 1_500L, ginevra["since"])
+        assertEquals("home", row("person.ottavio")["state"])
+        assertEquals("not_allowed", act("person.ginevra", "on"))
+        phone.ahead += 1_000
+        assertEquals("e la risposta non dice com'è", mapOf("result" to "not_allowed"), house.act("person.ginevra", "level", 10))
+        assertTrue(home.services.isEmpty())
+        // Sul disco solo se è a casa o fuori: una Plancia riaperta non sa la zona né da quando, finché non rilegge.
+        assertFalse(String(copyFile.readBytes()).contains("Palestra"))
+        house = open()
+        assertEquals(listOf("away", null, null), row("person.ginevra").run { listOf(get("state"), get("value"), get("since")) })
+        house.refresh(now = true)
+        assertEquals(listOf("away", "Palestra", 1_500L), row("person.ginevra").run { listOf(get("state"), get("value"), get("since")) })
+    }
+
+    @Test
+    fun `a una myGlass che non sa cos'è una persona chi vive in casa non va, nemmeno nel conto`() {
+        light()
+        home.add("person.ginevra", "Ginevra", "Palestra")
+        house.setOn(true)
+        house.setWhere(true)
+        house.refresh()
+        assertEquals(setOf("light.cucina", "person.ginevra"), house.rows().map { it["id"] }.toSet())
+        assertEquals(2, hello("count"))
+        // Una myGlass di prima della 0.7.0 ne farebbe una cosa qualsiasi, col nome e sotto «In casa».
+        assertEquals(listOf("light.cucina"), house.rows(people = false).map { it["id"] })
+        assertEquals(1, house.hello(people = false)["count"])
+        assertEquals("il resto è lo stesso", house.hello() - "count", house.hello(people = false) - "count")
+    }
+
+    @Test
+    fun `dov'è chi vive in casa, solo con l'interruttore apposta e mai sul disco`() {
+        home.add("person.ginevra", "Ginevra", "Palestra", attributes = mapOf("latitude" to 45.070312, "longitude" to 7.686856))
+        home.add("person.ottavio", "Ottavio", "home")
+        house.setOn(true)
+        house.refresh()
+        // Spento, dov'è non c'è.
+        assertEquals(0, hello("where"))
+        assertFalse(house.report().where)
+        assertEquals(listOf(null, null, null), row("person.ginevra").run { listOf(get("lat"), get("lon"), get("updated")) })
+        val stamp = hello("stamp")
+        house.setWhere(true)
+        assertTrue(house.report().where)
+        assertEquals("le righe dicono subito se è a casa o fuori, e dove si trova dopo una lettura", 1, hello("where"))
+        assertEquals("away", row("person.ginevra")["state"])
+        assertNull(row("person.ginevra")["lat"])
+        house.refresh(now = true)
+        assertEquals(1, hello("where"))
+        assertNotEquals("myGlass sa che deve rileggere", stamp, hello("stamp"))
+        assertEquals(listOf(45.070312, 7.686856, 1_500L), row("person.ginevra").run { listOf(get("lat"), get("lon"), get("updated")) })
+        assertNull("a casa, ma Home Assistant non dice dove", row("person.ottavio")["lat"])
+        // Sul disco mai: né nella copia né altrove, e una Plancia riaperta non lo sa finché non rilegge.
+        val files = (cache.walk() + keep.walk()).filter { it.isFile }.map { it.readBytes().toList() }.toList()
+        for (value in listOf(45.070312, 7.686856)) for (file in files) assertFalse(file.windowed(8).any { it == bytesOf(value) })
+        for (file in files) assertFalse(String(file.toByteArray()).contains("45.07"))
+        house = open()
+        assertEquals(1, hello("where"))
+        assertNull(row("person.ginevra")["lat"])
+        house.refresh(now = true)
+        assertEquals(1, hello("where"))
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        // Spento, va via anche dalla memoria, e della persona va solo il nome; riacceso, torna con la lettura dopo.
+        val before = hello("stamp")
+        house.setWhere(false)
+        assertEquals(0, hello("where"))
+        assertNotEquals(before, hello("stamp"))
+        assertEquals(listOf("Ginevra", null, null, null), row("person.ginevra").run { listOf(get("title"), get("state"), get("value"), get("lat")) })
+        house.setWhere(true)
+        assertNull(row("person.ginevra")["lat"])
+        house.refresh(now = true)
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        // Con la porta spenta e riaccesa, o dopo un Salva, nemmeno.
+        house.setOn(false)
+        house.setOn(true)
+        assertEquals(0, hello("count"))
+        house.refresh(now = true)
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        house.forget()
+        house.refresh(now = true)
+        assertEquals(45.070312, row("person.ginevra")["lat"])
+        phone.token = "un altro"
+        assertTrue(house.rows().isEmpty())
+    }
+
     // Il log, e i file.
 
     @Test
     fun `nel log e nelle note non c'è nessun nome`() {
-        val secrets = listOf("Zanzibar", "Quokka", "Xilofono", "Wombat", "ornitorinco", FakeHome.TOKEN, "chiave-sbagliata", "casa.example", "altro.example", "8123")
+        val secrets = listOf("Zanzibar", "Quokka", "Xilofono", "Wombat", "ornitorinco", FakeHome.TOKEN, "chiave-sbagliata", "casa.example",
+            "altro.example", "8123", "Gazzella", "Pozzanghera", "45.12", "7.65")
         home.area("a", "Zanzibar")
         home.device("d", "Quokka", area = "a")
         home.add("light.ornitorinco", "Xilofono", device = "d")
         home.add("switch.ornitorinco_cancello", "Wombat")
+        home.add("person.ornitorinco", "Gazzella", "Pozzanghera", attributes = mapOf("latitude" to 45.123456, "longitude" to 7.654321))
         house.setOn(true)
         house.setMore(true)
+        house.setWhere(true)
         house.refresh()
+        assertEquals(45.123456, row("person.ornitorinco")["lat"])
+        assertEquals("done", house.lights("a", "level", 30)["result"])
+        phone.ahead += 1_000
         assertEquals("done", act("light.ornitorinco", "on"))
         house.act("switch.ornitorinco_cancello", "on")
         house.act("light.mai_vista_ornitorinco", "on")
@@ -938,7 +1166,7 @@ class HouseTest {
         // Nella copia i nomi ci devono stare, gli indirizzi e la chiave no.
         val copy = String(copyFile.readBytes())
         assertTrue(copy.contains("Xilofono"))
-        for (secret in secrets.drop(5)) assertFalse(secret, copy.contains(secret))
+        for (secret in secrets.drop(5).take(5)) assertFalse(secret, copy.contains(secret))
         assertNotEquals(0, written.size)
     }
 

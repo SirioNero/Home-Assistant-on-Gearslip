@@ -30,11 +30,13 @@
     </plurals>
     <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
     <string name="door_find">myGlass puede encontrar las cosas de casa y manejar luces, ventiladores, persianas, reproductores y aspiradoras</string>
-    <string name="door_find_help">Los nombres, las habitaciones y los estados van a myGlass, que está en este teléfono y no tiene acceso a la red. Lo que para Home Assistant es una puerta, una verja, un garaje, una cerradura o una alarma allí se ve, pero no se maneja. Funciona con la próxima versión de myGlass.</string>
+    <string name="door_find_help">Los nombres, las habitaciones y los estados van a myGlass, que está en este teléfono y no llega a tu casa por la red. Lo que para Home Assistant es una puerta, una verja, un garaje, una cerradura o una alarma allí se ve, pero no se maneja. Funciona con myGlass 0.6 o posterior. Las habitaciones, con sus luces y su música, y las personas de tu casa llegan con myGlass 0.7.</string>
     <string name="door_more">También enchufes, clima, escenas, scripts y botones</string>
     <string name="door_more_help">Pueden hacer cualquier cosa que hayas programado en Home Assistant, incluso abrir una verja o quitar la alarma. En myGlass piden un segundo toque.</string>
     <string name="door_plain">También con la dirección http://</string>
     <string name="door_plain_help">Con una dirección que empieza por http:// la llave de tu casa viaja sin protección. Actívalo solo si a esa dirección se llega únicamente desde tu casa o por tu VPN.</string>
+    <string name="door_where">También dónde están las personas de tu casa</string>
+    <string name="door_where_help">Activado, myGlass recibe de cada persona de Home Assistant si está en casa o fuera, en qué zona y desde cuándo, y su posición si la hay: para mostrártelo y darte el camino con tu app de mapas. Desactivado, recibe solo los nombres. Plancia guarda en el teléfono solo si está en casa o fuera, y lo demás solo en memoria; myGlass lo olvida diez minutos después de tu última búsqueda.</string>
     <string name="door_reading">Leyendo las cosas de casa…</string>
     <string name="door_empty">Ahora la lista está vacía: para leerla de nuevo, desactiva y activa el primer interruptor.</string>
     <string name="door_only_http">La dirección guardada empieza por http://: activa el interruptor de arriba, o guarda una que empiece por https://.</string>
@@ -55,4 +57,19 @@
         <item quantity="one">%1$d cosa encontrada</item>
         <item quantity="other">%1$d cosas encontradas</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">Invita a Binks a un sake</string>
+    <string name="binks_text">Plancia es una app gratuita, sin anuncios y sin rastreo. Invita a Binks a un sake para apoyar el proyecto.</string>
+    <string name="binks_bitcoin_detail">Abre tu monedero o copia la dirección</string>
+    <string name="binks_lightning_detail">Para monederos que leen ofertas BOLT12</string>
+    <string name="binks_bitcoin_title">Un sake para Binks, en Bitcoin</string>
+    <string name="binks_bitcoin_text">Envía cualquier cantidad a esta dirección desde tu monedero Bitcoin.</string>
+    <string name="binks_lightning_title">Un sake para Binks, con Lightning</string>
+    <string name="binks_lightning_text">Envía cualquier cantidad a esta oferta desde un monedero Lightning que lea ofertas BOLT12. La misma oferta sirve siempre.</string>
+    <string name="binks_open">Abrir en el monedero</string>
+    <string name="binks_copy">Copiar</string>
+    <string name="binks_copied">Copiado</string>
+    <string name="binks_close">Cerrar</string>
+    <string name="binks_no_wallet_bitcoin">No se ha encontrado ninguna app de monedero. La dirección está copiada.</string>
+    <string name="binks_no_wallet_lightning">No se ha encontrado ninguna app de monedero. La oferta está copiada.</string>
 </resources>

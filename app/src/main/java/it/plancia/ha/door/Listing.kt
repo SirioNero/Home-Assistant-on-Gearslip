@@ -38,8 +38,13 @@ class Facts(
     /** La stanza della cosa, o quella del suo dispositivo. */
     fun room(id: String): String? = rooms(id).firstOrNull()
 
-    fun rooms(id: String): List<String> =
-        (listOf(entries[id]?.area) + line(id).map { it.area }).mapNotNull { area -> area?.let(areas::get) }.distinct()
+    /** L'area di Home Assistant di quella stanza: il suo nome lo dà [room]. */
+    fun area(id: String): String? = areasOf(id).firstOrNull()
+
+    fun rooms(id: String): List<String> = areasOf(id).mapNotNull(areas::get).distinct()
+
+    private fun areasOf(id: String): List<String> =
+        (listOf(entries[id]?.area) + line(id).map { it.area }).filterNotNull().filter(areas::containsKey)
 
     /**
      * I dispositivi che aprono: hanno una serratura, un allarme o una cover che non è una tenda o una tapparella. Lì non
@@ -78,7 +83,9 @@ fun everyPart(id: String, parts: (String) -> List<String>): Set<String> {
 
 /**
  * Una cosa dell'elenco. [offer] è il verbo che avrebbe adesso, prima di guardare gli interruttori e [guarded]: ha una
- * parola pericolosa, è di un dispositivo che apre, o è un gruppo che ha dentro una cosa così.
+ * parola pericolosa, è di un dispositivo che apre, o è un gruppo che ha dentro una cosa così. [room] è l'area di Home
+ * Assistant dove sta, il cui nome è [place]; [level], quanto è su una luce o un lettore che hanno una barra; [detail], cosa
+ * suona un lettore; [since], da quando una persona è dov'è.
  */
 data class Thing(
     val id: String,
@@ -90,11 +97,18 @@ data class Thing(
     val offer: Verb?,
     val guarded: Boolean,
     val at: Long,
+    val room: String? = null,
+    val level: Int? = null,
+    val detail: String? = null,
+    val since: Long? = null,
 ) {
     /** myGlass può comandarla, con questi interruttori. */
     fun allowed(more: Boolean): Boolean = kind.verbs.isNotEmpty() && !guarded && (more || !kind.more)
 
     fun verb(more: Boolean): Verb? = offer?.takeIf { allowed(more) }
+
+    /** La sua barra, con questi interruttori: null se non ne ha una. */
+    fun level(more: Boolean): Int? = level?.takeIf { allowed(more) }
 
     /** Una cosa che si comanderebbe, e da myGlass no, lo dice al posto delle parole di Home Assistant. */
     fun value(notFromHere: String): String? = if (guarded && kind.verbs.isNotEmpty()) notFromHere else now.value
@@ -117,6 +131,11 @@ fun thingOf(raw: Raw, facts: Facts, around: Around, at: Long): Thing? {
         offer = offered(kind, raw),
         guarded = around.beside(raw.id) || kind.verbs.isNotEmpty() && around.opens(raw.id),
         at = at,
+        // Una persona non è in una stanza come una lampada: dov'è lo dice il suo stato.
+        room = facts.area(raw.id)?.takeIf { place != null && it.length <= ID && kind != Kind.PERSON },
+        level = levelOf(kind, raw),
+        detail = detailOf(kind, raw),
+        since = raw.changed?.takeIf { kind == Kind.PERSON && it > 0 },
     )
 }
 

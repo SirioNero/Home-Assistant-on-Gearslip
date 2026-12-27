@@ -32,11 +32,13 @@
     </plurals>
     <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
     <string name="door_find">myGlass может находить устройства дома и управлять светом, вентиляторами, шторами, медиаплеерами и пылесосами</string>
-    <string name="door_find_help">Названия, комнаты и состояния получает myGlass: оно на этом телефоне и не имеет доступа к сети. То, что для Home Assistant является дверью, воротами, гаражом, замком или сигнализацией, там видно, но управлять этим оттуда нельзя. Работает со следующей версией myGlass.</string>
+    <string name="door_find_help">Названия, комнаты и состояния получает myGlass: оно на этом телефоне и не связывается с вашим домом по сети. То, что для Home Assistant является дверью, воротами, гаражом, замком или сигнализацией, там видно, но управлять этим оттуда нельзя. Работает с myGlass 0.6 и новее. Комнаты с их светом и музыкой и люди вашего дома появятся в myGlass 0.7.</string>
     <string name="door_more">Также розетки, климат, сцены, скрипты и кнопки</string>
     <string name="door_more_help">Они могут делать всё, что вы настроили в Home Assistant, даже открыть ворота или отключить сигнализацию. В myGlass они требуют второго нажатия.</string>
     <string name="door_plain">Также с адресом http://</string>
     <string name="door_plain_help">С адресом, который начинается с http://, ключ от вашего дома передаётся без защиты. Включайте это, только если к этому адресу можно подключиться лишь из вашего дома или через ваш VPN.</string>
+    <string name="door_where">Также где находятся люди вашего дома</string>
+    <string name="door_where_help">Когда включено, myGlass получает о каждом человеке в Home Assistant, дома он или нет, в какой зоне и с какого времени, и его местоположение, если оно есть: чтобы показать это и проложить путь в вашем приложении карт. Когда выключено, получает только имена. Plancia хранит на телефоне только то, дома человек или нет, а остальное только в памяти; myGlass забывает это через десять минут после вашего последнего поиска.</string>
     <string name="door_reading">Читаю устройства дома…</string>
     <string name="door_empty">Список сейчас пуст: чтобы прочитать его снова, выключите и включите первый переключатель.</string>
     <string name="door_only_http">Сохранённый адрес начинается с http://: включите переключатель выше или сохраните адрес, который начинается с https://.</string>
@@ -59,4 +61,19 @@
         <item quantity="many">найдено %1$d устройств</item>
         <item quantity="other">найдено %1$d устройства</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">Угостите Бинкса саке</string>
+    <string name="binks_text">Plancia — бесплатное приложение без рекламы и слежки. Угостите Бинкса саке, чтобы поддержать проект.</string>
+    <string name="binks_bitcoin_detail">Откройте кошелёк или скопируйте адрес</string>
+    <string name="binks_lightning_detail">Для кошельков, которые читают предложения BOLT12</string>
+    <string name="binks_bitcoin_title">Саке для Бинкса, в Bitcoin</string>
+    <string name="binks_bitcoin_text">Отправьте любую сумму на этот адрес из своего Bitcoin-кошелька.</string>
+    <string name="binks_lightning_title">Саке для Бинкса, через Lightning</string>
+    <string name="binks_lightning_text">Отправьте любую сумму по этому предложению из Lightning-кошелька, который читает предложения BOLT12. Одно и то же предложение работает каждый раз.</string>
+    <string name="binks_open">Открыть в кошельке</string>
+    <string name="binks_copy">Копировать</string>
+    <string name="binks_copied">Скопировано</string>
+    <string name="binks_close">Закрыть</string>
+    <string name="binks_no_wallet_bitcoin">Приложение кошелька не найдено. Адрес скопирован.</string>
+    <string name="binks_no_wallet_lightning">Приложение кошелька не найдено. Предложение скопировано.</string>
 </resources>

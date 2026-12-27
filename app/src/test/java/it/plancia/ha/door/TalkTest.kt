@@ -76,7 +76,7 @@ class TalkTest {
         add("switch.nascosta", "Nascosta", hidden = true)
         add("switch.impostazione", "Impostazione", category = 0)
         add("sensor.fuori_registro", "Temperatura", "21.5", listed = false)
-        add("person.uno", "Una persona", "home")
+        add("automation.uno", "Un'automazione", "on")
     }
 
     @Test
@@ -136,6 +136,30 @@ class TalkTest {
         assertEquals("off", light.state)
         assertNull(light.name)
         assertEquals(now + 7, talk.at)
+    }
+
+    @Test
+    fun `quando una cosa è cambiata, e quando Home Assistant l'ha sentita l'ultima volta`() {
+        val home = house()
+        home.deaf += "config/area_registry/list"
+        val talk = Reading(FakeHome.TOKEN, null)
+        play(talk, home)
+        fun event(event: Message) = mapOf("type" to "event", "id" to 1, "event" to event)
+        // Solo l'ora in cui l'ha sentita: lo stato è quello di prima.
+        talk.hear(event(mapOf("c" to mapOf("light.cucina" to mapOf("+" to mapOf("lu" to 7.25))))), now + 1)
+        talk.hear(event(mapOf("a" to mapOf("person.uno" to mapOf("s" to "home", "a" to emptyMap<String, Any?>(), "lc" to 3, "lu" to 4.5)))), now + 2)
+        talk.hear(event(mapOf("a" to mapOf("person.due" to mapOf("s" to "home", "lc" to 3.0)))), now + 3)
+        talk.hear(event(mapOf("a" to mapOf("person.tre" to mapOf("s" to "home", "lc" to "ieri", "lu" to -5)))), now + 4)
+        // Cambiato lo stato: tutte e due.
+        talk.hear(event(mapOf("c" to mapOf("person.due" to mapOf("+" to mapOf("s" to "not_home", "lc" to 9.5))))), now + 5)
+        home.deaf.clear()
+        talk.hearAll(home.answer(mapOf("type" to "config/area_registry/list", "id" to 4)), now + 8)
+        assertTrue(talk.over)
+        val seen = talk.states!!.associate { it.id to listOf(it.changed, it.updated) }
+        assertEquals(listOf(1_500L, 7_250L), seen["light.cucina"])
+        assertEquals(listOf(3_000L, 4_500L), seen["person.uno"])
+        assertEquals(listOf(9_500L, 9_500L), seen["person.due"])
+        assertEquals(listOf(null, null), seen["person.tre"])
     }
 
     @Test
@@ -217,7 +241,7 @@ class TalkTest {
     @Test
     fun `un sì di Home Assistant non basta, conta lo stato che si vede`() {
         val talk = acting()
-        play(talk, home(light).apply { service = { _, _ -> emptyList() } })
+        play(talk, home(light).apply { service = { _, _, _ -> emptyList() } })
         assertTrue(talk.sent)
         assertNull(talk.outcome)
         assertEquals("off", talk.fresh!!.now.state)
@@ -538,7 +562,7 @@ class TalkTest {
         val talk = acting(scene, Verb.RUN, facts, more = true).also { play(it, home) }
         assertEquals(Outcome.DONE, talk.outcome)
         assertEquals(listOf("scene.turn_on scene.sera"), home.services)
-        val still = acting(scene, Verb.RUN, facts, more = true).also { play(it, home(scene).apply { service = { raw, _ -> listOf(raw) } }) }
+        val still = acting(scene, Verb.RUN, facts, more = true).also { play(it, home(scene).apply { service = { raw, _, _ -> listOf(raw) } }) }
         assertTrue(still.sent)
         assertNull("lo stesso stato di prima non dice niente", still.outcome)
     }
@@ -554,7 +578,7 @@ class TalkTest {
             assertEquals(id, Outcome.DONE, talk.outcome)
             assertEquals(id, listOf("${id.substringBefore('.')}.${verb.service} $id"), home.services)
             assertEquals(id, Now(), talk.fresh!!.now)
-            val still = acting(never, verb, facts, more = true).also { play(it, home(never).apply { service = { raw, _ -> listOf(raw) } }) }
+            val still = acting(never, verb, facts, more = true).also { play(it, home(never).apply { service = { raw, _, _ -> listOf(raw) } }) }
             assertTrue(id, still.sent)
             assertNull("ancora senza ora non dice niente", still.outcome)
         }

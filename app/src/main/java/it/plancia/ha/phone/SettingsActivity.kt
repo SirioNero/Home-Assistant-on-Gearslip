@@ -28,6 +28,7 @@ class SettingsActivity : Activity() {
     private val scope = MainScope()
     private lateinit var status: TextView
     private lateinit var door: DoorCard
+    private lateinit var binks: BinksCard
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(Languages.wrap(newBase))
@@ -44,6 +45,7 @@ class SettingsActivity : Activity() {
         status = findViewById(R.id.status)
         setUpLanguage(findViewById(R.id.language))
         door = DoorCard(this, scope)
+        binks = BinksCard(this)
 
         // Dopo un cambio di lingua l'Activity riparte: i campi tengono ciò che era già scritto.
         if (savedInstanceState == null) {
@@ -144,6 +146,7 @@ class SettingsActivity : Activity() {
     }
 
     override fun onDestroy() {
+        binks.close()
         scope.cancel()
         super.onDestroy()
     }

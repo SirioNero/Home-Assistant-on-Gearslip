@@ -121,7 +121,11 @@ class Shelf(cache: File, private val keep: File) {
     }
 }
 
-private const val FORMAT = 1
+/**
+ * La 3 sa delle stanze, delle barre e delle persone. Di una persona c'è solo se è a casa o fuori: dove si trova, in che zona
+ * e da quando stanno solo in memoria.
+ */
+private const val FORMAT = 3
 private const val END = 0x504C414E
 
 fun writeCopy(out: DataOutputStream, copy: Copy) = with(out) {
@@ -139,10 +143,15 @@ fun writeCopy(out: DataOutputStream, copy: Copy) = with(out) {
         writeBoolean(thing.now.number != null)
         thing.now.number?.let(::writeDouble)
         text(thing.now.unit)
-        text(thing.now.value)
+        // Di una persona il valore è la zona in cui si trova.
+        text(thing.now.value.takeUnless { thing.kind == Kind.PERSON })
         text(thing.offer?.code)
         writeBoolean(thing.guarded)
         writeLong(thing.at)
+        text(thing.room)
+        writeBoolean(thing.level != null)
+        thing.level?.let(::writeInt)
+        text(thing.detail)
     }
     list(copy.facts.entries.entries) { (id, entry) ->
         text(id)
@@ -187,6 +196,9 @@ fun readCopy(input: DataInputStream): Copy = with(input) {
             offer = text()?.let { Verb.of(it) ?: throw IOException("verb") },
             guarded = readBoolean(),
             at = readLong(),
+            room = text(),
+            level = if (readBoolean()) readInt() else null,
+            detail = text(),
         )
     }
     val entries = list { need() to Entry(area = text(), device = text(), aside = readBoolean()) }

@@ -1,5 +1,8 @@
 package it.plancia.ha.door
 
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
 /*
  * La tabella chiusa del patto con myGlass (docs/SOURCES.md, nel suo repository): che cos'è una cosa di Home Assistant,
  * cosa se ne può fare da lì e con quale servizio. Quello che qui non è scritto non va nell'elenco, o non si comanda.
@@ -20,7 +23,10 @@ enum class Verb(val code: String, val service: String) {
     START("start", "start"),
     DOCK("dock", "return_to_base"),
     RUN("run", "turn_on"),
-    PRESS("press", "press");
+    PRESS("press", "press"),
+
+    /** Una barra: va con un numero da 0 a 100. Per una luce è quanto è accesa, e 0 è spenta; per un lettore il volume. */
+    LEVEL("level", "turn_on");
 
     companion object {
         fun of(code: String?): Verb? = entries.find { it.code == code }
@@ -39,10 +45,10 @@ enum class Kind(
     val more: Boolean = false,
     val anyName: Boolean = false,
 ) {
-    LIGHT("light", setOf(Verb.ON, Verb.OFF), anyName = true),
+    LIGHT("light", setOf(Verb.ON, Verb.OFF, Verb.LEVEL), anyName = true),
     FAN("fan", setOf(Verb.ON, Verb.OFF), anyName = true),
     BLIND("blind", setOf(Verb.OPEN, Verb.CLOSE, Verb.STOP)),
-    MEDIA("media", setOf(Verb.PLAY, Verb.PAUSE), anyName = true),
+    MEDIA("media", setOf(Verb.PLAY, Verb.PAUSE, Verb.LEVEL), anyName = true),
     VACUUM("vacuum", setOf(Verb.START, Verb.DOCK), anyName = true),
     SWITCH("switch", setOf(Verb.ON, Verb.OFF), more = true),
     CLIMATE("climate", setOf(Verb.ON, Verb.OFF), more = true),
@@ -55,6 +61,9 @@ enum class Kind(
     LOCK("lock"),
     ALARM("alarm"),
     SENSOR("sensor"),
+
+    /** Chi vive in casa: si vede dov'è, mai un comando. */
+    PERSON("person"),
 }
 
 /** Com'è andata una lettura o un comando, con le parole del patto. */
@@ -80,7 +89,7 @@ enum class Outcome(val code: String) {
 /** I domini di Home Assistant che myGlass può trovare. */
 val DOMAINS = listOf(
     "light", "fan", "cover", "media_player", "vacuum", "switch", "input_boolean", "climate", "scene", "script", "button",
-    "input_button", "lock", "alarm_control_panel", "sensor", "binary_sensor",
+    "input_button", "lock", "alarm_control_panel", "sensor", "binary_sensor", "person",
 )
 
 /** Il tipo di una cosa, dal dominio e dalla classe; null per quello che non va nell'elenco. */
@@ -104,11 +113,21 @@ fun kindOf(domain: String, deviceClass: String?): Kind? = when (domain) {
     "lock" -> Kind.LOCK
     "alarm_control_panel" -> Kind.ALARM
     "sensor", "binary_sensor" -> Kind.SENSOR
+    "person" -> Kind.PERSON
     else -> null
 }
 
-/** Una cosa com'è in Home Assistant, appena letta. */
-data class Raw(val id: String, val state: String, val attributes: Map<String, Any?> = emptyMap()) {
+/**
+ * Una cosa com'è in Home Assistant, appena letta. [changed] è quando lo stato è cambiato l'ultima volta, [updated] quando
+ * Home Assistant l'ha sentita l'ultima volta, anche uguale: in millisecondi dal 1970, se si sanno.
+ */
+data class Raw(
+    val id: String,
+    val state: String,
+    val attributes: Map<String, Any?> = emptyMap(),
+    val changed: Long? = null,
+    val updated: Long? = null,
+) {
     val domain: String get() = id.substringBefore('.')
     val name: String? get() = attributes["friendly_name"] as? String
     val deviceClass: String? get() = attributes["device_class"] as? String
@@ -139,9 +158,13 @@ data class Raw(val id: String, val state: String, val attributes: Map<String, An
 /** Un entity_id come lo vuole Home Assistant: per uno scritto in un altro modo rifiuta tutta la domanda. */
 private val PART = Regex("""[\da-z]+(_[\da-z]+)*\.[\da-z]+(_[\da-z]+)*""")
 
-/** Quello che serve sapere di una cosa: il resto degli attributi, che può essere lungo, non si tiene. */
+/**
+ * Quello che serve sapere di una cosa: il resto degli attributi, che può essere lungo, non si tiene. Dov'è una persona si
+ * legge, ma non va mai nella copia sul disco (vedi House).
+ */
 val ATTRIBUTES = setOf(
     "friendly_name", "device_class", "supported_features", "unit_of_measurement", "last_triggered", "entity_id", "group_entities",
+    "supported_color_modes", "brightness", "volume_level", "media_title", "media_artist", "latitude", "longitude",
 )
 
 /** Le capacità che Home Assistant dichiara in supported_features. */
@@ -155,6 +178,50 @@ private object Can {
     const val VACUUM_START = 8192
     const val CLIMATE_OFF = 128
     const val CLIMATE_ON = 256
+    const val MEDIA_VOLUME = 4
+}
+
+/** I modi di colore di una luce che si può abbassare: tutti tranne solo accesa e spenta. */
+private val DIMS = setOf("brightness", "color_temp", "hs", "xy", "rgb", "rgbw", "rgbww", "white")
+
+/** Una luce che si può abbassare: lo dicono i suoi modi di colore. */
+fun dims(raw: Raw): Boolean = (raw.attributes["supported_color_modes"] as? List<*>).orEmpty().any { it in DIMS }
+
+/**
+ * Quanto è su una luce o un lettore, da 0 a 100; null per quello che non ha una barra adesso. Una luce che si abbassa è 0
+ * quando è spenta, e almeno 1 quando è accesa; un lettore ha il suo volume, se gli si può cambiare.
+ */
+fun levelOf(kind: Kind, raw: Raw): Int? {
+    if (raw.lost) return null
+    return when (kind) {
+        Kind.LIGHT -> when {
+            !dims(raw) -> null
+            raw.state == "off" -> 0
+            raw.state != "on" -> null
+            else -> (raw.attributes["brightness"] as? Number)?.toDouble()?.takeIf { it.isFinite() }
+                ?.let { (it * 100 / 255).roundToInt().coerceIn(1, 100) }
+        }
+        Kind.MEDIA -> if (!raw.can(Can.MEDIA_VOLUME)) null else (raw.attributes["volume_level"] as? Number)?.toDouble()
+            ?.takeIf { it.isFinite() }?.let { (it * 100).roundToInt().coerceIn(0, 100) }
+        else -> null
+    }
+}
+
+/** Cosa suona un lettore: titolo e artista, quelli che ci sono. */
+fun detailOf(kind: Kind, raw: Raw): String? {
+    if (kind != Kind.MEDIA || raw.lost) return null
+    val parts = listOf("media_title", "media_artist").mapNotNull { tidy(raw.attributes[it] as? String, DETAIL) }
+    return tidy(parts.joinToString(" · "), DETAIL)
+}
+
+/** Dov'è una persona, se Home Assistant lo sa: due numeri da gradi, e quando l'ha sentito. */
+data class Position(val lat: Double, val lon: Double, val updated: Long?)
+
+fun positionOf(kind: Kind, raw: Raw): Position? {
+    if (kind != Kind.PERSON || raw.lost) return null
+    val lat = (raw.attributes["latitude"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: return null
+    val lon = (raw.attributes["longitude"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -180.0..180.0 } ?: return null
+    return Position(lat, lon, raw.updated ?: raw.changed)
 }
 
 /** Il verbo da scrivere sul tasto adesso. Gli interruttori e le parole pericolose si guardano dopo, vedi [Thing]. */
@@ -188,7 +255,7 @@ fun offered(kind: Kind, raw: Raw): Verb? {
         Kind.SCENE -> Verb.RUN
         Kind.SCRIPT -> Verb.RUN.takeIf { raw.state == "off" }
         Kind.BUTTON -> Verb.PRESS
-        Kind.GARAGE, Kind.GATE, Kind.DOOR, Kind.LOCK, Kind.ALARM, Kind.SENSOR -> null
+        Kind.GARAGE, Kind.GATE, Kind.DOOR, Kind.LOCK, Kind.ALARM, Kind.SENSOR, Kind.PERSON -> null
     }
 }
 
@@ -196,9 +263,16 @@ fun offered(kind: Kind, raw: Raw): Verb? {
  * La cosa è dove il verbo la porta, o ci sta andando: prima di un comando vuol dire che non c'è niente da mandare, dopo
  * che è riuscito. Una scena, uno script e un pulsante non "sono" da nessuna parte: per loro vedi [ranSince].
  */
-fun arrived(kind: Kind, verb: Verb, raw: Raw): Boolean {
+fun arrived(kind: Kind, verb: Verb, raw: Raw, level: Int? = null): Boolean {
     if (raw.lost) return false
     return when (verb) {
+        // Una luce che non si abbassa è arrivata se è accesa; una che si abbassa, se è a quel punto, uno più uno meno.
+        Verb.LEVEL -> when {
+            level == null -> false
+            kind == Kind.LIGHT && level == 0 -> raw.state == "off"
+            kind == Kind.LIGHT && !dims(raw) -> raw.state == "on"
+            else -> levelOf(kind, raw)?.let { abs(it - level) <= 1 } == true && (kind != Kind.LIGHT || raw.state == "on")
+        }
         Verb.ON -> if (kind == Kind.CLIMATE) raw.state != "off" else raw.state == "on"
         Verb.OFF -> raw.state == "off"
         Verb.OPEN -> raw.state == "open" || raw.state == "opening"
@@ -243,6 +317,12 @@ fun nowOf(kind: Kind, raw: Raw): Now {
         Kind.ALARM -> alarmCode(raw.state)
         // Lo stato è l'ora dell'ultima volta: non dice com'è la cosa.
         Kind.SCENE, Kind.BUTTON -> return Now()
+        // Fuori casa in un posto che Home Assistant conosce, il suo nome.
+        Kind.PERSON -> return when (raw.state) {
+            "home" -> Now(state = "home")
+            "not_home" -> Now(state = "away")
+            else -> Now(state = "away", value = tidy(raw.state, VALUE))
+        }
     }
     if (code != null) return Now(state = code)
     val number = if (raw.domain == "sensor") numberOf(raw.state) else null
@@ -289,6 +369,7 @@ const val PLACE = 60
 const val WORDS = 200
 const val UNIT = 12
 const val VALUE = 24
+const val DETAIL = 100
 
 /** Un testo su una riga sola, senza spazi intorno e non più lungo di [max]; null se non resta niente. */
 fun tidy(text: String?, max: Int): String? {

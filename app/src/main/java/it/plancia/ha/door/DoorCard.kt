@@ -15,7 +15,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 
 /**
- * La parte della schermata che apre la porta a myGlass: tre interruttori, e com'è andata l'ultima volta. Si vede solo se
+ * La parte della schermata che apre la porta a myGlass: quattro interruttori, e com'è andata l'ultima volta. Si vede solo se
  * su questo telefono c'è myGlass con la sua firma. Legge le cose di casa quando si accende un interruttore che serve per
  * leggerle, e dopo un Salva: mai solo perché la schermata si apre.
  */
@@ -28,6 +28,8 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
     private val moreHelp = activity.findViewById<View>(R.id.door_more_help)
     private val plain = activity.findViewById<Switch>(R.id.door_plain)
     private val plainHelp = activity.findViewById<View>(R.id.door_plain_help)
+    private val where = activity.findViewById<Switch>(R.id.door_where)
+    private val whereHelp = activity.findViewById<View>(R.id.door_where_help)
     private val status = activity.findViewById<TextView>(R.id.door_status)
 
     /** Le letture di cui si aspetta l'esito. */
@@ -44,6 +46,11 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         }
         plain.onMoved({ it.plain }) { on ->
             house.setPlain(on)
+            if (on) read() else show()
+        }
+        // Dov'è chi vive in casa arriva con una lettura.
+        where.onMoved({ it.where }) { on ->
+            house.setWhere(on)
             if (on) read() else show()
         }
     }
@@ -79,10 +86,11 @@ class DoorCard(private val activity: Activity, private val scope: CoroutineScope
         find.isChecked = report.on
         more.isChecked = report.more
         plain.isChecked = report.plain
+        where.isChecked = report.where
         plain.visible = report.onlyHttp
         plainHelp.visible = report.onlyHttp
-        // Da soli gli altri due non aprono niente.
-        for (view in listOf(more, moreHelp, plain, plainHelp)) {
+        // Da soli gli altri non aprono niente.
+        for (view in listOf(more, moreHelp, plain, plainHelp, where, whereHelp)) {
             view.isEnabled = report.on
             view.alpha = if (report.on) 1f else 0.5f
         }

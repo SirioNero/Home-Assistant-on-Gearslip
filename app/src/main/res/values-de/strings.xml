@@ -30,11 +30,13 @@
     </plurals>
     <!-- La porta per la ricerca di myGlass (door/DoorCard.kt). -->
     <string name="door_find">myGlass darf die Dinge in deinem Zuhause finden und Lampen, Ventilatoren, Rollläden, Mediaplayer und Staubsauger steuern</string>
-    <string name="door_find_help">Namen, Räume und Zustände gehen an myGlass, das auf diesem Handy ist und keinen Netzzugang hat. Was für Home Assistant eine Tür, ein Tor, eine Garage, ein Schloss oder eine Alarmanlage ist, ist dort zu sehen, aber nicht zu bedienen. Funktioniert mit der nächsten Version von myGlass.</string>
+    <string name="door_find_help">Namen, Räume und Zustände gehen an myGlass, das auf diesem Handy ist und dein Zuhause nicht über das Netz erreicht. Was für Home Assistant eine Tür, ein Tor, eine Garage, ein Schloss oder eine Alarmanlage ist, ist dort zu sehen, aber nicht zu bedienen. Funktioniert ab myGlass 0.6. Räume mit ihren Lampen und ihrer Musik und die Personen deines Zuhauses kommen mit myGlass 0.7.</string>
     <string name="door_more">Auch Steckdosen, Klima, Szenen, Skripte und Tasten</string>
     <string name="door_more_help">Diese Dinge können alles tun, was du in Home Assistant eingerichtet hast, auch ein Tor öffnen oder den Alarm ausschalten. In myGlass verlangen sie ein zweites Tippen.</string>
     <string name="door_plain">Auch mit der http://-Adresse</string>
     <string name="door_plain_help">Bei einer Adresse, die mit http:// beginnt, reist der Schlüssel zu deinem Zuhause ungeschützt. Schalte das nur ein, wenn diese Adresse nur von zu Hause oder über dein VPN erreichbar ist.</string>
+    <string name="door_where">Auch wo die Personen deines Zuhauses sind</string>
+    <string name="door_where_help">Eingeschaltet erfährt myGlass von jeder Person in Home Assistant, ob sie zu Hause oder unterwegs ist, in welcher Zone und seit wann, und ihre Position, falls es eine gibt: um es dir zu zeigen und dir mit deiner Karten-App den Weg dorthin zu geben. Ausgeschaltet erfährt es nur die Namen. Plancia speichert auf dem Telefon nur, ob jemand zu Hause oder unterwegs ist, den Rest nur im Arbeitsspeicher; myGlass vergisst es zehn Minuten nach deiner letzten Suche.</string>
     <string name="door_reading">Die Dinge in deinem Zuhause werden gelesen…</string>
     <string name="door_empty">Die Liste ist gerade leer: Um sie neu zu lesen, schalte den ersten Schalter aus und wieder ein.</string>
     <string name="door_only_http">Die gespeicherte Adresse beginnt mit http://: Schalte den Schalter hier darüber ein oder speichere eine, die mit https:// beginnt.</string>
@@ -55,4 +57,19 @@
         <item quantity="one">%1$d Ding gefunden</item>
         <item quantity="other">%1$d Dinge gefunden</item>
     </plurals>
+    <!-- Un liquore per Binks (phone/BinksCard.kt): le stesse parole di myCar, Xonos e myGlass. -->
+    <string name="binks_title">Spendier Binks einen Sake</string>
+    <string name="binks_text">Plancia ist eine kostenlose App, ohne Werbung und ohne Tracking. Spendier Binks einen Sake, um das Projekt zu unterstützen.</string>
+    <string name="binks_bitcoin_detail">Öffne deine Wallet oder kopiere die Adresse</string>
+    <string name="binks_lightning_detail">Für Wallets, die BOLT12-Angebote lesen</string>
+    <string name="binks_bitcoin_title">Ein Sake für Binks, in Bitcoin</string>
+    <string name="binks_bitcoin_text">Sende einen beliebigen Betrag aus deiner Bitcoin-Wallet an diese Adresse.</string>
+    <string name="binks_lightning_title">Ein Sake für Binks, mit Lightning</string>
+    <string name="binks_lightning_text">Sende einen beliebigen Betrag aus einer Lightning-Wallet, die BOLT12-Angebote liest, an dieses Angebot. Dasselbe Angebot gilt jedes Mal.</string>
+    <string name="binks_open">In der Wallet öffnen</string>
+    <string name="binks_copy">Kopieren</string>
+    <string name="binks_copied">Kopiert</string>
+    <string name="binks_close">Schließen</string>
+    <string name="binks_no_wallet_bitcoin">Keine Wallet-App gefunden. Die Adresse ist kopiert.</string>
+    <string name="binks_no_wallet_lightning">Keine Wallet-App gefunden. Das Angebot ist kopiert.</string>
 </resources>
