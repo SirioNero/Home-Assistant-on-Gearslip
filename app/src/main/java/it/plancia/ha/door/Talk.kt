@@ -635,7 +635,7 @@ internal abstract class Listed(token: String, protected val list: String, privat
     override fun refusal(id: Int, code: String?, now: Long): List<Message> {
         when {
             id == command && sent -> outcome = latest?.let { lastly() } ?: refused(code)
-            // Un Home Assistant di prima del 2024 non sa ridire le voci: le si chiede, prima e dopo.
+            // Home Assistant 2023.11, il primo con gli elenchi, non sa ancora ridire le voci: le si chiede, prima e dopo.
             id == items && !listed && code == "unknown_command" ->
                 return listOf(ask("todo/item/list", "entity_id" to list).also { items = it.id; listed = true })
             // L'elenco non c'è più.

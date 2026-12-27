@@ -65,7 +65,7 @@ class FakeHome(private val token: String = TOKEN) {
     /** Succede appena un servizio ha cambiato un elenco, prima che lo ridica: per infilarsi lì. */
     var onTodo: ((String) -> Unit)? = null
 
-    /** Un Home Assistant di prima del 2024, che le voci di un elenco le dà solo se gliele si chiede. */
+    /** Home Assistant 2023.11, il primo con gli elenchi, che le voci di un elenco le dà solo se gliele si chiede. */
     var oldTodo = false
 
     private val itemWatchers = HashMap<Any?, String>()

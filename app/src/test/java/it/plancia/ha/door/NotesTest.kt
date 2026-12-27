@@ -485,7 +485,7 @@ class NotesTest {
     }
 
     @Test
-    fun `un Home Assistant di prima del 2024 le voci le dà se gliele si chiede`() {
+    fun `Home Assistant di novembre 2023, il primo con gli elenchi, le voci le dà se gliele si chiede`() {
         home.oldTodo = true
         ready()
         val written = note("latte")
