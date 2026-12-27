@@ -58,7 +58,7 @@
     <string name="door_refused">Home Assistant refuses the token: create a new one and save it</string>
     <string name="door_not_from_here">not controlled from here</string>
     <string name="door_lists">myGlass can write in your lists</string>
-    <string name="door_lists_help">On, what you type in the search of myGlass goes to one of your Home Assistant lists, of things to do or to buy, only when you touch the line that names that list: once, and nothing else. Only the lists that can take a new item show up. Plancia keeps no copy of what you write; to undo, it remembers for a minute only which item it was. An automation that starts when an item is added starts this way too. It works with myGlass 0.9 or later.</string>
+    <string name="door_lists_help">On, what you type in myGlass’s search becomes an item in one of your Home Assistant lists, seen by anyone who opens that list, but only when you touch the line with its name, and only that once. Right after, “Undo” in myGlass takes it out of the list; later, remove it there. Plancia keeps no copy of it; Home Assistant, as with every action, also notes it in its history, which usually lasts 10 days. If an automation starts when an item is added, it starts this way too. Off, nothing arrives. It works with myGlass 0.9 or later.</string>
     <string name="door_last_note">Last note (%1$s): %2$s</string>
     <string name="door_written">written</string>
     <string name="door_taken_back">taken back</string>

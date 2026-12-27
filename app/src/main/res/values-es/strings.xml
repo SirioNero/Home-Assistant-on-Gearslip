@@ -54,7 +54,7 @@
     <string name="door_refused">Home Assistant rechaza el token: crea uno nuevo y guárdalo</string>
     <string name="door_not_from_here">no se maneja desde aquí</string>
     <string name="door_lists">myGlass puede escribir en tus listas</string>
-    <string name="door_lists_help">Activado, lo que escribes en la búsqueda de myGlass va a una de tus listas de Home Assistant, de cosas por hacer o por comprar, solo cuando tocas la línea que nombra esa lista: una vez, y nada más. Solo aparecen las listas que aceptan una entrada nueva. Plancia no guarda ninguna copia de lo que escribes; para deshacer, recuerda durante un minuto solo qué entrada era. Una automatización que empieza cuando se añade una entrada también empieza así. Funciona con myGlass 0.9 o posterior.</string>
+    <string name="door_lists_help">Activado, lo que escribes en la búsqueda de myGlass se convierte en una entrada de una de tus listas de Home Assistant, y la ve quien abra esa lista, pero solo cuando tocas la línea con su nombre, y solo esa vez. Justo después, «Undo» en myGlass la quita de la lista; más tarde, quítala desde allí. Plancia no guarda ninguna copia de ella; Home Assistant, como con cualquier acción, también la anota en su historial, que suele durar 10 días. Si una automatización empieza cuando se añade una entrada, también empieza así. Desactivado, no llega nada. Funciona con myGlass 0.9 o posterior.</string>
     <string name="door_last_note">Última entrada (%1$s): %2$s</string>
     <string name="door_written">escrita</string>
     <string name="door_taken_back">quitada</string>

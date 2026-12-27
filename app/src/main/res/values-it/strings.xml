@@ -54,7 +54,7 @@
     <string name="door_refused">Home Assistant rifiuta il token: creane uno nuovo e salvalo</string>
     <string name="door_not_from_here">non si comanda da qui</string>
     <string name="door_lists">myGlass può scrivere nei tuoi elenchi</string>
-    <string name="door_lists_help">Acceso, quello che scrivi nella ricerca di myGlass va in uno dei tuoi elenchi di Home Assistant, delle cose da fare o da comprare, solo quando tocchi la riga che dice quale: una volta, e nient’altro. Si vedono solo gli elenchi che prendono una voce nuova. Plancia non tiene una copia di quello che scrivi; per annullare ricorda per un minuto solo quale voce era. Un’automazione che parte quando si aggiunge una voce parte anche così. Funziona da myGlass 0.9 in poi.</string>
+    <string name="door_lists_help">Acceso, quello che scrivi nella ricerca di myGlass diventa una voce di un tuo elenco di Home Assistant, e la vede chi apre quell’elenco, ma solo quando tocchi la riga col suo nome, e solo quella volta. Subito dopo, “Annulla” in myGlass la toglie dall’elenco; più tardi la togli da lì. Plancia non ne tiene una copia; Home Assistant, come per ogni azione, la segna anche nella sua cronologia, che di solito dura 10 giorni. Se un’automazione parte quando si aggiunge una voce, parte anche così. Spento, non arriva niente. Funziona da myGlass 0.9 in poi.</string>
     <string name="door_last_note">Ultima voce (%1$s): %2$s</string>
     <string name="door_written">scritta</string>
     <string name="door_taken_back">tolta</string>
