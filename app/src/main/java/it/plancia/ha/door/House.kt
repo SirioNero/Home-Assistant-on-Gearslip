@@ -89,8 +89,9 @@ class Report(
 )
 
 /**
- * La porta per myGlass, senza Android: dà l'elenco delle cose di casa dalla copia, la aggiorna, fa un comando. Ogni
- * lavoro finisce dentro la chiamata che lo chiede: appena risponde, Android può fermare Plancia.
+ * La porta per myGlass, senza Android: dà l'elenco delle cose di casa dalla copia, la aggiorna, fa un comando, scrive una
+ * voce in un elenco e la toglie. Ogni lavoro finisce dentro la chiamata che lo chiede: appena risponde, Android può fermare
+ * Plancia, e di una voce non si sa più niente.
  */
 class House(private val phone: Phone, private val shelf: Shelf, private val times: Times = Times()) {
 
