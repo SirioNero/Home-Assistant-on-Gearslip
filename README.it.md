@@ -151,6 +151,8 @@ Segnalazioni e pull request sono benvenute, soprattutto da chi prova Plancia in 
 - `data/HaClient.kt`: Connessione WebSocket a Home Assistant
 - `data/HaRepository.kt`: Quale indirizzo risponde (casa o remoto), plance, riconnessione
 - `data/Panels.kt`: Le plance nell’ordine della barra laterale di Home Assistant
+- `data/AccountProvider.kt`: L’account per myCar: indirizzi, token, plancia e dimensione, solo a myCar, dalla firma
+- `data/MyCarBridge.kt`: Le connessioni verso Home Assistant per myCar quando resta fuori da Tailscale
 - `car/web/DashboardDisplay.kt`: Il frontend di Home Assistant sulla superficie dell’auto: display virtuale, WebView, accesso, tocchi e scorrimento
 - `car/web/PageScripts.kt`: Il JavaScript aggiunto alla pagina: barra laterale nascosta, pulsante ☰, scorrimento
 - `car/screens/`: Le schermate in auto: plancia a tutto schermo, menu, plancia predefinita, dimensione

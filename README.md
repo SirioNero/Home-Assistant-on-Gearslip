@@ -151,6 +151,8 @@ Bug reports and pull requests are welcome, especially from people trying Plancia
 - `data/HaClient.kt`: WebSocket connection to Home Assistant
 - `data/HaRepository.kt`: Which address answers (home or remote), dashboards, reconnection
 - `data/Panels.kt`: The dashboards in the order of Home Assistant’s sidebar
+- `data/AccountProvider.kt`: The account for myCar: addresses, token, dashboard and size, only to myCar, by its signature
+- `data/MyCarBridge.kt`: The connections to Home Assistant for myCar when it stays out of Tailscale
 - `car/web/DashboardDisplay.kt`: The Home Assistant frontend on the car surface: virtual display, WebView, sign-in, taps and scrolling
 - `car/web/PageScripts.kt`: The JavaScript added to the page: hidden sidebar, ☰ button, scrolling
 - `car/screens/`: The in-car screens: full-screen dashboard, menu, default dashboard, size
