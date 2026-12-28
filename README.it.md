@@ -74,6 +74,8 @@ Plancia mostra le tue plance di Home Assistant vere, a tutto schermo, esattament
 
 **Chi può chiedere**: myGlass, per l’elenco della casa e i comandi; myCar, per l’account e per le sue connessioni verso Home Assistant quando resta fuori da Tailscale. Nessun altro: Plancia controlla ogni volta il nome del pacchetto e la firma dell’app che chiede, e su Android 8 non risponde a nessuno. Un’eccezione, solo in `Plancia-debug.apk`, per le prove: quelle connessioni le apre anche per la build di prova di myCar, `io.github.sirionero.mycar.dev`, dal solo nome. Vanno comunque solo verso gli indirizzi del tuo Home Assistant, e Plancia non ci mette il token.
 
+**Lo schermo dell’auto**: `Plancia-debug.apk` disegna le tue plance, con l’accesso già fatto, per qualunque app faccia da schermo di un’auto, e ne prende i tocchi; `Plancia-release.apk` solo per myCar e per Gearslip ufficiale.
+
 **A myGlass** va solo quello che permettono i quattro interruttori:
 
 - **myGlass può trovare le cose di casa e comandare luci, ventilatori, tapparelle, lettori e aspirapolvere.** Plancia dà a myGlass un elenco con nomi, stanze e stati. Resta sul telefono, e Plancia cancella la sua copia quando spegni l’interruttore o salvi di nuovo le impostazioni. Una luce che si abbassa ha una barra, e così il volume di un lettore; le luci di una stanza si accendono, si spengono o si regolano insieme, con un comando solo.

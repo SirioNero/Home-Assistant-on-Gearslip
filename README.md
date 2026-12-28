@@ -74,6 +74,8 @@ It’s off until you turn it on in Plancia’s settings, where four switches app
 
 **Who can ask**: myGlass, for the list of your house and the commands; myCar, for the account and for its connections to Home Assistant when it stays out of Tailscale. Nobody else: Plancia checks the package name and the signature of the app that asks, every time, and on Android 8 it answers no one. One exception, only in `Plancia-debug.apk`, for the tests: those connections are also opened for myCar’s test build, `io.github.sirionero.mycar.dev`, by its name alone. They still go only to your Home Assistant addresses, and Plancia puts no token in them.
 
+**The car’s screen**: `Plancia-debug.apk` draws your dashboards, signed in, for any app that acts as the screen of a car, and takes its taps; `Plancia-release.apk` only for myCar and the official Gearslip.
+
 **To myGlass** goes only what the four switches allow:
 
 - **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again. A light that dims has a bar, and so does the volume of a media player; the lights of a room go on, off or to a level together, with one command.
