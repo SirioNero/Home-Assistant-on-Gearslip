@@ -72,7 +72,7 @@ It’s off until you turn it on in Plancia’s settings, where four switches app
 
 **The token** stays in Plancia’s private preferences on the phone and, with the addresses, goes into Android’s backup and into a move to a new phone, if you use them. From Plancia it goes to your Home Assistant and to no other site: to test the connection, for the pages in the car, and when myGlass asks for something. It goes to myCar, with the rest of the account, when myCar asks for it. It never goes to myGlass, to Gearslip or to any other app.
 
-**Who can ask**: myGlass, for the list of your house and the commands; myCar, for the account and for its connections to Home Assistant when it stays out of Tailscale. Nobody else: Plancia checks the package name and the signature of the app that asks, every time, and on Android 8 it answers no one. One exception, only in `Plancia-debug.apk`, for the tests: those connections are also opened for myCar’s test build, `io.github.sirionero.mycar.dev`, by its name alone, on Android 8 too. They still go only to your Home Assistant addresses, and Plancia puts no token in them.
+**Who can ask**: myGlass, for the list of your house and the commands; myCar, for the account and for its connections to Home Assistant when it stays out of Tailscale. Nobody else: Plancia checks the package name and the signature of the app that asks, every time, and on Android 8 it answers no one. One exception, only in `Plancia-debug.apk`, for the tests: those connections are also opened for myCar’s test build, `io.github.sirionero.mycar.dev`, by its name alone, on Android 8 too. They still go only to your Home Assistant addresses, and Plancia puts no token in them. `Plancia-debug.apk` is also a debug build: a computer you have allowed for USB debugging can read its data, token included.
 
 **The car’s screen**: `Plancia-debug.apk` draws your dashboards, signed in, for any app that acts as the screen of a car, and takes its taps; `Plancia-release.apk` only for myCar and the official Gearslip.
 
@@ -109,7 +109,7 @@ Below the switches you can see how the last reading and the last command went. O
 
 To get updates automatically, add `https://github.com/SirioNero/Plancia` to [Obtainium](https://github.com/ImranR98/Obtainium) and set the APK filter to `debug`. Each release is named after the app version (`v0.1.N`), so Obtainium can tell when an update is out.
 
-`Plancia-release.apk` is identical, but only accepts myCar or the official Gearslip as the car screen: it’s the safer choice once you’ve checked that everything works. Both versions share the same signature, so you can switch between them without uninstalling.
+`Plancia-release.apk` accepts only myCar or the official Gearslip as the car screen, opens connections only for the signed myCar, and is not a debug build: a computer you have allowed for USB debugging can read the data of `Plancia-debug.apk`, token included. It’s the safer choice once you’ve checked that everything works. Both versions share the same signature, so you can switch between them without uninstalling.
 
 ## Away from home
 

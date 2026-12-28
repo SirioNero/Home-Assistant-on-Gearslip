@@ -72,7 +72,7 @@ Plancia mostra le tue plance di Home Assistant vere, a tutto schermo, esattament
 
 **Il token** resta nelle preferenze private di Plancia sul telefono e, con gli indirizzi, va nel backup di Android e nel passaggio a un telefono nuovo, se li usi. Da Plancia va al tuo Home Assistant e a nessun altro sito: per provare la connessione, per le pagine in auto e quando myGlass chiede qualcosa. Va a myCar, col resto dell’account, quando myCar lo chiede. Non va mai a myGlass, a Gearslip o a un’altra app.
 
-**Chi può chiedere**: myGlass, per l’elenco della casa e i comandi; myCar, per l’account e per le sue connessioni verso Home Assistant quando resta fuori da Tailscale. Nessun altro: Plancia controlla ogni volta il nome del pacchetto e la firma dell’app che chiede, e su Android 8 non risponde a nessuno. Un’eccezione, solo in `Plancia-debug.apk`, per le prove: quelle connessioni le apre anche per la build di prova di myCar, `io.github.sirionero.mycar.dev`, dal solo nome, anche su Android 8. Vanno comunque solo verso gli indirizzi del tuo Home Assistant, e Plancia non ci mette il token.
+**Chi può chiedere**: myGlass, per l’elenco della casa e i comandi; myCar, per l’account e per le sue connessioni verso Home Assistant quando resta fuori da Tailscale. Nessun altro: Plancia controlla ogni volta il nome del pacchetto e la firma dell’app che chiede, e su Android 8 non risponde a nessuno. Un’eccezione, solo in `Plancia-debug.apk`, per le prove: quelle connessioni le apre anche per la build di prova di myCar, `io.github.sirionero.mycar.dev`, dal solo nome, anche su Android 8. Vanno comunque solo verso gli indirizzi del tuo Home Assistant, e Plancia non ci mette il token. `Plancia-debug.apk` è anche una build di debug: un computer a cui hai permesso il debug USB ne legge i dati, token compreso.
 
 **Lo schermo dell’auto**: `Plancia-debug.apk` disegna le tue plance, con l’accesso già fatto, per qualunque app faccia da schermo di un’auto, e ne prende i tocchi; `Plancia-release.apk` solo per myCar e per Gearslip ufficiale.
 
@@ -109,7 +109,7 @@ Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo co
 
 Per ricevere gli aggiornamenti in automatico, aggiungi `https://github.com/SirioNero/Plancia` a [Obtainium](https://github.com/ImranR98/Obtainium) e come filtro degli APK metti `debug`. Ogni release ha il nome della versione dell’app (`v0.1.N`), così Obtainium capisce quando c’è un aggiornamento.
 
-`Plancia-release.apk` è identica ma accetta come schermo dell’auto solo myCar o Gearslip ufficiale: è la scelta più prudente una volta verificato che tutto funziona. Le due versioni hanno la stessa firma, quindi si può passare dall’una all’altra senza disinstallare.
+`Plancia-release.apk` accetta come schermo dell’auto solo myCar o Gearslip ufficiale, apre le connessioni solo per la myCar firmata e non è una build di debug: un computer a cui hai permesso il debug USB legge i dati di `Plancia-debug.apk`, token compreso. È la scelta più prudente una volta verificato che tutto funziona. Le due versioni hanno la stessa firma, quindi si può passare dall’una all’altra senza disinstallare.
 
 ## Fuori casa
 
