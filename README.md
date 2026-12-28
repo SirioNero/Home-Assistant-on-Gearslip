@@ -64,7 +64,7 @@ Plancia shows your real Home Assistant dashboards, full screen, exactly as they 
 
 <p align="center"><img src="docs/screenshots/myglass-en.webp" width="400" alt="The word kitchen brings the room: a bar for its lights, one for its music playing, a tile for each thing, and the island lamp, held, with its own bar at 20%"></p>
 
-<p align="center"><i>myGlass: type kitchen, and the kitchen comes.</i></p>
+<p align="center"><i>myGlass: type kitchen, and the kitchen comes; hold a lamp, and it gets a bar of its own.</i></p>
 
 [myGlass](https://github.com/SirioNero/myGlass) is a Home screen for Android, and through Plancia its search knows your house. Type a room, and its lights, its music and everything in it come; type a name and, if you allow it, you see who is at home.
 
