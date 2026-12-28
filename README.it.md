@@ -148,17 +148,15 @@ In locale: apri la cartella in Android Studio e premi Run. Senza `app/plancia.ke
 
 Segnalazioni e pull request sono benvenute, soprattutto da chi prova Plancia in auto con impianti Home Assistant diversi. Quando segnali un problema indica il modello di auto o di autoradio, la versione di myCar o di Gearslip e quella di Home Assistant, e cosa vedi sullo schermo.
 
-| File | Cosa contiene |
-|---|---|
-| `data/HaClient.kt` | Connessione WebSocket a Home Assistant |
-| `data/HaRepository.kt` | Quale indirizzo risponde (casa o remoto), plance, riconnessione |
-| `data/Panels.kt` | Le plance nell’ordine della barra laterale di Home Assistant |
-| `car/web/DashboardDisplay.kt` | Il frontend di Home Assistant sulla superficie dell’auto: display virtuale, WebView, accesso, tocchi e scorrimento |
-| `car/web/PageScripts.kt` | Il JavaScript aggiunto alla pagina: barra laterale nascosta, pulsante ☰, scorrimento |
-| `car/screens/` | Le schermate in auto: plancia a tutto schermo, menu, plancia predefinita, dimensione |
-| `door/` | Quello che può chiedere myGlass: chi è (`Door.kt`), cosa si comanda (`Table.kt`, `Listing.kt`), le parole che tolgono il tasto (`Words.kt`), il dialogo con Home Assistant (`House.kt`, `Talk.kt`) |
-| `phone/SettingsActivity.kt` | La schermata di configurazione sul telefono |
-| `phone/BinksCard.kt` | Un liquore per Binks: Bitcoin e Lightning, in fondo alle impostazioni |
+- `data/HaClient.kt`: Connessione WebSocket a Home Assistant
+- `data/HaRepository.kt`: Quale indirizzo risponde (casa o remoto), plance, riconnessione
+- `data/Panels.kt`: Le plance nell’ordine della barra laterale di Home Assistant
+- `car/web/DashboardDisplay.kt`: Il frontend di Home Assistant sulla superficie dell’auto: display virtuale, WebView, accesso, tocchi e scorrimento
+- `car/web/PageScripts.kt`: Il JavaScript aggiunto alla pagina: barra laterale nascosta, pulsante ☰, scorrimento
+- `car/screens/`: Le schermate in auto: plancia a tutto schermo, menu, plancia predefinita, dimensione
+- `door/`: Quello che può chiedere myGlass: chi è (`Door.kt`), cosa si comanda (`Table.kt`, `Listing.kt`), le parole che tolgono il tasto (`Words.kt`), il dialogo con Home Assistant (`House.kt`, `Talk.kt`)
+- `phone/SettingsActivity.kt`: La schermata di configurazione sul telefono
+- `phone/BinksCard.kt`: Un liquore per Binks: Bitcoin e Lightning, in fondo alle impostazioni
 
 ## Offri un liquore a Binks
 

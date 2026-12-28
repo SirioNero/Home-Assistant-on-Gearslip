@@ -148,17 +148,15 @@ Locally: open the folder in Android Studio and press Run. Without `app/plancia.k
 
 Bug reports and pull requests are welcome, especially from people trying Plancia in their car with different Home Assistant setups. When you report a problem, include your car or head unit model, your myCar or Gearslip version and your Home Assistant version, and what you see on the screen.
 
-| File | What it contains |
-|---|---|
-| `data/HaClient.kt` | WebSocket connection to Home Assistant |
-| `data/HaRepository.kt` | Which address answers (home or remote), dashboards, reconnection |
-| `data/Panels.kt` | The dashboards in the order of Home Assistant’s sidebar |
-| `car/web/DashboardDisplay.kt` | The Home Assistant frontend on the car surface: virtual display, WebView, sign-in, taps and scrolling |
-| `car/web/PageScripts.kt` | The JavaScript added to the page: hidden sidebar, ☰ button, scrolling |
-| `car/screens/` | The in-car screens: full-screen dashboard, menu, default dashboard, size |
-| `door/` | What myGlass can ask: who it is (`Door.kt`), what can be controlled (`Table.kt`, `Listing.kt`), the words that take a button away (`Words.kt`), the conversation with Home Assistant (`House.kt`, `Talk.kt`) |
-| `phone/SettingsActivity.kt` | The settings screen on the phone |
-| `phone/BinksCard.kt` | A sake for Binks: Bitcoin and Lightning, at the bottom of the settings |
+- `data/HaClient.kt`: WebSocket connection to Home Assistant
+- `data/HaRepository.kt`: Which address answers (home or remote), dashboards, reconnection
+- `data/Panels.kt`: The dashboards in the order of Home Assistant’s sidebar
+- `car/web/DashboardDisplay.kt`: The Home Assistant frontend on the car surface: virtual display, WebView, sign-in, taps and scrolling
+- `car/web/PageScripts.kt`: The JavaScript added to the page: hidden sidebar, ☰ button, scrolling
+- `car/screens/`: The in-car screens: full-screen dashboard, menu, default dashboard, size
+- `door/`: What myGlass can ask: who it is (`Door.kt`), what can be controlled (`Table.kt`, `Listing.kt`), the words that take a button away (`Words.kt`), the conversation with Home Assistant (`House.kt`, `Talk.kt`)
+- `phone/SettingsActivity.kt`: The settings screen on the phone
+- `phone/BinksCard.kt`: A sake for Binks: Bitcoin and Lightning, at the bottom of the settings
 
 ## Pour Binks a sake
 
