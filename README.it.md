@@ -60,7 +60,7 @@ Plancia mostra le tue plance di Home Assistant vere, a tutto schermo, esattament
 
 ## Sul telefono, con myGlass
 
-<p align="center"><img src="docs/screenshots/myglass-it.webp" width="400" alt="{MYGLASS_ALT_IT}"></p>
+<p align="center"><img src="docs/screenshots/myglass-it.webp" width="400" alt="La parola cucina porta la stanza: una barra per le luci, una per la musica che suona, una tessera per ogni cosa, e la lampada dell’isola, tenuta premuta, con una barra sua al 20%"></p>
 
 <p align="center"><i>myGlass: scrivi cucina, e arriva la cucina.</i></p>
 

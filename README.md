@@ -60,7 +60,7 @@ Plancia shows your real Home Assistant dashboards, full screen, exactly as they 
 
 ## On the phone, with myGlass
 
-<p align="center"><img src="docs/screenshots/myglass-en.webp" width="400" alt="{MYGLASS_ALT_EN}"></p>
+<p align="center"><img src="docs/screenshots/myglass-en.webp" width="400" alt="The word kitchen brings the room: a bar for its lights, one for its music playing, a tile for each thing, and the island lamp, held, with its own bar at 20%"></p>
 
 <p align="center"><i>myGlass: type kitchen, and the kitchen comes.</i></p>
 
