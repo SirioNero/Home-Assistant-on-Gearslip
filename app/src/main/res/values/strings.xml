@@ -4,7 +4,7 @@
     <string name="hint_home" translatable="false">http://homeassistant.local:8123</string>
     <string name="status_failed" translatable="false">✗ %1$s: %2$s</string>
     <string name="door_title" translatable="false">myGlass</string>
-    <string name="tagline">Home Assistant on your car screen, through Gearslip.</string>
+    <string name="tagline">Your Home Assistant, in the car with myCar or Gearslip and in myGlass’s search.</string>
     <string name="label_language">Language</string>
     <string name="label_home">Home address</string>
     <string name="label_remote">Address away from home (optional)</string>
@@ -14,7 +14,7 @@
     <string name="help_token">Create it in Home Assistant: your profile, Security tab, Long-lived access tokens.</string>
     <string name="help_remote">In the car your phone is off your home network: Plancia tries the home address first, then the remote one.</string>
     <string name="save">Save and test the connection</string>
-    <string name="help_car">In the car, open Gearslip: Plancia appears among the apps.</string>
+    <string name="help_car">In the car, open myCar or Gearslip: Plancia is among the apps.</string>
     <string name="status_incomplete">You need at least one address and the token.</string>
     <string name="status_testing">Testing the connection…</string>
     <string name="place_home">Home</string>

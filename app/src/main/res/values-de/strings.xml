@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Home Assistant auf dem Bildschirm deines Autos, über Gearslip.</string>
+    <string name="tagline">Dein Home Assistant, im Auto mit myCar oder Gearslip und in der Suche von myGlass.</string>
     <string name="label_language">Sprache</string>
     <string name="label_home">Adresse zu Hause</string>
     <string name="label_remote">Adresse unterwegs (optional)</string>
@@ -10,7 +10,7 @@
     <string name="help_token">Erstelle es in Home Assistant: dein Profil, Reiter Sicherheit, Langlebige Zugangs-Token.</string>
     <string name="help_remote">Im Auto ist das Handy nicht im Heimnetz: Plancia versucht zuerst die Adresse zu Hause, dann die für unterwegs.</string>
     <string name="save">Speichern und Verbindung testen</string>
-    <string name="help_car">Öffne im Auto Gearslip: Plancia erscheint bei den Apps.</string>
+    <string name="help_car">Öffne im Auto myCar oder Gearslip: Plancia erscheint bei den Apps.</string>
     <string name="status_incomplete">Es braucht mindestens eine Adresse und das Token.</string>
     <string name="status_testing">Verbindung wird getestet…</string>
     <string name="place_home">Zu Hause</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Το Home Assistant στην οθόνη του αυτοκινήτου σας, μέσω του Gearslip.</string>
+    <string name="tagline">Το Home Assistant σας, στο αυτοκίνητο με το myCar ή το Gearslip και στην αναζήτηση του myGlass.</string>
     <string name="label_language">Γλώσσα</string>
     <string name="label_home">Διεύθυνση στο σπίτι</string>
     <string name="label_remote">Διεύθυνση εκτός σπιτιού (προαιρετικό)</string>
@@ -10,7 +10,7 @@
     <string name="help_token">Δημιουργήστε το στο Home Assistant: το προφίλ σας, καρτέλα Ασφάλεια, Διακριτικά πρόσβασης μακράς διαρκείας.</string>
     <string name="help_remote">Στο αυτοκίνητο το τηλέφωνο είναι εκτός οικιακού δικτύου: το Plancia δοκιμάζει πρώτα τη διεύθυνση του σπιτιού και μετά την απομακρυσμένη.</string>
     <string name="save">Αποθήκευση και δοκιμή σύνδεσης</string>
-    <string name="help_car">Στο αυτοκίνητο ανοίξτε το Gearslip: το Plancia εμφανίζεται ανάμεσα στις εφαρμογές.</string>
+    <string name="help_car">Στο αυτοκίνητο ανοίξτε το myCar ή το Gearslip: το Plancia εμφανίζεται ανάμεσα στις εφαρμογές.</string>
     <string name="status_incomplete">Χρειάζεται τουλάχιστον μία διεύθυνση και το διακριτικό.</string>
     <string name="status_testing">Δοκιμή σύνδεσης…</string>
     <string name="place_home">Σπίτι</string>

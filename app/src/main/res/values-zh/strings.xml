@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">通过 Gearslip，在车载屏幕上使用 Home Assistant。</string>
+    <string name="tagline">你的 Home Assistant：在车上通过 myCar 或 Gearslip 使用，也在 myGlass 的搜索里。</string>
     <string name="label_language">语言</string>
     <string name="label_home">家中地址</string>
     <string name="label_remote">外出时的地址（可选）</string>
@@ -10,7 +10,7 @@
     <string name="help_token">在 Home Assistant 中创建：你的个人资料，“安全”选项卡，“长期访问令牌”。</string>
     <string name="help_remote">在车上手机不在家庭网络中：Plancia 会先尝试家中地址，再尝试外出地址。</string>
     <string name="save">保存并测试连接</string>
-    <string name="help_car">在车上打开 Gearslip：Plancia 会出现在应用列表中。</string>
+    <string name="help_car">在车上打开 myCar 或 Gearslip：Plancia 会出现在应用列表中。</string>
     <string name="status_incomplete">至少需要一个地址和令牌。</string>
     <string name="status_testing">正在测试连接…</string>
     <string name="place_home">家中</string>

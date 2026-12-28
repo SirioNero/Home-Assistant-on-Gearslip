@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Home Assistant на экране вашего автомобиля через Gearslip.</string>
+    <string name="tagline">Ваш Home Assistant — в машине с myCar или Gearslip и в поиске myGlass.</string>
     <string name="label_language">Язык</string>
     <string name="label_home">Адрес дома</string>
     <string name="label_remote">Адрес вне дома (необязательно)</string>
@@ -10,7 +10,7 @@
     <string name="help_token">Создайте его в Home Assistant: ваш профиль, вкладка «Безопасность», «Долгосрочные токены доступа».</string>
     <string name="help_remote">В машине телефон вне домашней сети: Plancia сначала пробует домашний адрес, затем удалённый.</string>
     <string name="save">Сохранить и проверить подключение</string>
-    <string name="help_car">В машине откройте Gearslip: Plancia появится среди приложений.</string>
+    <string name="help_car">В машине откройте myCar или Gearslip: Plancia появится среди приложений.</string>
     <string name="status_incomplete">Нужны хотя бы один адрес и токен.</string>
     <string name="status_testing">Проверяю подключение…</string>
     <string name="place_home">Дом</string>

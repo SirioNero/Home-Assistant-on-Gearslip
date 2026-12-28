@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Home Assistant en la pantalla de tu coche, a través de Gearslip.</string>
+    <string name="tagline">Tu Home Assistant, en el coche con myCar o Gearslip y en la búsqueda de myGlass.</string>
     <string name="label_language">Idioma</string>
     <string name="label_home">Dirección de casa</string>
     <string name="label_remote">Dirección fuera de casa (opcional)</string>
@@ -10,7 +10,7 @@
     <string name="help_token">Créalo en Home Assistant: tu perfil, pestaña Seguridad, Tokens de acceso de larga duración.</string>
     <string name="help_remote">En el coche el teléfono está fuera de la red de casa: Plancia prueba primero la dirección de casa y luego la remota.</string>
     <string name="save">Guardar y probar la conexión</string>
-    <string name="help_car">En el coche, abre Gearslip: Plancia aparece entre las apps.</string>
+    <string name="help_car">En el coche, abre myCar o Gearslip: Plancia aparece entre las apps.</string>
     <string name="status_incomplete">Hace falta al menos una dirección y el token.</string>
     <string name="status_testing">Probando la conexión…</string>
     <string name="place_home">Casa</string>
