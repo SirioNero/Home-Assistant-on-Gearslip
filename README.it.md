@@ -12,13 +12,13 @@
   Le tue plance in auto con myCar, la tua casa nella ricerca di myGlass sul telefono.
 </p>
 
-<p align="center">Gratis · niente pubblicità, niente tracciamento · niente Google Play Services · impostazioni in nove lingue · Android 8 o successivo</p>
+<p align="center">Gratis&nbsp;· niente pubblicità, niente tracciamento&nbsp;· niente Google Play Services&nbsp;· impostazioni in nove lingue&nbsp;· Android 8 o successivo</p>
 
 <p align="center">
-  <a href="#installazione"><b>Installazione</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/SirioNero/Plancia/releases/latest"><b>Scarica l’APK</b></a>
-  &nbsp;·&nbsp; <a href="#cosa-passa-e-cosa-no">Cosa passa e cosa no</a>
-  &nbsp;·&nbsp; <a href="#offri-un-liquore-a-binks">Offri un liquore a Binks</a>
+  <a href="#installazione"><b>Installazione</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://github.com/SirioNero/Plancia/releases/latest"><b>Scarica&nbsp;l’APK</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="#cosa-passa-e-cosa-no">Cosa&nbsp;passa&nbsp;e&nbsp;cosa&nbsp;no</a>&nbsp;&nbsp;·&nbsp;
+  <a href="#offri-un-liquore-a-binks">Offri&nbsp;un&nbsp;liquore&nbsp;a&nbsp;Binks</a>
 </p>
 
 ## Il ponte

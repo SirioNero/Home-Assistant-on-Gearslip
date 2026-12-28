@@ -12,13 +12,13 @@
   Your dashboards in the car with myCar, your house in myGlass’s search on the phone.
 </p>
 
-<p align="center">Free of charge · no ads, no tracking · no Google Play Services · settings in nine languages · Android 8 or newer</p>
+<p align="center">Free of charge&nbsp;· no ads, no tracking&nbsp;· no Google Play Services&nbsp;· settings in nine languages&nbsp;· Android 8 or newer</p>
 
 <p align="center">
-  <a href="#install"><b>Install</b></a>
-  &nbsp;·&nbsp; <a href="https://github.com/SirioNero/Plancia/releases/latest"><b>Download the APK</b></a>
-  &nbsp;·&nbsp; <a href="#what-passes-and-what-doesnt">What passes and what doesn’t</a>
-  &nbsp;·&nbsp; <a href="#pour-binks-a-sake">Pour Binks a sake</a>
+  <a href="#install"><b>Install</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="https://github.com/SirioNero/Plancia/releases/latest"><b>Download&nbsp;the&nbsp;APK</b></a>&nbsp;&nbsp;·&nbsp;
+  <a href="#what-passes-and-what-doesnt">What&nbsp;passes&nbsp;and&nbsp;what&nbsp;doesn’t</a>&nbsp;&nbsp;·&nbsp;
+  <a href="#pour-binks-a-sake">Pour&nbsp;Binks&nbsp;a&nbsp;sake</a>
 </p>
 
 ## The bridge
