@@ -47,7 +47,7 @@ myCar needs Android 12 or newer, myGlass Android 13.
 **With [Gearslip](https://github.com/twinksoftware/Gearslip)**, the Plancia app shows your dashboards on the car’s screen: in the car, open Gearslip, and Plancia is among the apps.
 
 <details>
-<summary>The Plancia app in the car: the dashboard and its menu</summary>
+<summary><b>The Plancia app in the car: the dashboard and its menu</b></summary>
 
 Plancia shows your real Home Assistant dashboards, full screen, exactly as they look in the browser or in the official app: same cards, same views, same theme. Home Assistant draws them itself; Plancia puts its frontend on the surface myCar or Gearslip lends to map apps and signs it in with your token, so it never asks you to log in.
 

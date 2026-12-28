@@ -47,7 +47,7 @@ myCar vuole Android 12 o successivo, myGlass Android 13.
 **Con [Gearslip](https://github.com/twinksoftware/Gearslip)** è l’app Plancia a mostrare le tue plance sullo schermo dell’auto: in auto apri Gearslip, e Plancia è tra le app.
 
 <details>
-<summary>L’app Plancia in auto: la plancia e il suo menu</summary>
+<summary><b>L’app Plancia in auto: la plancia e il suo menu</b></summary>
 
 Plancia mostra le tue plance di Home Assistant vere, a tutto schermo, esattamente come le vedi nel browser o nell’app ufficiale: stesse schede, stesse viste, stesso tema. Le disegna Home Assistant stesso: Plancia ne apre il frontend sulla superficie che myCar o Gearslip presta alle app con mappa e lo autentica con il tuo token, così non chiede mai il login.
 
