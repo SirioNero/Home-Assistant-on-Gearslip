@@ -151,5 +151,5 @@ jobs:
           # Il tag è la versione dell'app (versionName in app/build.gradle.kts): Obtainium li confronta.
           tag_name: v0.1.${{ github.run_number }}
           name: Plancia 0.1.${{ github.run_number }}
-          body: Installa Plancia-debug.apk. Plancia-release.apk accetta come schermo dell’auto solo myCar o Gearslip ufficiale.
+          body: "Installa Plancia-release.apk. Plancia-debug.apk serve solo per le prove: accetta qualunque app come schermo dell’auto, e un computer col debug USB permesso ne legge i dati, token compreso."
           files: apk/*.apk
