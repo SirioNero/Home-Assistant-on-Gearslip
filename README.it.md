@@ -12,7 +12,7 @@
   Le tue plance in auto con myCar, la tua casa nella ricerca di myGlass sul telefono.
 </p>
 
-<p align="center">Gratis&nbsp;· niente pubblicità, niente tracciamento&nbsp;· niente Google Play Services&nbsp;· impostazioni in nove lingue&nbsp;· Android 8 o successivo</p>
+<p align="center">Gratis&nbsp;· niente pubblicità, niente tracciamento&nbsp;· niente Google Play Services&nbsp;· impostazioni in nove lingue&nbsp;· Android&nbsp;8&nbsp;o&nbsp;successivo</p>
 
 <p align="center">
   <a href="#installazione"><b>Installazione</b></a>&nbsp;&nbsp;·&nbsp;

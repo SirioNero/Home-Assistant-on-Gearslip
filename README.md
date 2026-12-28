@@ -12,7 +12,7 @@
   Your dashboards in the car with myCar, your house in myGlass’s search on the phone.
 </p>
 
-<p align="center">Free of charge&nbsp;· no ads, no tracking&nbsp;· no Google Play Services&nbsp;· settings in nine languages&nbsp;· Android 8 or newer</p>
+<p align="center">Free of charge&nbsp;· no ads, no tracking&nbsp;· no Google Play Services&nbsp;· settings in nine languages&nbsp;· Android&nbsp;8&nbsp;or&nbsp;newer</p>
 
 <p align="center">
   <a href="#install"><b>Install</b></a>&nbsp;&nbsp;·&nbsp;
