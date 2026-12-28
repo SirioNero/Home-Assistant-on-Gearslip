@@ -68,7 +68,7 @@ Plancia shows your real Home Assistant dashboards, full screen, exactly as they 
 
 [myGlass](https://github.com/SirioNero/myGlass) is a Home screen for Android, and through Plancia its search knows your house. Type a room, and its lights, its music and everything in it come; type a name and, if you allow it, you see who is at home. Lights, fans, blinds, media players and vacuums answer at once; plugs, climate, scenes, scripts and buttons want a second tap, and a switch of their own; doors, gates, garages, locks and alarms never have a button.
 
-It’s off until you turn it on in Plancia’s settings, where four switches appear if myGlass is on the phone. From myGlass 0.6 the search finds your things; rooms and people need myGlass 0.7 and Plancia 0.1.46, or newer. myGlass never reaches your house over the network and never sees your addresses or your token, and what you type in its search never reaches Plancia.
+It’s off until you turn it on in Plancia’s settings, where up to four switches appear if myGlass is on the phone. From myGlass 0.6 the search finds your things; rooms and people need myGlass 0.7 and Plancia 0.1.46, or newer. myGlass never reaches your house over the network and never sees your addresses or your token, and what you type in its search never reaches Plancia.
 
 ## What passes and what doesn’t
 

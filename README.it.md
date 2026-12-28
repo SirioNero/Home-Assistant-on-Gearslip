@@ -68,7 +68,7 @@ Plancia mostra le tue plance di Home Assistant vere, a tutto schermo, esattament
 
 [myGlass](https://github.com/SirioNero/myGlass) è una Home per Android, e attraverso Plancia la sua ricerca conosce la tua casa. Scrivi una stanza, e arrivano le luci, la musica e tutto quello che c’è; scrivi un nome e, se lo permetti, vedi chi è in casa. Luci, ventilatori, tapparelle, lettori e aspirapolvere rispondono subito; prese, clima, scene, script e pulsanti vogliono un secondo tocco, e un interruttore loro; porte, cancelli, garage, serrature e allarmi un tasto non ce l’hanno mai.
 
-È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono quattro interruttori. Da myGlass 0.6 la ricerca trova le cose di casa; stanze e persone vogliono myGlass 0.7 e Plancia 0.1.46, o successive. myGlass non arriva a casa dalla rete e non vede mai i tuoi indirizzi né il tuo token, e quello che scrivi nella sua ricerca a Plancia non arriva.
+È spento finché non lo accendi nelle impostazioni di Plancia, dove, se myGlass è sul telefono, ci sono fino a quattro interruttori. Da myGlass 0.6 la ricerca trova le cose di casa; stanze e persone vogliono myGlass 0.7 e Plancia 0.1.46, o successive. myGlass non arriva a casa dalla rete e non vede mai i tuoi indirizzi né il tuo token, e quello che scrivi nella sua ricerca a Plancia non arriva.
 
 ## Cosa passa e cosa no
 
