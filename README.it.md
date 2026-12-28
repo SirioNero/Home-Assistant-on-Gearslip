@@ -42,7 +42,7 @@ myCar ha Plancia dentro di sé: le tue plance a tutto schermo dalla griglia dell
 - **Anche con Tailscale.** Per collegarsi all’auto senza fili myCar resta fuori dalla VPN; Plancia, che ci sta dentro, apre per myCar le connessioni verso Home Assistant, e solo verso gli indirizzi scritti in Plancia.
 - **Se myCar da sola non arriva a Home Assistant**, al suo posto in auto c’è l’app Plancia, per il resto del viaggio.
 
-**Con Gearslip** è l’app Plancia a mostrare le tue plance sullo schermo dell’auto: in auto apri Gearslip, e Plancia è tra le app.
+**Con [Gearslip](https://github.com/twinksoftware/Gearslip)** è l’app Plancia a mostrare le tue plance sullo schermo dell’auto: in auto apri Gearslip, e Plancia è tra le app.
 
 <details>
 <summary>L’app Plancia in auto: la plancia e il suo menu</summary>

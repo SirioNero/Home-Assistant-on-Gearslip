@@ -42,7 +42,7 @@ myCar has Plancia built in: your dashboards full screen from the app grid, on a 
 - **With Tailscale too.** To reach the car over Wi-Fi, myCar stays out of the VPN; Plancia, inside it, opens the connections to Home Assistant for myCar, and only to the addresses set in Plancia.
 - **If myCar can’t reach Home Assistant by itself**, the Plancia app takes its place in the car for the rest of the drive.
 
-**With Gearslip**, the Plancia app shows your dashboards on the car’s screen: in the car, open Gearslip, and Plancia is among the apps.
+**With [Gearslip](https://github.com/twinksoftware/Gearslip)**, the Plancia app shows your dashboards on the car’s screen: in the car, open Gearslip, and Plancia is among the apps.
 
 <details>
 <summary>The Plancia app in the car: the dashboard and its menu</summary>
