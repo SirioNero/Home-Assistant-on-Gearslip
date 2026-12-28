@@ -71,23 +71,25 @@ Plancia shows your real Home Assistant dashboards, full screen, exactly as they 
 - **One tap** for lights, fans, blinds, media players and vacuums.
 - **A second tap**, and a switch of their own in Plancia, for plugs, climate, scenes, scripts and buttons.
 - **Never a button** for doors, gates, garages, locks and alarms.
+- **What you type, in your lists**: the words in the search can become an item in the shopping list, or in any list of your Home Assistant, with a touch on the line that names it.
 
-It’s off until you turn it on in Plancia’s settings, where up to four switches appear if myGlass is on the phone. From myGlass 0.6 the search finds your things; rooms and people need myGlass 0.7 and Plancia 0.1.46, or newer. myGlass never reaches your house over the network and never sees your addresses or your token, and what you type in its search never reaches Plancia.
+It’s off until you turn it on in Plancia’s settings, where up to five switches appear if myGlass is on the phone. From myGlass 0.6 the search finds your things; rooms and people need myGlass 0.7, and the lists myGlass 0.9. myGlass never reaches your house over the network and never sees your addresses or your token, and what you type in its search reaches Plancia only when you touch the line of a list.
 
 ## What passes and what doesn’t
 
 **The token** stays in Plancia’s private preferences on the phone and, with the addresses, goes into Android’s backup and into a move to a new phone, if you use them. From Plancia it goes to your Home Assistant and to no other site: to test the connection, for the pages in the car, and when myGlass asks for something. It goes to myCar, with the rest of the account, when myCar asks for it. It never goes to myGlass, to Gearslip or to any other app.
 
-**Who can ask**: myGlass, for the list of your house and the commands; myCar, for the account and for its connections to Home Assistant when it stays out of Tailscale. Nobody else: Plancia checks the package name and the signature of the app that asks, every time, and on Android 8 it answers no one. One exception, only in `Plancia-debug.apk`, for the tests: those connections are also opened for myCar’s test build, `io.github.sirionero.mycar.dev`, by its name alone, on Android 8 too. They still go only to your Home Assistant addresses, and Plancia puts no token in them. `Plancia-debug.apk` is also a debug build: a computer you have allowed for USB debugging can read its data, token included.
+**Who can ask**: myGlass, for the list of your house, the commands and what you write in your lists; myCar, for the account and for its connections to Home Assistant when it stays out of Tailscale. Nobody else: Plancia checks the package name and the signature of the app that asks, every time, and on Android 8 it answers no one. One exception, only in `Plancia-debug.apk`, for the tests: those connections are also opened for myCar’s test build, `io.github.sirionero.mycar.dev`, by its name alone, on Android 8 too. They still go only to your Home Assistant addresses, and Plancia puts no token in them. `Plancia-debug.apk` is also a debug build: a computer you have allowed for USB debugging can read its data, token included.
 
 **The car’s screen**: `Plancia-debug.apk` draws your dashboards, signed in, for any app that acts as the screen of a car, and takes its taps; `Plancia-release.apk` only for myCar and the official Gearslip.
 
-**To myGlass** goes only what the four switches allow:
+**With myGlass** only what the five switches allow passes:
 
 - **myGlass can find the things in your home and control lights, fans, blinds, media players and vacuums.** Plancia gives myGlass a list with names, rooms and states. It stays on the phone, and Plancia deletes its copy when you turn the switch off or save the settings again. A light that dims has a bar, and so does the volume of a media player; the lights of a room go on, off or to a level together, with one command.
 - **Also plugs, climate, scenes, scripts and buttons.** They can do anything you have set up in Home Assistant, even open a gate or turn off the alarm: that’s why they have a switch of their own, and in myGlass they ask for a second touch.
 - **Also with the http:// address**, which is there only if none of the saved addresses starts with `https://`. With `http://` the token travels unencrypted, and on another network someone else may answer at that address: turn it on only if the address can be reached only from your home or through your VPN. Even then, Plancia never uses it for myGlass on mobile data alone. If there is an `https://` address, what myGlass asks for goes only there.
 - **Also where the people in your home are.** With it on, for each person in Home Assistant myGlass gets whether they are at home or away, the zone they are in and since when, and their position if Home Assistant has one, to show where they are and give you the way there with your maps app. With it off, myGlass gets only their names. In its copy Plancia keeps only whether they are at home or away: the zone, since when and the position stay in memory, and the position is forgotten when you turn the switch off. myGlass forgets all of it ten minutes after your last search. A person is never controlled.
+- **myGlass can write in your lists.** With it on, what you type in myGlass’s search can become an item in one of your Home Assistant to-do lists, like the shopping list or one that syncs with your other devices, but only when you touch the line that names that list: that text, once, to that list, and nothing else. Nothing goes while you type. Only the lists that can take a new item are offered; Plancia reads them from Home Assistant when myGlass asks, and keeps no copy. It says the item is written only when it sees it in the list; if it doesn’t see it in time it says so, and for a minute it doesn’t send the same item to the same list again, so that a second touch never writes it twice. Right after, “Undo” in myGlass can take it out of the list, that item and no other, if it is still as it was written: for that Plancia keeps in memory, for a minute, which item it was, never the text. Plancia never puts the text into a log, a file or an error message; Home Assistant, as with every action, also notes it in its history, which it usually keeps for 10 days: “Undo” takes it out of the list, not out of the history. An automation that starts when an item is added starts this way too.
 
 What Plancia recognizes as a way into your home is in the list, but can’t be controlled from there, whatever the switches say:
 
@@ -100,7 +102,7 @@ Nobody can tell what a script or a button with an ordinary name does, though: if
 
 If you move something to another room in Home Assistant, or hide it, the list shows it within an hour, or as soon as you save the settings again. Before controlling a blind, a plug or a scene, though, Plancia checks again where it is and what it belongs to, and before the lights of a room, which lights are in it, unless it did so less than a minute ago.
 
-Below the switches you can see how the last reading and the last command went. What you type in the search never reaches Plancia.
+Below the switches you can see how the last reading and the last command went, and the last item if you have written one. What you type in the search reaches Plancia only with the fifth switch on, and only when you touch the line of a list: then it goes, as you typed it, to that list. Plancia keeps no copy of it; Home Assistant’s history does, as for every action.
 
 ## Install
 
@@ -160,7 +162,7 @@ Bug reports and pull requests are welcome, especially from people trying Plancia
 - `car/web/DashboardDisplay.kt`: The Home Assistant frontend on the car surface: virtual display, WebView, sign-in, taps and scrolling
 - `car/web/PageScripts.kt`: The JavaScript added to the page: hidden sidebar, ☰ button, scrolling
 - `car/screens/`: The in-car screens: full-screen dashboard, menu, default dashboard, size
-- `door/`: What myGlass can ask: who it is (`Door.kt`), what can be controlled (`Table.kt`, `Listing.kt`), the words that take a button away (`Words.kt`), the conversation with Home Assistant (`House.kt`, `Talk.kt`)
+- `door/`: What myGlass can ask: who it is (`Door.kt`), what can be controlled (`Table.kt`, `Listing.kt`), the words that take a button away (`Words.kt`), the conversation with Home Assistant (`House.kt`, `Talk.kt`), the lists and their items (`Lists.kt`)
 - `phone/SettingsActivity.kt`: The settings screen on the phone
 - `phone/BinksCard.kt`: A sake for Binks: Bitcoin and Lightning, at the bottom of the settings
 
