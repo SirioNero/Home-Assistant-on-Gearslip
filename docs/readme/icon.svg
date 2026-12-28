@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="Plancia">
+<title>Plancia</title>
+<defs><clipPath id="r"><rect width="108" height="108" rx="26"/></clipPath></defs>
+<g clip-path="url(#r)">
+<path fill="#0E1420" d="M0,0h108v108h-108z"/>
+<path fill="#FFC27A" fill-opacity=".2" d="M36,64a18,18 0 1,0 36,0a18,18 0 1,0 -36,0z"/>
+<path fill="none" stroke="#EEF2F7" stroke-width="4.5" stroke-linejoin="round" d="M30,52 L54,32 L78,52 L78,78 L30,78 Z"/>
+<path fill="#FFC27A" d="M47,64a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z"/>
+</g>
+<rect x="1" y="1" width="106" height="106" rx="25" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="2"/>
+</svg>
