@@ -94,7 +94,7 @@ Nobody can tell what a script or a button with an ordinary name does, though: if
 
 If you move something to another room in Home Assistant, or hide it, the list shows it within an hour, or as soon as you save the settings again. Before controlling a blind, a plug or a scene, though, Plancia checks again where it is and what it belongs to, and before the lights of a room, which lights are in it, unless it did so less than a minute ago.
 
-Below the switches you can see how the last reading and the last command went. Only myGlass gets an answer: Plancia checks its package name and its signature every time, and on Android 8 it answers no one. What you type in the search never reaches Plancia.
+Below the switches you can see how the last reading and the last command went. What you type in the search never reaches Plancia.
 
 ## Install
 

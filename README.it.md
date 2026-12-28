@@ -94,7 +94,7 @@ Cosa fa uno script o un pulsante con un nome qualunque, però, non lo può saper
 
 Se in Home Assistant sposti una cosa in un’altra stanza, o la nascondi, l’elenco lo sa entro un’ora, o appena salvi di nuovo le impostazioni. Prima di comandare una tapparella, una presa o una scena, però, Plancia ricontrolla dove sta e di cosa fa parte, e prima delle luci di una stanza quali ci sono, a meno che non l’abbia fatto da meno di un minuto.
 
-Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo comando. Plancia risponde solo a myGlass, controllandone ogni volta il nome del pacchetto e la firma, e su Android 8 non risponde a nessuno. Quello che scrivi nella ricerca a Plancia non arriva.
+Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo comando. Quello che scrivi nella ricerca a Plancia non arriva.
 
 ## Installazione
 
