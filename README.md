@@ -72,7 +72,7 @@ It’s off until you turn it on in Plancia’s settings, where four switches app
 
 **The token** stays in Plancia’s private preferences on the phone. From Plancia it goes to your Home Assistant and to no other site: to test the connection, for the pages in the car, and when myGlass asks for something. It goes to myCar, with the rest of the account, when myCar asks for it. It never goes to myGlass, to Gearslip or to any other app.
 
-**Who can ask**: myGlass, for the list of your house and the commands; myCar, for the account and for its connections to Home Assistant when it stays out of Tailscale. Nobody else: Plancia checks the package name and the signature of the app that asks, every time, and on Android 8 it answers no one. One exception, only in `Plancia-debug.apk`, for the tests: those connections are also opened for myCar’s test build, `io.github.sirionero.mycar.dev`, by its name alone. They still go only to your Home Assistant addresses, and Plancia puts no token in them.
+**Who can ask**: myGlass, for the list of your house and the commands; myCar, for the account and for its connections to Home Assistant when it stays out of Tailscale. Nobody else: Plancia checks the package name and the signature of the app that asks, every time, and on Android 8 it answers no one. One exception, only in `Plancia-debug.apk`, for the tests: those connections are also opened for myCar’s test build, `io.github.sirionero.mycar.dev`, by its name alone, on Android 8 too. They still go only to your Home Assistant addresses, and Plancia puts no token in them.
 
 **The car’s screen**: `Plancia-debug.apk` draws your dashboards, signed in, for any app that acts as the screen of a car, and takes its taps; `Plancia-release.apk` only for myCar and the official Gearslip.
 
