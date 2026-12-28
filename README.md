@@ -12,7 +12,7 @@
   Your dashboards in the car with myCar, your house in myGlass’s search on the phone.
 </p>
 
-<p align="center">Free of charge&nbsp;· no ads, no tracking&nbsp;· no Google Play Services&nbsp;· settings in nine languages&nbsp;· Android&nbsp;8&nbsp;or&nbsp;newer</p>
+<p align="center">Free software (AGPL-3.0)&nbsp;· no ads, no tracking&nbsp;· no Google Play Services&nbsp;· settings in nine languages&nbsp;· Android&nbsp;8&nbsp;or&nbsp;newer</p>
 
 <p align="center">
   <a href="#install"><b>Install</b></a>&nbsp;&nbsp;·&nbsp;
@@ -187,3 +187,7 @@ lno1pgqppmsrse80qf0aara4slvcjxrvu6j2rp5ftmjy4yntlsmsutpkvkt6878s8qcdajhkvvql4u7u
 ```
 
 In the app it is at the bottom of the settings: Bitcoin and Lightning, each with buttons to open your wallet or copy it.
+
+## License
+
+Copyright (C) 2026 SirioNero. Plancia is free software under the [AGPL-3.0](LICENSE).

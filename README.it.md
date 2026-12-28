@@ -12,7 +12,7 @@
   Le tue plance in auto con myCar, la tua casa nella ricerca di myGlass sul telefono.
 </p>
 
-<p align="center">Gratis&nbsp;· niente pubblicità, niente tracciamento&nbsp;· niente Google Play Services&nbsp;· impostazioni in nove lingue&nbsp;· Android&nbsp;8&nbsp;o&nbsp;successivo</p>
+<p align="center">Software libero (AGPL-3.0)&nbsp;· niente pubblicità, niente tracciamento&nbsp;· niente Google Play Services&nbsp;· impostazioni in nove lingue&nbsp;· Android&nbsp;8&nbsp;o&nbsp;successivo</p>
 
 <p align="center">
   <a href="#installazione"><b>Installazione</b></a>&nbsp;&nbsp;·&nbsp;
@@ -187,3 +187,7 @@ lno1pgqppmsrse80qf0aara4slvcjxrvu6j2rp5ftmjy4yntlsmsutpkvkt6878s8qcdajhkvvql4u7u
 ```
 
 Nell’app è in fondo alle impostazioni: Bitcoin e Lightning, ognuno coi tasti per aprire il tuo portafoglio o copiarlo.
+
+## Licenza
+
+Copyright (C) 2026 SirioNero. Plancia è software libero con licenza [AGPL-3.0](LICENSE).
