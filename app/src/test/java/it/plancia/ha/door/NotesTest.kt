@@ -202,6 +202,30 @@ class NotesTest {
     }
 
     @Test
+    fun `con un server CalDAV lento la voce arriva tardi, e la si aspetta per tutto il tempo del comando`() {
+        // Home Assistant risponde appena il server ha scritto la voce, e la ridice quando ha riletto l'elenco: con un server
+        // lento ben dopo il tempo in cui si guarda una luce (qui 200 ms), ma prima della fine del comando (2 s).
+        house = open(Times(read = 2_000, act = 2_000, address = 1_000, short = 1_000, quick = 4_000, again = 10, watch = 200, watchBlind = 200))
+        home.tells = FakeHome.Tells.NEVER
+        ready()
+        thread {
+            waitFor { home.heard("call_service").size == 1 }
+            Thread.sleep(600)
+            phone.lines.last().push(home.tell("todo.spesa"))
+        }
+        val written = note("latte")
+        assertEquals("done", written["result"])
+        assertEquals(listOf("pane", "latte"), summaries())
+        thread {
+            waitFor { home.heard("call_service").size == 2 }
+            Thread.sleep(600)
+            phone.lines.last().push(home.tell("todo.spesa"))
+        }
+        assertEquals("anche per toglierla", mapOf("result" to "done"), house.unnote(written["undo"] as String))
+        assertEquals(listOf("pane"), summaries())
+    }
+
+    @Test
     fun `mai vista, forse è scritta, e non riparte da sola`() {
         home.tells = FakeHome.Tells.NEVER
         house = open(quick)

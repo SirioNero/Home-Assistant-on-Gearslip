@@ -524,8 +524,10 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         val until = phone.uptime() + times.act
         val reach = if (silent()) phone.uptime() + times.short else until
         var uid: String? = null
+        // La voce la si aspetta per tutto il tempo del comando, non quanto una luce: con CalDAV Home Assistant risponde appena
+        // il server l'ha scritta, e la ridice solo dopo aver riletto l'elenco, altre due domande al server.
         val outcome = through(account, reach, { Writing(account.token, list, title, note, mayWrite) }) { talk, line ->
-            watch(talk, line, until, times.watch).also { uid = talk.uid }
+            watch(talk, line, until, times.act).also { uid = talk.uid }
         }
         // Partita, anche se non si sa se è arrivata: per un minuto la stessa non riparte.
         if (outcome != Outcome.DONE && outcome != Outcome.SENT) return Written(outcome)
@@ -560,7 +562,8 @@ class House(private val phone: Phone, private val shelf: Shelf, private val time
         val until = phone.uptime() + times.act
         val reach = if (silent()) phone.uptime() + times.short else until
         val make = { Erasing(account.token, written.list, written.uid!!, written.same, mayWrite) }
-        val outcome = through(account, reach, make) { talk, line -> watch(talk, line, until, times.watch) }
+        // Come quando la si scrive: per tutto il tempo del comando.
+        val outcome = through(account, reach, make) { talk, line -> watch(talk, line, until, times.act) }
         when (outcome) {
             // Tolta: la stessa voce si può scrivere di nuovo.
             Outcome.DONE -> recent.forget(written)
