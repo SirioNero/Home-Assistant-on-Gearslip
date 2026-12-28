@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Home Assistant sullo schermo dell’auto, tramite Gearslip.</string>
+    <string name="tagline">Il tuo Home Assistant, in auto con myCar o Gearslip e nella ricerca di myGlass.</string>
     <string name="label_language">Lingua</string>
     <string name="label_home">Indirizzo di casa</string>
     <string name="label_remote">Indirizzo da fuori casa (facoltativo)</string>
@@ -10,7 +10,7 @@
     <string name="help_token">Crealo in Home Assistant: il tuo profilo, scheda Sicurezza, Token di accesso a lungo termine.</string>
     <string name="help_remote">In auto il telefono è fuori dalla rete di casa: Plancia prova prima l’indirizzo di casa, poi quello remoto.</string>
     <string name="save">Salva e prova la connessione</string>
-    <string name="help_car">In auto apri Gearslip: Plancia compare tra le app.</string>
+    <string name="help_car">In auto apri myCar o Gearslip: Plancia è tra le app.</string>
     <string name="status_incomplete">Servono almeno un indirizzo e il token.</string>
     <string name="status_testing">Provo la connessione…</string>
     <string name="place_home">Casa</string>
@@ -53,6 +53,18 @@
     <string name="door_no_answer">casa non risponde</string>
     <string name="door_refused">Home Assistant rifiuta il token: creane uno nuovo e salvalo</string>
     <string name="door_not_from_here">non si comanda da qui</string>
+    <string name="door_lists">myGlass può scrivere nei tuoi elenchi</string>
+    <string name="door_lists_help">Acceso, quello che scrivi nella ricerca di myGlass diventa una voce di un tuo elenco di Home Assistant, e la vede chi apre quell’elenco, ma solo quando tocchi la riga col suo nome, e solo quella volta. Subito dopo, “Annulla” in myGlass la toglie dall’elenco; più tardi la togli da lì. Plancia non ne tiene una copia; Home Assistant, come per ogni azione, la segna anche nella sua cronologia, che di solito dura 10 giorni. Se un’automazione parte quando si aggiunge una voce, parte anche così. Spento, non arriva niente. Funziona da myGlass 0.9 in poi.</string>
+    <string name="door_last_note">Ultima voce (%1$s): %2$s</string>
+    <string name="door_written">scritta</string>
+    <string name="door_taken_back">tolta</string>
+    <string name="door_note_sent">mandata, ma non vista nell’elenco</string>
+    <string name="door_undo_sent">chiesto di toglierla, ma non visto</string>
+    <string name="door_list_changed">quell’elenco era cambiato, non è partito niente</string>
+    <string name="door_note_changed">nell’elenco era cambiata: non è stata tolta</string>
+    <string name="door_list_unavailable">quell’elenco non è disponibile</string>
+    <string name="door_note_refused">quell’elenco non la prende</string>
+    <string name="door_late">troppo tardi per toglierla</string>
     <plurals name="door_found">
         <item quantity="one">%1$d cosa trovata</item>
         <item quantity="other">%1$d cose trovate</item>

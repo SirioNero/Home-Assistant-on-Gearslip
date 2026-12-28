@@ -4,7 +4,7 @@
     <string name="hint_home" translatable="false">http://homeassistant.local:8123</string>
     <string name="status_failed" translatable="false">✗ %1$s: %2$s</string>
     <string name="door_title" translatable="false">myGlass</string>
-    <string name="tagline">Home Assistant on your car screen, through Gearslip.</string>
+    <string name="tagline">Your Home Assistant, in the car with myCar or Gearslip and in myGlass’s search.</string>
     <string name="label_language">Language</string>
     <string name="label_home">Home address</string>
     <string name="label_remote">Address away from home (optional)</string>
@@ -14,7 +14,7 @@
     <string name="help_token">Create it in Home Assistant: your profile, Security tab, Long-lived access tokens.</string>
     <string name="help_remote">In the car your phone is off your home network: Plancia tries the home address first, then the remote one.</string>
     <string name="save">Save and test the connection</string>
-    <string name="help_car">In the car, open Gearslip: Plancia appears among the apps.</string>
+    <string name="help_car">In the car, open myCar or Gearslip: Plancia is among the apps.</string>
     <string name="status_incomplete">You need at least one address and the token.</string>
     <string name="status_testing">Testing the connection…</string>
     <string name="place_home">Home</string>
@@ -57,6 +57,18 @@
     <string name="door_no_answer">your home does not answer</string>
     <string name="door_refused">Home Assistant refuses the token: create a new one and save it</string>
     <string name="door_not_from_here">not controlled from here</string>
+    <string name="door_lists">myGlass can write in your lists</string>
+    <string name="door_lists_help">On, what you type in myGlass’s search becomes an item in one of your Home Assistant lists, seen by anyone who opens that list, but only when you touch the line with its name, and only that once. Right after, “Undo” in myGlass takes it out of the list; later, remove it there. Plancia keeps no copy of it; Home Assistant, as with every action, also notes it in its history, which usually lasts 10 days. If an automation starts when an item is added, it starts this way too. Off, nothing arrives. It works with myGlass 0.9 or later.</string>
+    <string name="door_last_note">Last note (%1$s): %2$s</string>
+    <string name="door_written">written</string>
+    <string name="door_taken_back">taken back</string>
+    <string name="door_note_sent">sent, not seen in the list</string>
+    <string name="door_undo_sent">asked to take it back, not seen</string>
+    <string name="door_list_changed">that list had changed, nothing was sent</string>
+    <string name="door_note_changed">it had changed in the list: not taken back</string>
+    <string name="door_list_unavailable">that list is not available</string>
+    <string name="door_note_refused">that list does not take it</string>
+    <string name="door_late">too late to take it back</string>
     <plurals name="door_found">
         <item quantity="one">%1$d thing found</item>
         <item quantity="other">%1$d things found</item>

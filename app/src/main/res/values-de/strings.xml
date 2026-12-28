@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Home Assistant auf dem Bildschirm deines Autos, über Gearslip.</string>
+    <string name="tagline">Dein Home Assistant, im Auto mit myCar oder Gearslip und in der Suche von myGlass.</string>
     <string name="label_language">Sprache</string>
     <string name="label_home">Adresse zu Hause</string>
     <string name="label_remote">Adresse unterwegs (optional)</string>
@@ -10,7 +10,7 @@
     <string name="help_token">Erstelle es in Home Assistant: dein Profil, Reiter Sicherheit, Langlebige Zugangs-Token.</string>
     <string name="help_remote">Im Auto ist das Handy nicht im Heimnetz: Plancia versucht zuerst die Adresse zu Hause, dann die für unterwegs.</string>
     <string name="save">Speichern und Verbindung testen</string>
-    <string name="help_car">Öffne im Auto Gearslip: Plancia erscheint bei den Apps.</string>
+    <string name="help_car">Öffne im Auto myCar oder Gearslip: Plancia erscheint bei den Apps.</string>
     <string name="status_incomplete">Es braucht mindestens eine Adresse und das Token.</string>
     <string name="status_testing">Verbindung wird getestet…</string>
     <string name="place_home">Zu Hause</string>
@@ -53,6 +53,18 @@
     <string name="door_no_answer">dein Zuhause antwortet nicht</string>
     <string name="door_refused">Home Assistant lehnt das Token ab: Erstelle ein neues und speichere es</string>
     <string name="door_not_from_here">von hier nicht bedienbar</string>
+    <string name="door_lists">myGlass darf in deine Listen schreiben</string>
+    <string name="door_lists_help">Eingeschaltet wird, was du in der Suche von myGlass schreibst, zu einem Eintrag in einer deiner Listen in Home Assistant, den jeder sieht, der diese Liste öffnet, aber nur, wenn du die Zeile mit ihrem Namen berührst, und nur dieses eine Mal. Gleich danach nimmt „Undo“ in myGlass ihn wieder aus der Liste; später entfernst du ihn dort. Plancia behält keine Kopie davon; Home Assistant vermerkt ihn, wie bei jeder Aktion, auch in seinem Verlauf, der meist 10 Tage lang aufbewahrt wird. Wenn eine Automation startet, sobald ein Eintrag hinzugefügt wird, startet sie auch so. Ausgeschaltet kommt nichts an. Funktioniert ab myGlass 0.9.</string>
+    <string name="door_last_note">Letzter Eintrag (%1$s): %2$s</string>
+    <string name="door_written">geschrieben</string>
+    <string name="door_taken_back">zurückgenommen</string>
+    <string name="door_note_sent">gesendet, nicht in der Liste gesehen</string>
+    <string name="door_undo_sent">Zurücknehmen angefragt, nicht gesehen</string>
+    <string name="door_list_changed">die Liste hatte sich geändert, nichts wurde gesendet</string>
+    <string name="door_note_changed">der Eintrag hatte sich in der Liste geändert: nicht zurückgenommen</string>
+    <string name="door_list_unavailable">die Liste ist nicht verfügbar</string>
+    <string name="door_note_refused">die Liste nimmt ihn nicht an</string>
+    <string name="door_late">zu spät zum Zurücknehmen</string>
     <plurals name="door_found">
         <item quantity="one">%1$d Ding gefunden</item>
         <item quantity="other">%1$d Dinge gefunden</item>

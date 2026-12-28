@@ -15,8 +15,9 @@ import it.plancia.ha.R
 
 /**
  * La porta per la ricerca di myGlass, la schermata Home dello stesso autore, che non arriva a casa dalla rete: le dà
- * l'elenco delle cose di casa e fa per lei un comando alla volta. Il patto tra le due app è docs/SOURCES.md, nel
- * repository di myGlass; cosa si può comandare è in Table.kt, cosa succede in House.kt.
+ * l'elenco delle cose di casa e fa per lei un comando alla volta; se lo si permette, scrive per lei una voce in un elenco
+ * di Home Assistant, e la toglie. Il patto tra le due app è docs/SOURCES.md, nel repository di myGlass; cosa si può
+ * comandare è in Table.kt, cosa succede in House.kt, gli elenchi in Lists.kt.
  *
  * È esportata e senza un permesso nel manifest, perché le due app hanno firme diverse: chi può chiamare lo dice
  * myglass_allowlist, e si guarda qui, a ogni chiamata. Chiunque altro riceve una SecurityException e niente altro. Vale
@@ -40,6 +41,11 @@ class Door : ContentProvider() {
             "refresh" -> bundle(mapOf("result" to house.refresh().code))
             "act" -> bundle(house.act(arg, extras?.getString("verb"), extras?.level))
             "lights" -> bundle(house.lights(arg, extras?.getString("verb"), extras?.level))
+            "lists" -> bundle(house.lists())
+            "note" -> bundle(
+                with(extras ?: Bundle()) { house.note(arg, any("title"), any("text"), any("description"), any("day"), any("due")) },
+            )
+            "unnote" -> bundle(house.unnote(arg))
             else -> Bundle()
         }
     }
@@ -47,6 +53,10 @@ class Door : ContentProvider() {
     /** Il numero di una barra, com'è arrivato: di che tipo sia lo guarda House. */
     @Suppress("DEPRECATION")
     private val Bundle.level: Any? get() = if (containsKey("level")) get("level") else null
+
+    /** Quello che myGlass ha messo con la chiave [key], com'è arrivato: lo guarda House. */
+    @Suppress("DEPRECATION")
+    private fun Bundle.any(key: String): Any? = if (containsKey(key)) get(key) else null
 
     private val house: House get() = (context!!.applicationContext as PlanciaApp).house
 
@@ -70,6 +80,8 @@ class Door : ContentProvider() {
             is Int -> putInt(key, value)
             is Long -> putLong(key, value)
             is Double -> putDouble(key, value)
+            is Array<*> -> putStringArray(key, value.filterIsInstance<String>().toTypedArray())
+            is IntArray -> putIntArray(key, value)
         }
     }
 

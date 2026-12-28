@@ -183,6 +183,7 @@ class ShelfTest {
         val notes = Notes(
             read = Mark(1_766_000_000_000, Outcome.OK, 312),
             act = Mark(1_766_000_000_500, Outcome.NO_ANSWER),
+            note = Mark(1_766_000_000_700, Outcome.DONE, TAKEN_BACK),
             good = mark("https://casa.example"),
             refusals = listOf(Refusal(mark("a"), -7, 1), Refusal(mark("b"), 432902426637, 1_766_000_000_000)),
         )

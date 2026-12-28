@@ -59,6 +59,15 @@ class StringsTest {
     }
 
     @Test
+    fun `l'aiuto degli elenchi dice in ogni lingua che la voce resta anche nella cronologia di Home Assistant`() {
+        for ((language, texts) in all) {
+            val help = texts.getValue("door_lists_help")
+            // Home Assistant una volta per l'elenco e una per la cronologia, coi giorni che la tiene di solito.
+            assertTrue("$language: $help", help.split("Home Assistant").size >= 3 && "10" in help && "0.9" in help)
+        }
+    }
+
+    @Test
     fun `ogni testo è tradotto`() {
         val english = all.getValue("values")
         for ((language, texts) in all - "values") for ((name, text) in texts) {

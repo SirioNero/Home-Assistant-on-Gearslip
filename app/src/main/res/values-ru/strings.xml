@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Home Assistant на экране вашего автомобиля через Gearslip.</string>
+    <string name="tagline">Ваш Home Assistant — в машине с myCar или Gearslip и в поиске myGlass.</string>
     <string name="label_language">Язык</string>
     <string name="label_home">Адрес дома</string>
     <string name="label_remote">Адрес вне дома (необязательно)</string>
@@ -10,7 +10,7 @@
     <string name="help_token">Создайте его в Home Assistant: ваш профиль, вкладка «Безопасность», «Долгосрочные токены доступа».</string>
     <string name="help_remote">В машине телефон вне домашней сети: Plancia сначала пробует домашний адрес, затем удалённый.</string>
     <string name="save">Сохранить и проверить подключение</string>
-    <string name="help_car">В машине откройте Gearslip: Plancia появится среди приложений.</string>
+    <string name="help_car">В машине откройте myCar или Gearslip: Plancia появится среди приложений.</string>
     <string name="status_incomplete">Нужны хотя бы один адрес и токен.</string>
     <string name="status_testing">Проверяю подключение…</string>
     <string name="place_home">Дом</string>
@@ -55,6 +55,18 @@
     <string name="door_no_answer">дом не отвечает</string>
     <string name="door_refused">Home Assistant отклоняет токен: создайте новый и сохраните его</string>
     <string name="door_not_from_here">отсюда не управляется</string>
+    <string name="door_lists">myGlass может писать в ваши списки</string>
+    <string name="door_lists_help">Если включено, то, что вы пишете в поиске myGlass, становится записью в одном из ваших списков Home Assistant, и её видит каждый, кто открывает этот список, но только когда вы касаетесь строки с его названием, и только в этот раз. Сразу после этого «Undo» в myGlass убирает её из списка; позже удалите её там. Plancia не хранит её копию; Home Assistant, как и при любом действии, тоже записывает её в свою историю, которая обычно хранится 10 дней. Если автоматизация запускается при добавлении записи, она запустится и так. Если выключено, ничего не приходит. Работает с myGlass 0.9 и новее.</string>
+    <string name="door_last_note">Последняя запись (%1$s): %2$s</string>
+    <string name="door_written">записана</string>
+    <string name="door_taken_back">убрана</string>
+    <string name="door_note_sent">отправлена, но не видна в списке</string>
+    <string name="door_undo_sent">запрошено удаление, не подтверждено</string>
+    <string name="door_list_changed">список изменился, ничего не отправлено</string>
+    <string name="door_note_changed">запись в списке изменилась: не убрана</string>
+    <string name="door_list_unavailable">список недоступен</string>
+    <string name="door_note_refused">список её не принимает</string>
+    <string name="door_late">слишком поздно, чтобы убрать</string>
     <plurals name="door_found">
         <item quantity="one">найдено %1$d устройство</item>
         <item quantity="few">найдено %1$d устройства</item>

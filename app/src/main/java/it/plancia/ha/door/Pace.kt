@@ -1,10 +1,10 @@
 package it.plancia.ha.door
 
 /**
- * Quanti comandi, e quanto vicini: la stessa cosa non due volte in un secondo, e in tutto non più di venti al minuto. Le
- * ore sono di un orologio che va solo avanti.
+ * Quanti comandi, e quanto vicini: la stessa cosa non due volte in un secondo, e in tutto non più di [most] al minuto, di
+ * serie venti. Le ore sono di un orologio che va solo avanti.
  */
-class Pace {
+class Pace(private val most: Int = MOST) {
     private class Start(val id: String, val at: Long)
 
     private val starts = ArrayDeque<Start>()
@@ -13,7 +13,7 @@ class Pace {
     @Synchronized
     fun take(id: String, now: Long): Boolean {
         while (starts.isNotEmpty() && now - starts.first().at >= MINUTE) starts.removeFirst()
-        if (starts.size >= MOST || starts.any { it.id == id && now - it.at < SECOND }) return false
+        if (starts.size >= most || starts.any { it.id == id && now - it.at < SECOND }) return false
         starts.addLast(Start(id, now))
         return true
     }

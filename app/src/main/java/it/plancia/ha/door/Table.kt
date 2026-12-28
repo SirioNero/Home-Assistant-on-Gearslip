@@ -79,7 +79,10 @@ enum class Outcome(val code: String) {
     NO_ANSWER("no_answer"),
     REFUSED("refused"),
     NOT_SET_UP("not_set_up"),
-    OFF("off");
+    OFF("off"),
+
+    /** Una voce che non si sa più togliere: è passato un minuto, o Plancia è stata chiusa. */
+    LATE("late");
 
     companion object {
         fun of(code: String?): Outcome? = entries.find { it.code == code }

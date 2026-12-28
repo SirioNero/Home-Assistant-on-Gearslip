@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">通过 Gearslip，在车载屏幕上使用 Home Assistant。</string>
+    <string name="tagline">你的 Home Assistant：在车上通过 myCar 或 Gearslip 使用，也在 myGlass 的搜索里。</string>
     <string name="label_language">语言</string>
     <string name="label_home">家中地址</string>
     <string name="label_remote">外出时的地址（可选）</string>
@@ -10,7 +10,7 @@
     <string name="help_token">在 Home Assistant 中创建：你的个人资料，“安全”选项卡，“长期访问令牌”。</string>
     <string name="help_remote">在车上手机不在家庭网络中：Plancia 会先尝试家中地址，再尝试外出地址。</string>
     <string name="save">保存并测试连接</string>
-    <string name="help_car">在车上打开 Gearslip：Plancia 会出现在应用列表中。</string>
+    <string name="help_car">在车上打开 myCar 或 Gearslip：Plancia 会出现在应用列表中。</string>
     <string name="status_incomplete">至少需要一个地址和令牌。</string>
     <string name="status_testing">正在测试连接…</string>
     <string name="place_home">家中</string>
@@ -52,6 +52,18 @@
     <string name="door_no_answer">家中没有响应</string>
     <string name="door_refused">Home Assistant 拒绝了令牌：请创建新的令牌并保存</string>
     <string name="door_not_from_here">此处不可控制</string>
+    <string name="door_lists">myGlass 可以写入你的清单</string>
+    <string name="door_lists_help">开启后，你在 myGlass 搜索中输入的内容会成为你在 Home Assistant 中某个清单的一个条目，打开该清单的人都能看到；但只有在你点按带有该清单名称的那一行时才会写入，而且只写这一次。写入后，可以立即用 myGlass 中的“Undo”把它从清单中移除；之后请在清单中移除。Plancia 不保留它的副本；与处理任何操作时一样，Home Assistant 也会把它记入自己的历史记录，通常保留 10 天。如果某个自动化在添加条目时启动，它也会因此启动。关闭后，不会有任何内容送达。适用于 myGlass 0.9 及更高版本。</string>
+    <string name="door_last_note">上次条目（%1$s）：%2$s</string>
+    <string name="door_written">已写入</string>
+    <string name="door_taken_back">已撤回</string>
+    <string name="door_note_sent">已发送，未在清单中看到</string>
+    <string name="door_undo_sent">已请求撤回，未看到结果</string>
+    <string name="door_list_changed">该清单已变化，没有发送任何内容</string>
+    <string name="door_note_changed">条目在清单中已变化：未撤回</string>
+    <string name="door_list_unavailable">该清单不可用</string>
+    <string name="door_note_refused">该清单不接受此条目</string>
+    <string name="door_late">已过撤回时限</string>
     <plurals name="door_found">
         <item quantity="other">找到 %1$d 个设备</item>
     </plurals>

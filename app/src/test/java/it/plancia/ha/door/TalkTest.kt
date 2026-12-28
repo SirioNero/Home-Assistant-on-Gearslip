@@ -183,6 +183,28 @@ class TalkTest {
     }
 
     @Test
+    fun `gli elenchi anche da un Home Assistant che non sa scegliere i domini`() {
+        val home = FakeHome().apply {
+            list("todo.spesa", "Spesa", "pane")
+            add("light.cucina", "Luce cucina")
+        }
+        val talk = Gathering(FakeHome.TOKEN)
+        talk.hear(required, now)
+        val asked = talk.hear(ok, now).single()
+        assertEquals(mapOf("domains" to listOf("todo")), asked["include"])
+        val no = mapOf("type" to "result", "id" to asked["id"], "success" to false, "error" to mapOf("code" to "invalid_format"))
+        val second = talk.hear(no, now).single()
+        assertEquals("subscribe_entities", second["type"])
+        assertFalse("include" in second)
+        talk.hearAll(home.answer(second))
+        assertTrue(talk.over && !talk.broken)
+        assertEquals(listOf("todo.spesa"), talk.lists!!.map { it.id })
+        val stubborn = Gathering(FakeHome.TOKEN).also { play(it, FakeHome().apply { refuses["subscribe_entities"] = "unknown_command" }) }
+        assertTrue(stubborn.broken && stubborn.over)
+        assertNull(stubborn.lists)
+    }
+
+    @Test
     fun `senza un registro non c'è elenco`() {
         for (type in listOf("config/entity_registry/list_for_display", "config/device_registry/list", "config/area_registry/list")) {
             val talk = Reading(FakeHome.TOKEN, null).also { play(it, house().apply { refuses[type] = "unauthorized" }) }

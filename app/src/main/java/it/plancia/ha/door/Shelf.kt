@@ -8,13 +8,18 @@ import java.io.IOException
 /** La copia dell'elenco com'era all'ultima lettura. [owner] è l'impronta di indirizzi e token a cui appartiene. */
 class Copy(val owner: String, val stamp: Long, val count: Int, val things: List<Thing>, val facts: Facts)
 
-/** Quando, e com'è andata. [count]: quante cose ha trovato una lettura. */
+/** Quando, e com'è andata. [count]: quante cose ha trovato una lettura; per una voce, [TAKEN_BACK] se la si toglieva. */
 data class Mark(val at: Long, val outcome: Outcome, val count: Int = 0)
+
+/** Il [Mark.count] di una voce che si toglieva, con «Annulla». */
+const val TAKEN_BACK = 1
 
 /** Quello che la porta ricorda da una volta all'altra, oltre alla copia: né nomi né indirizzi. */
 data class Notes(
     val read: Mark? = null,
     val act: Mark? = null,
+    /** L'ultima voce scritta in un elenco, o tolta: del testo niente. */
+    val note: Mark? = null,
     /** L'impronta dell'ultimo indirizzo che ha risposto. */
     val good: String? = null,
     val refusals: List<Refusal> = emptyList(),
@@ -242,6 +247,7 @@ private const val MAX = 1_000_000
 fun textOf(notes: Notes): String = buildString {
     notes.read?.let { appendLine("read=${it.at} ${it.outcome.code} ${it.count}") }
     notes.act?.let { appendLine("act=${it.at} ${it.outcome.code} ${it.count}") }
+    notes.note?.let { appendLine("note=${it.at} ${it.outcome.code} ${it.count}") }
     notes.good?.let { appendLine("good=$it") }
     notes.refusals.forEach { appendLine("refused=${it.address} ${it.net} ${it.at}") }
 }
@@ -253,6 +259,7 @@ fun notesOf(text: String): Notes {
         when (line.substringBefore('=')) {
             "read" -> notes = notes.copy(read = markOf(data))
             "act" -> notes = notes.copy(act = markOf(data))
+            "note" -> notes = notes.copy(note = markOf(data))
             "good" -> notes = notes.copy(good = data[0])
             "refused" -> if (data.size == 3) {
                 val refusal = Refusal(data[0], data[1].toLongOrNull() ?: continue, data[2].toLongOrNull() ?: continue)

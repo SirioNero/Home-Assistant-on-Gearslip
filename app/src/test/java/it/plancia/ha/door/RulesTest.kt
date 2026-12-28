@@ -129,6 +129,15 @@ class RulesTest {
     }
 
     @Test
+    fun `un passo più corto, per le voci degli elenchi`() {
+        val pace = Pace(most = 10)
+        for (i in 1..10) assertTrue("$i", pace.take("x$i", i.toLong()))
+        assertFalse("l'undicesimo", pace.take("y", 11))
+        assertFalse("anche con la stessa cosa", pace.take("x1", 2_000))
+        assertTrue("il primo ha un minuto", pace.take("y", 60_001))
+    }
+
+    @Test
     fun `un'impronta non dice cosa c'era`() {
         assertEquals(64, mark(home).length)
         assertFalse(mark(home) == mark(away))
