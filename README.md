@@ -30,7 +30,7 @@ On one side, your Home Assistant. On the other, the screen of your car and your 
 
 myCar can take your account from Plancia; myGlass gets only what you turn on, and never the token: [what passes and what doesn’t](#what-passes-and-what-doesnt).
 
-myCar needs Android 12 or newer, myGlass Android 13.
+myCar needs Android 12 or newer, myGlass&nbsp;Android&nbsp;13.
 
 ## In the car, with myCar
 
