@@ -101,6 +101,7 @@ Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo co
    - l’indirizzo di casa di Home Assistant, per esempio `http://homeassistant.local:8123`;
    - l’indirizzo da fuori casa (vedi sotto);
    - un token di accesso a lungo termine (profilo utente in Home Assistant, scheda Sicurezza).
+
    Premi “Salva e prova la connessione”.
 3. Con myCar non c’è altro da fare: se myCar non ha ancora un Home Assistant suo, prende da sola l’account di Plancia. Con Gearslip, aprilo in auto: Plancia è tra le app.
 

@@ -101,6 +101,7 @@ Below the switches you can see how the last reading and the last command went. O
    - your Home Assistant address at home, for example `http://homeassistant.local:8123`;
    - the address to use away from home (see below);
    - a long-lived access token (your Home Assistant user profile, Security tab).
+
    Tap “Save and test the connection”.
 3. With myCar there is nothing else to do: if myCar has no Home Assistant of its own yet, it takes Plancia’s account by itself. With Gearslip, open it in the car: Plancia is among the apps.
 
