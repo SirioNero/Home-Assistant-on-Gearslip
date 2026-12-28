@@ -106,7 +106,7 @@ Below the switches you can see how the last reading and the last command went, a
 
 ## Install
 
-1. From the [Releases](../../releases) page, download `Plancia-debug.apk` to your phone and install it. Android asks you to allow installing unknown apps; Play Protect may warn that the app is unknown.
+1. From the [Releases](../../releases) page, download `Plancia-release.apk` to your phone and install it. Android asks you to allow installing unknown apps; Play Protect may warn that the app is unknown.
 2. Open Plancia on your phone, pick your language at the top (English, Italian, Spanish, German, French, Portuguese, Greek, Russian or Chinese; English until you choose) and enter:
    - your Home Assistant address at home, for example `http://homeassistant.local:8123`;
    - the address to use away from home (see below);
@@ -115,9 +115,11 @@ Below the switches you can see how the last reading and the last command went, a
    Tap “Save and test the connection”.
 3. With myCar there is nothing else to do: if myCar has no Home Assistant of its own yet, it takes Plancia’s account by itself. With Gearslip, open it in the car: Plancia is among the apps.
 
-To get updates automatically, add `https://github.com/SirioNero/Plancia` to [Obtainium](https://github.com/ImranR98/Obtainium) and set the APK filter to `debug`. Each release is named after the app version (`v0.1.N`), so Obtainium can tell when an update is out.
+To get updates automatically, add `https://github.com/SirioNero/Plancia` to [Obtainium](https://github.com/ImranR98/Obtainium) and set the APK filter to `Plancia-release`. Each release is named after the app version (`v0.1.N`), so Obtainium can tell when an update is out.
 
-`Plancia-release.apk` accepts only myCar or the official Gearslip as the car screen, opens connections only for the signed myCar, and is not a debug build: a computer you have allowed for USB debugging can read the data of `Plancia-debug.apk`, token included. It’s the safer choice once you’ve checked that everything works. Both versions share the same signature, so you can switch between them without uninstalling.
+`Plancia-release.apk` is the one for everyday use, with myCar, myGlass and the official Gearslip. `Plancia-debug.apk` is for tests: it accepts any app as the car screen, a Gearslip you built yourself included, it also opens connections for myCar’s test build, and a computer you have allowed for USB debugging can read its data, token included.
+
+**If you have `Plancia-debug.apk`**, install `Plancia-release.apk` over it, without uninstalling: both have the same signature, and your settings stay. In Obtainium, change the APK filter from `debug` to `Plancia-release`.
 
 ## Away from home
 
@@ -133,7 +135,7 @@ With myCar, which has Plancia built in: to connect to the car wirelessly, myCar 
 ## Troubleshooting
 
 - **The screen stays dark or the page doesn’t load.** The dashboard runs in Android System WebView: update it from the Play Store (or your phone’s app store). If Home Assistant answers with an error, the message shows on the car screen; tap it to try again.
-- **Gearslip says “host not accepted”.** The debug build accepts any host; the release build accepts only myCar or the official Gearslip. If you built Gearslip yourself, put its digest in `res/values/arrays.xml`.
+- **Gearslip says “host not accepted”.** `Plancia-release.apk` accepts only myCar or the official Gearslip. If you built Gearslip yourself, put its digest in `res/values/arrays.xml` and build Plancia, or use `Plancia-debug.apk`, which accepts any host.
 - **Useful logs**: `adb logcat -s Plancia CarApp.Val`.
 
 ## Limitations

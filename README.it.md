@@ -106,7 +106,7 @@ Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo co
 
 ## Installazione
 
-1. Dalla pagina [Releases](../../releases) scarica `Plancia-debug.apk` sul telefono e installalo. Android chiede di consentire l’installazione di app sconosciute; Play Protect può avvisare che l’app non è nota.
+1. Dalla pagina [Releases](../../releases) scarica `Plancia-release.apk` sul telefono e installalo. Android chiede di consentire l’installazione di app sconosciute; Play Protect può avvisare che l’app non è nota.
 2. Apri Plancia sul telefono, scegli la lingua in alto (inglese, italiano, spagnolo, tedesco, francese, portoghese, greco, russo o cinese; finché non scegli è in inglese) e inserisci:
    - l’indirizzo di casa di Home Assistant, per esempio `http://homeassistant.local:8123`;
    - l’indirizzo da fuori casa (vedi sotto);
@@ -115,9 +115,11 @@ Sotto gli interruttori c’è com’è andata l’ultima lettura e l’ultimo co
    Premi “Salva e prova la connessione”.
 3. Con myCar non c’è altro da fare: se myCar non ha ancora un Home Assistant suo, prende da sola l’account di Plancia. Con Gearslip, aprilo in auto: Plancia è tra le app.
 
-Per ricevere gli aggiornamenti in automatico, aggiungi `https://github.com/SirioNero/Plancia` a [Obtainium](https://github.com/ImranR98/Obtainium) e come filtro degli APK metti `debug`. Ogni release ha il nome della versione dell’app (`v0.1.N`), così Obtainium capisce quando c’è un aggiornamento.
+Per ricevere gli aggiornamenti in automatico, aggiungi `https://github.com/SirioNero/Plancia` a [Obtainium](https://github.com/ImranR98/Obtainium) e come filtro degli APK metti `Plancia-release`. Ogni release ha il nome della versione dell’app (`v0.1.N`), così Obtainium capisce quando c’è un aggiornamento.
 
-`Plancia-release.apk` accetta come schermo dell’auto solo myCar o Gearslip ufficiale, apre le connessioni solo per la myCar firmata e non è una build di debug: un computer a cui hai permesso il debug USB legge i dati di `Plancia-debug.apk`, token compreso. È la scelta più prudente una volta verificato che tutto funziona. Le due versioni hanno la stessa firma, quindi si può passare dall’una all’altra senza disinstallare.
+`Plancia-release.apk` è quello da usare tutti i giorni, con myCar, con myGlass e con Gearslip ufficiale. `Plancia-debug.apk` serve per le prove: accetta come schermo dell’auto qualunque app, anche un Gearslip compilato da te, apre le connessioni anche per la build di prova di myCar, e un computer a cui hai permesso il debug USB ne legge i dati, token compreso.
+
+**Se hai `Plancia-debug.apk`**, installaci sopra `Plancia-release.apk`, senza disinstallare: la firma è la stessa e le impostazioni restano. In Obtainium cambia il filtro degli APK da `debug` a `Plancia-release`.
 
 ## Fuori casa
 
@@ -133,7 +135,7 @@ Con myCar, che ha Plancia dentro di sé: per collegarsi all’auto senza fili my
 ## Se qualcosa non va
 
 - **Lo schermo resta scuro o la pagina non si carica.** La plancia gira in Android System WebView: aggiornala dal Play Store (o dallo store del tuo telefono). Se Home Assistant risponde con un errore, il messaggio compare sullo schermo dell’auto; toccalo per riprovare.
-- **Gearslip dice “host not accepted”.** La build debug accetta qualsiasi host; la release solo myCar o Gearslip ufficiale. Con un Gearslip compilato da sé, il suo digest va in `res/values/arrays.xml`.
+- **Gearslip dice “host not accepted”.** `Plancia-release.apk` accetta solo myCar o Gearslip ufficiale. Con un Gearslip compilato da te, metti il suo digest in `res/values/arrays.xml` e compila Plancia, oppure usa `Plancia-debug.apk`, che accetta qualsiasi host.
 - **Log utili**: `adb logcat -s Plancia CarApp.Val`.
 
 ## Limiti
