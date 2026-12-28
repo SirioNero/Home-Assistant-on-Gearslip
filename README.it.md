@@ -70,7 +70,7 @@ Plancia mostra le tue plance di Home Assistant vere, a tutto schermo, esattament
 
 ## Cosa passa e cosa no
 
-**Il token** resta nelle preferenze private di Plancia sul telefono. Da Plancia va al tuo Home Assistant e a nessun altro sito: per provare la connessione, per le pagine in auto e quando myGlass chiede qualcosa. Va a myCar, col resto dell’account, quando myCar lo chiede. Non va mai a myGlass, a Gearslip o a un’altra app.
+**Il token** resta nelle preferenze private di Plancia sul telefono e, con gli indirizzi, va nel backup di Android e nel passaggio a un telefono nuovo, se li usi. Da Plancia va al tuo Home Assistant e a nessun altro sito: per provare la connessione, per le pagine in auto e quando myGlass chiede qualcosa. Va a myCar, col resto dell’account, quando myCar lo chiede. Non va mai a myGlass, a Gearslip o a un’altra app.
 
 **Chi può chiedere**: myGlass, per l’elenco della casa e i comandi; myCar, per l’account e per le sue connessioni verso Home Assistant quando resta fuori da Tailscale. Nessun altro: Plancia controlla ogni volta il nome del pacchetto e la firma dell’app che chiede, e su Android 8 non risponde a nessuno. Un’eccezione, solo in `Plancia-debug.apk`, per le prove: quelle connessioni le apre anche per la build di prova di myCar, `io.github.sirionero.mycar.dev`, dal solo nome, anche su Android 8. Vanno comunque solo verso gli indirizzi del tuo Home Assistant, e Plancia non ci mette il token.
 
