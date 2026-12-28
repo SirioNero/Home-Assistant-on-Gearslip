@@ -38,7 +38,7 @@ myCar needs Android 12 or newer, myGlass Android 13.
 
 <p align="center"><i>myCar on the screen of a car, with Plancia full screen. The house is invented.</i></p>
 
-myCar has Plancia built in: your dashboards full screen from the app grid, on a page beside the map, or beside the map itself, connected from the start of the drive and kept loaded. Home Assistant draws them itself: same cards, same views, same theme as in the browser.
+[myCar](https://github.com/SirioNero/MyCar) is an Android Auto alternative for your phone, with Plancia built in. Your dashboards open full screen from the app grid, on a page beside the map, or beside the map itself, connected from the start of the drive and kept loaded. Home Assistant draws them itself: same cards, same views, same theme as in the browser.
 
 - **Nothing to type twice.** With Plancia set up on the phone, myCar takes its account: the addresses, the token, the dashboard that opens first and the size. Plancia gives it to myCar alone, and checks its signature every time.
 - **With Tailscale too.** To reach the car over Wi-Fi, myCar stays out of the VPN; Plancia, inside it, opens the connections to Home Assistant for myCar, and only to the addresses set in Plancia.

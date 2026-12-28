@@ -38,7 +38,7 @@ myCar vuole Android 12 o successivo, myGlass Android 13.
 
 <p align="center"><i>myCar sullo schermo di un’auto, con Plancia a tutto schermo. La casa è inventata.</i></p>
 
-myCar ha Plancia dentro di sé: le tue plance a tutto schermo dalla griglia delle app, in una pagina accanto a quella della mappa o di fianco alla mappa stessa, collegate dall’inizio del viaggio e tenute caricate. Le disegna Home Assistant stesso: stesse schede, stesse viste, stesso tema del browser.
+[myCar](https://github.com/SirioNero/MyCar) è un’alternativa ad Android Auto per il telefono, con Plancia dentro di sé. Le tue plance si aprono a tutto schermo dalla griglia delle app, in una pagina accanto a quella della mappa o di fianco alla mappa stessa, collegate dall’inizio del viaggio e tenute caricate. Le disegna Home Assistant stesso: stesse schede, stesse viste, stesso tema del browser.
 
 - **Niente da riscrivere.** Con Plancia impostata sul telefono, myCar prende il suo account: gli indirizzi, il token, la plancia che si apre per prima e la dimensione. Plancia lo dà solo a myCar, e ogni volta ne controlla la firma.
 - **Anche con Tailscale.** Per collegarsi all’auto senza fili myCar resta fuori dalla VPN; Plancia, che ci sta dentro, apre per myCar le connessioni verso Home Assistant, e solo verso gli indirizzi scritti in Plancia.
