@@ -30,6 +30,8 @@ Da una parte c’è il tuo Home Assistant, dall’altra lo schermo dell’auto e
 
 myCar può prendere da Plancia il tuo account; a myGlass va solo quello che accendi tu, e mai il token: [cosa passa e cosa no](#cosa-passa-e-cosa-no).
 
+myCar vuole Android 12 o successivo, myGlass Android 13.
+
 ## In auto, con myCar
 
 <p align="center"><img src="docs/screenshots/car-it.webp" width="100%" alt="Lo schermo di un’auto con myCar: il suo dock a sinistra, e una plancia di Home Assistant con soggiorno, cucina e camera, due luci accese"></p>
